@@ -32,6 +32,11 @@ class CustomJwtAuthIntegration(UniversalBaseModel):
     The JSON Web Key Set URI for JWT verification.
     """
 
+    audiences: typing.Optional[typing.List[str]] = pydantic.Field(default=None)
+    """
+    One or more audience values that must be present in the `aud` claim of incoming JWT tokens. Tokens with an audience not listed here will be rejected. When unset, the login provider client ID is used if configured.
+    """
+
     login_provider: typing.Optional[OAuth2LoginProvider] = None
     authorized_subjects: typing.Optional[typing.List[str]] = pydantic.Field(default=None)
     """

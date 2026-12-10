@@ -4,7 +4,7 @@ import typing
 
 import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
-from .azure_o_auth import AzureOAuth
+from .azure_vault_auth_data import AzureVaultAuthData
 
 
 class AzureVault(UniversalBaseModel):
@@ -24,10 +24,19 @@ class AzureVault(UniversalBaseModel):
     The name of the integration that will be displayed in the TrueFoundry UI.
     """
 
-    auth_data: typing.Optional[AzureOAuth] = None
+    auth_data: typing.Optional[AzureVaultAuthData] = pydantic.Field(default=None)
+    """
+    Custom authentication data for the integration. Workload Identity Federation authenticates without a client secret and is supported only on self-hosted (on-prem) control planes.
+    """
+
     key_vault_name: str = pydantic.Field()
     """
     Name of key vault name.
+    """
+
+    vault_url: typing.Optional[str] = pydantic.Field(default=None)
+    """
+    Optional custom base URL (e.g. a Private Link / private endpoint URL) for Azure Key Vault. When set, requests are sent here instead of https://{key_vault_name}.vault.azure.net.
     """
 
     authorized_subjects: typing.Optional[typing.List[str]] = pydantic.Field(default=None)

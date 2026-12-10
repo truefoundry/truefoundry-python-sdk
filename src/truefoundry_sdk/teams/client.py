@@ -5,12 +5,17 @@ import typing
 from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.pagination import AsyncPager, SyncPager
 from ..core.request_options import RequestOptions
+from ..types.add_team_managers_response import AddTeamManagersResponse
+from ..types.add_team_members_response import AddTeamMembersResponse
 from ..types.delete_team_response import DeleteTeamResponse
+from ..types.generate_team_manifest_response import GenerateTeamManifestResponse
 from ..types.get_team_permissions_response import GetTeamPermissionsResponse
 from ..types.get_team_response import GetTeamResponse
 from ..types.list_team_managers_response import ListTeamManagersResponse
 from ..types.list_team_members_response import ListTeamMembersResponse
 from ..types.list_teams_response import ListTeamsResponse
+from ..types.remove_team_managers_response import RemoveTeamManagersResponse
+from ..types.remove_team_members_response import RemoveTeamMembersResponse
 from ..types.team import Team
 from ..types.team_manifest import TeamManifest
 from ..types.team_subject_row import TeamSubjectRow
@@ -86,10 +91,10 @@ class TeamsClient:
             offset=0,
         )
         for item in response:
-            yield item
+            print(item)
         # alternatively, you can paginate page-by-page
         for page in response.iter_pages():
-            yield page
+            print(page)
         """
         return self._raw_client.list(
             limit=limit,
@@ -108,7 +113,7 @@ class TeamsClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> GetTeamResponse:
         """
-        Create a new team or update an existing one using the provided TeamManifest. Matching is by name — if the name matches an existing team it is updated, otherwise a new one is created.
+        Create a new team or update an existing one using the provided TeamManifest. Matching is by name — if the name matches an existing team it is updated, otherwise a new one is created. For SCIM-managed teams, members cannot be changed via apply; other manifest fields can.
 
         Parameters
         ----------
@@ -137,7 +142,6 @@ class TeamsClient:
         client.teams.create_or_update(
             manifest=TeamManifest(
                 name="name",
-                members=["members"],
             ),
         )
         """
@@ -170,7 +174,7 @@ class TeamsClient:
             Number of items per page
 
         filter : typing.Optional[str]
-            JSON string: structured filter tree (AND/OR groups, column leaves on `email` and `userId`).
+            JSON string. Group: {"op":"and"|"or","values":[...]} (lowercase op). Field leaf: {"field":"<field>","op":"<OPERATOR>","value":...} with operators such as EQUAL, IN or STRING_CONTAINS. json_map leaf: {"kind":"json_map","column":"manifest","path":[...],"key":"<key>","op":"EQUAL","value":...}. Fields: `email`, `userId`.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -192,17 +196,93 @@ class TeamsClient:
             id="jqfwg345gi25n5ju2yz5iz6m",
             offset=0,
             limit=10,
-            filter='{"type":"AND","children":[{"column":"email","op":"STRING_CONTAINS","value":"@example.com"}]}',
+            filter='{"op":"and","values":[{"field":"email","op":"STRING_CONTAINS","value":"@example.com"}]}',
         )
         for item in response:
-            yield item
+            print(item)
         # alternatively, you can paginate page-by-page
         for page in response.iter_pages():
-            yield page
+            print(page)
         """
         return self._raw_client.list_members(
             id, offset=offset, limit=limit, filter=filter, request_options=request_options
         )
+
+    def add_members(
+        self, id: str, *, emails: typing.Sequence[str], request_options: typing.Optional[RequestOptions] = None
+    ) -> AddTeamMembersResponse:
+        """
+        Add users to a team by email. Existing members are preserved.
+
+        Parameters
+        ----------
+        id : str
+            System-generated team ID.
+
+        emails : typing.Sequence[str]
+            Email addresses of the users to add to the team. Existing members are preserved.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AddTeamMembersResponse
+            Team members added successfully.
+
+        Examples
+        --------
+        from truefoundry_sdk import TrueFoundry
+
+        client = TrueFoundry(
+            api_key="YOUR_API_KEY",
+            base_url="https://yourhost.com/path/to/api",
+        )
+        client.teams.add_members(
+            id="jqfwg345gi25n5ju2yz5iz6m",
+            emails=["alice@example.com", "bob@example.com"],
+        )
+        """
+        _response = self._raw_client.add_members(id, emails=emails, request_options=request_options)
+        return _response.data
+
+    def remove_members(
+        self, id: str, *, emails: typing.Sequence[str], request_options: typing.Optional[RequestOptions] = None
+    ) -> RemoveTeamMembersResponse:
+        """
+        Remove users from a team by email.
+
+        Parameters
+        ----------
+        id : str
+            System-generated team ID.
+
+        emails : typing.Sequence[str]
+            Email addresses of the users to remove from the team.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        RemoveTeamMembersResponse
+            Members removed successfully.
+
+        Examples
+        --------
+        from truefoundry_sdk import TrueFoundry
+
+        client = TrueFoundry(
+            api_key="YOUR_API_KEY",
+            base_url="https://yourhost.com/path/to/api",
+        )
+        client.teams.remove_members(
+            id="jqfwg345gi25n5ju2yz5iz6m",
+            emails=["alice@example.com"],
+        )
+        """
+        _response = self._raw_client.remove_members(id, emails=emails, request_options=request_options)
+        return _response.data
 
     def list_managers(
         self,
@@ -228,7 +308,7 @@ class TeamsClient:
             Number of items per page
 
         filter : typing.Optional[str]
-            JSON string: structured filter tree (AND/OR groups, column leaves on `email` and `userId`).
+            JSON string. Group: {"op":"and"|"or","values":[...]} (lowercase op). Field leaf: {"field":"<field>","op":"<OPERATOR>","value":...} with operators such as EQUAL, IN or STRING_CONTAINS. json_map leaf: {"kind":"json_map","column":"manifest","path":[...],"key":"<key>","op":"EQUAL","value":...}. Fields: `email`, `userId`.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -250,26 +330,149 @@ class TeamsClient:
             id="jqfwg345gi25n5ju2yz5iz6m",
             offset=0,
             limit=10,
-            filter='{"type":"AND","children":[{"column":"email","op":"STRING_CONTAINS","value":"@example.com"}]}',
+            filter='{"op":"and","values":[{"field":"email","op":"STRING_CONTAINS","value":"@example.com"}]}',
         )
         for item in response:
-            yield item
+            print(item)
         # alternatively, you can paginate page-by-page
         for page in response.iter_pages():
-            yield page
+            print(page)
         """
         return self._raw_client.list_managers(
             id, offset=offset, limit=limit, filter=filter, request_options=request_options
         )
 
-    def get(self, id: str, *, request_options: typing.Optional[RequestOptions] = None) -> GetTeamResponse:
+    def add_managers(
+        self, id: str, *, emails: typing.Sequence[str], request_options: typing.Optional[RequestOptions] = None
+    ) -> AddTeamManagersResponse:
         """
-        Get a single team by its ID.
+        Add users as team managers by email. Existing managers are preserved. Allowed even when the team is SCIM-managed.
 
         Parameters
         ----------
         id : str
             System-generated team ID.
+
+        emails : typing.Sequence[str]
+            Email addresses of the users to add as team managers. Existing managers are preserved.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AddTeamManagersResponse
+            Team managers added successfully.
+
+        Examples
+        --------
+        from truefoundry_sdk import TrueFoundry
+
+        client = TrueFoundry(
+            api_key="YOUR_API_KEY",
+            base_url="https://yourhost.com/path/to/api",
+        )
+        client.teams.add_managers(
+            id="jqfwg345gi25n5ju2yz5iz6m",
+            emails=["alice@example.com", "bob@example.com"],
+        )
+        """
+        _response = self._raw_client.add_managers(id, emails=emails, request_options=request_options)
+        return _response.data
+
+    def remove_managers(
+        self, id: str, *, emails: typing.Sequence[str], request_options: typing.Optional[RequestOptions] = None
+    ) -> RemoveTeamManagersResponse:
+        """
+        Remove users as team managers by email. Allowed even when the team is SCIM-managed.
+
+        Parameters
+        ----------
+        id : str
+            System-generated team ID.
+
+        emails : typing.Sequence[str]
+            Email addresses of the users to remove as team managers.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        RemoveTeamManagersResponse
+            Team managers removed successfully.
+
+        Examples
+        --------
+        from truefoundry_sdk import TrueFoundry
+
+        client = TrueFoundry(
+            api_key="YOUR_API_KEY",
+            base_url="https://yourhost.com/path/to/api",
+        )
+        client.teams.remove_managers(
+            id="jqfwg345gi25n5ju2yz5iz6m",
+            emails=["alice@example.com"],
+        )
+        """
+        _response = self._raw_client.remove_managers(id, emails=emails, request_options=request_options)
+        return _response.data
+
+    def generate_manifest(
+        self, id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> GenerateTeamManifestResponse:
+        """
+        Generate a TeamManifest for YAML export from the stored team manifest plus live members (teams_users) and managers (auth grants). For SCIM-managed teams, members are omitted so re-applying the YAML does not fail. Read-only; does not persist membership.
+
+        Parameters
+        ----------
+        id : str
+            System-generated team ID.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        GenerateTeamManifestResponse
+            Team manifest with live members (omitted for SCIM-managed teams) and managers.
+
+        Examples
+        --------
+        from truefoundry_sdk import TrueFoundry
+
+        client = TrueFoundry(
+            api_key="YOUR_API_KEY",
+            base_url="https://yourhost.com/path/to/api",
+        )
+        client.teams.generate_manifest(
+            id="jqfwg345gi25n5ju2yz5iz6m",
+        )
+        """
+        _response = self._raw_client.generate_manifest(id, request_options=request_options)
+        return _response.data
+
+    def get(
+        self,
+        id: str,
+        *,
+        include_members: typing.Optional[bool] = True,
+        include_managers: typing.Optional[bool] = True,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> GetTeamResponse:
+        """
+        Get a single team by its ID. Set includeMembers=false to omit live members, or includeManagers=false to omit live managers.
+
+        Parameters
+        ----------
+        id : str
+            System-generated team ID.
+
+        include_members : typing.Optional[bool]
+            Whether to include live team members in the response. Defaults to true when omitted. Set to false to omit members.
+
+        include_managers : typing.Optional[bool]
+            Whether to include live team managers in the response. Defaults to true when omitted. Set to false to omit managers.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -291,7 +494,9 @@ class TeamsClient:
             id="jqfwg345gi25n5ju2yz5iz6m",
         )
         """
-        _response = self._raw_client.get(id, request_options=request_options)
+        _response = self._raw_client.get(
+            id, include_members=include_members, include_managers=include_managers, request_options=request_options
+        )
         return _response.data
 
     def delete(self, id: str, *, request_options: typing.Optional[RequestOptions] = None) -> DeleteTeamResponse:
@@ -432,11 +637,10 @@ class AsyncTeamsClient:
                 offset=0,
             )
             async for item in response:
-                yield item
-
+                print(item)
             # alternatively, you can paginate page-by-page
             async for page in response.iter_pages():
-                yield page
+                print(page)
 
 
         asyncio.run(main())
@@ -458,7 +662,7 @@ class AsyncTeamsClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> GetTeamResponse:
         """
-        Create a new team or update an existing one using the provided TeamManifest. Matching is by name — if the name matches an existing team it is updated, otherwise a new one is created.
+        Create a new team or update an existing one using the provided TeamManifest. Matching is by name — if the name matches an existing team it is updated, otherwise a new one is created. For SCIM-managed teams, members cannot be changed via apply; other manifest fields can.
 
         Parameters
         ----------
@@ -492,7 +696,6 @@ class AsyncTeamsClient:
             await client.teams.create_or_update(
                 manifest=TeamManifest(
                     name="name",
-                    members=["members"],
                 ),
             )
 
@@ -528,7 +731,7 @@ class AsyncTeamsClient:
             Number of items per page
 
         filter : typing.Optional[str]
-            JSON string: structured filter tree (AND/OR groups, column leaves on `email` and `userId`).
+            JSON string. Group: {"op":"and"|"or","values":[...]} (lowercase op). Field leaf: {"field":"<field>","op":"<OPERATOR>","value":...} with operators such as EQUAL, IN or STRING_CONTAINS. json_map leaf: {"kind":"json_map","column":"manifest","path":[...],"key":"<key>","op":"EQUAL","value":...}. Fields: `email`, `userId`.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -555,14 +758,13 @@ class AsyncTeamsClient:
                 id="jqfwg345gi25n5ju2yz5iz6m",
                 offset=0,
                 limit=10,
-                filter='{"type":"AND","children":[{"column":"email","op":"STRING_CONTAINS","value":"@example.com"}]}',
+                filter='{"op":"and","values":[{"field":"email","op":"STRING_CONTAINS","value":"@example.com"}]}',
             )
             async for item in response:
-                yield item
-
+                print(item)
             # alternatively, you can paginate page-by-page
             async for page in response.iter_pages():
-                yield page
+                print(page)
 
 
         asyncio.run(main())
@@ -570,6 +772,98 @@ class AsyncTeamsClient:
         return await self._raw_client.list_members(
             id, offset=offset, limit=limit, filter=filter, request_options=request_options
         )
+
+    async def add_members(
+        self, id: str, *, emails: typing.Sequence[str], request_options: typing.Optional[RequestOptions] = None
+    ) -> AddTeamMembersResponse:
+        """
+        Add users to a team by email. Existing members are preserved.
+
+        Parameters
+        ----------
+        id : str
+            System-generated team ID.
+
+        emails : typing.Sequence[str]
+            Email addresses of the users to add to the team. Existing members are preserved.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AddTeamMembersResponse
+            Team members added successfully.
+
+        Examples
+        --------
+        import asyncio
+
+        from truefoundry_sdk import AsyncTrueFoundry
+
+        client = AsyncTrueFoundry(
+            api_key="YOUR_API_KEY",
+            base_url="https://yourhost.com/path/to/api",
+        )
+
+
+        async def main() -> None:
+            await client.teams.add_members(
+                id="jqfwg345gi25n5ju2yz5iz6m",
+                emails=["alice@example.com", "bob@example.com"],
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.add_members(id, emails=emails, request_options=request_options)
+        return _response.data
+
+    async def remove_members(
+        self, id: str, *, emails: typing.Sequence[str], request_options: typing.Optional[RequestOptions] = None
+    ) -> RemoveTeamMembersResponse:
+        """
+        Remove users from a team by email.
+
+        Parameters
+        ----------
+        id : str
+            System-generated team ID.
+
+        emails : typing.Sequence[str]
+            Email addresses of the users to remove from the team.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        RemoveTeamMembersResponse
+            Members removed successfully.
+
+        Examples
+        --------
+        import asyncio
+
+        from truefoundry_sdk import AsyncTrueFoundry
+
+        client = AsyncTrueFoundry(
+            api_key="YOUR_API_KEY",
+            base_url="https://yourhost.com/path/to/api",
+        )
+
+
+        async def main() -> None:
+            await client.teams.remove_members(
+                id="jqfwg345gi25n5ju2yz5iz6m",
+                emails=["alice@example.com"],
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.remove_members(id, emails=emails, request_options=request_options)
+        return _response.data
 
     async def list_managers(
         self,
@@ -595,7 +889,7 @@ class AsyncTeamsClient:
             Number of items per page
 
         filter : typing.Optional[str]
-            JSON string: structured filter tree (AND/OR groups, column leaves on `email` and `userId`).
+            JSON string. Group: {"op":"and"|"or","values":[...]} (lowercase op). Field leaf: {"field":"<field>","op":"<OPERATOR>","value":...} with operators such as EQUAL, IN or STRING_CONTAINS. json_map leaf: {"kind":"json_map","column":"manifest","path":[...],"key":"<key>","op":"EQUAL","value":...}. Fields: `email`, `userId`.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -622,14 +916,13 @@ class AsyncTeamsClient:
                 id="jqfwg345gi25n5ju2yz5iz6m",
                 offset=0,
                 limit=10,
-                filter='{"type":"AND","children":[{"column":"email","op":"STRING_CONTAINS","value":"@example.com"}]}',
+                filter='{"op":"and","values":[{"field":"email","op":"STRING_CONTAINS","value":"@example.com"}]}',
             )
             async for item in response:
-                yield item
-
+                print(item)
             # alternatively, you can paginate page-by-page
             async for page in response.iter_pages():
-                yield page
+                print(page)
 
 
         asyncio.run(main())
@@ -638,14 +931,161 @@ class AsyncTeamsClient:
             id, offset=offset, limit=limit, filter=filter, request_options=request_options
         )
 
-    async def get(self, id: str, *, request_options: typing.Optional[RequestOptions] = None) -> GetTeamResponse:
+    async def add_managers(
+        self, id: str, *, emails: typing.Sequence[str], request_options: typing.Optional[RequestOptions] = None
+    ) -> AddTeamManagersResponse:
         """
-        Get a single team by its ID.
+        Add users as team managers by email. Existing managers are preserved. Allowed even when the team is SCIM-managed.
 
         Parameters
         ----------
         id : str
             System-generated team ID.
+
+        emails : typing.Sequence[str]
+            Email addresses of the users to add as team managers. Existing managers are preserved.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AddTeamManagersResponse
+            Team managers added successfully.
+
+        Examples
+        --------
+        import asyncio
+
+        from truefoundry_sdk import AsyncTrueFoundry
+
+        client = AsyncTrueFoundry(
+            api_key="YOUR_API_KEY",
+            base_url="https://yourhost.com/path/to/api",
+        )
+
+
+        async def main() -> None:
+            await client.teams.add_managers(
+                id="jqfwg345gi25n5ju2yz5iz6m",
+                emails=["alice@example.com", "bob@example.com"],
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.add_managers(id, emails=emails, request_options=request_options)
+        return _response.data
+
+    async def remove_managers(
+        self, id: str, *, emails: typing.Sequence[str], request_options: typing.Optional[RequestOptions] = None
+    ) -> RemoveTeamManagersResponse:
+        """
+        Remove users as team managers by email. Allowed even when the team is SCIM-managed.
+
+        Parameters
+        ----------
+        id : str
+            System-generated team ID.
+
+        emails : typing.Sequence[str]
+            Email addresses of the users to remove as team managers.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        RemoveTeamManagersResponse
+            Team managers removed successfully.
+
+        Examples
+        --------
+        import asyncio
+
+        from truefoundry_sdk import AsyncTrueFoundry
+
+        client = AsyncTrueFoundry(
+            api_key="YOUR_API_KEY",
+            base_url="https://yourhost.com/path/to/api",
+        )
+
+
+        async def main() -> None:
+            await client.teams.remove_managers(
+                id="jqfwg345gi25n5ju2yz5iz6m",
+                emails=["alice@example.com"],
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.remove_managers(id, emails=emails, request_options=request_options)
+        return _response.data
+
+    async def generate_manifest(
+        self, id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> GenerateTeamManifestResponse:
+        """
+        Generate a TeamManifest for YAML export from the stored team manifest plus live members (teams_users) and managers (auth grants). For SCIM-managed teams, members are omitted so re-applying the YAML does not fail. Read-only; does not persist membership.
+
+        Parameters
+        ----------
+        id : str
+            System-generated team ID.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        GenerateTeamManifestResponse
+            Team manifest with live members (omitted for SCIM-managed teams) and managers.
+
+        Examples
+        --------
+        import asyncio
+
+        from truefoundry_sdk import AsyncTrueFoundry
+
+        client = AsyncTrueFoundry(
+            api_key="YOUR_API_KEY",
+            base_url="https://yourhost.com/path/to/api",
+        )
+
+
+        async def main() -> None:
+            await client.teams.generate_manifest(
+                id="jqfwg345gi25n5ju2yz5iz6m",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.generate_manifest(id, request_options=request_options)
+        return _response.data
+
+    async def get(
+        self,
+        id: str,
+        *,
+        include_members: typing.Optional[bool] = True,
+        include_managers: typing.Optional[bool] = True,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> GetTeamResponse:
+        """
+        Get a single team by its ID. Set includeMembers=false to omit live members, or includeManagers=false to omit live managers.
+
+        Parameters
+        ----------
+        id : str
+            System-generated team ID.
+
+        include_members : typing.Optional[bool]
+            Whether to include live team members in the response. Defaults to true when omitted. Set to false to omit members.
+
+        include_managers : typing.Optional[bool]
+            Whether to include live team managers in the response. Defaults to true when omitted. Set to false to omit managers.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -675,7 +1115,9 @@ class AsyncTeamsClient:
 
         asyncio.run(main())
         """
-        _response = await self._raw_client.get(id, request_options=request_options)
+        _response = await self._raw_client.get(
+            id, include_members=include_members, include_managers=include_managers, request_options=request_options
+        )
         return _response.data
 
     async def delete(self, id: str, *, request_options: typing.Optional[RequestOptions] = None) -> DeleteTeamResponse:

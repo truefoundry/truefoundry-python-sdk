@@ -4,7 +4,6 @@ import typing
 
 import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
-from .mcp_server_header_override_auth import McpServerHeaderOverrideAuth
 
 
 class McpServerSource(UniversalBaseModel):
@@ -22,7 +21,10 @@ class McpServerSource(UniversalBaseModel):
     List of tools to enable from this source server.
     """
 
-    auth_data: typing.Optional[McpServerHeaderOverrideAuth] = None
+    tool_slug: typing.Optional[str] = pydantic.Field(default=None)
+    """
+    Suffix appended to this server's tool names. Defaults to an auto-generated suffix.
+    """
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow")  # type: ignore # Pydantic v2

@@ -9,12 +9,15 @@ T_Result = typing.TypeVar("T_Result")
 
 class GetGatewayConfigAiGatewayRequestType(enum.StrEnum):
     GATEWAY_RATE_LIMITING_CONFIG = "gateway-rate-limiting-config"
+    TENANT_RATE_LIMIT_CONFIG_MODEL = "tenant-rate-limit-config/model"
+    TENANT_RATE_LIMIT_CONFIG_MCP = "tenant-rate-limit-config/mcp"
     GATEWAY_FALLBACK_CONFIG = "gateway-fallback-config"
     GATEWAY_LOAD_BALANCING_CONFIG = "gateway-load-balancing-config"
     GATEWAY_GUARDRAILS_CONFIG = "gateway-guardrails-config"
     GATEWAY_BUDGET_CONFIG = "gateway-budget-config"
     TENANT_BUDGET_CONFIG = "tenant-budget-config"
     TEAM_BUDGET_CONFIG = "team-budget-config"
+    USER_BUDGET_CONFIG = "user-budget-config"
     GATEWAY_OTEL_CONFIG = "gateway-otel-config"
     GATEWAY_GLOBAL_SETTINGS = "gateway-global-settings"
     GATEWAY_DATA_ACCESS_CONFIG = "gateway-data-access-config"
@@ -34,12 +37,15 @@ class GetGatewayConfigAiGatewayRequestType(enum.StrEnum):
     def visit(
         self,
         gateway_rate_limiting_config: typing.Callable[[], T_Result],
+        tenant_rate_limit_config_model: typing.Callable[[], T_Result],
+        tenant_rate_limit_config_mcp: typing.Callable[[], T_Result],
         gateway_fallback_config: typing.Callable[[], T_Result],
         gateway_load_balancing_config: typing.Callable[[], T_Result],
         gateway_guardrails_config: typing.Callable[[], T_Result],
         gateway_budget_config: typing.Callable[[], T_Result],
         tenant_budget_config: typing.Callable[[], T_Result],
         team_budget_config: typing.Callable[[], T_Result],
+        user_budget_config: typing.Callable[[], T_Result],
         gateway_otel_config: typing.Callable[[], T_Result],
         gateway_global_settings: typing.Callable[[], T_Result],
         gateway_data_access_config: typing.Callable[[], T_Result],
@@ -49,6 +55,10 @@ class GetGatewayConfigAiGatewayRequestType(enum.StrEnum):
     ) -> T_Result:
         if self is GetGatewayConfigAiGatewayRequestType.GATEWAY_RATE_LIMITING_CONFIG:
             return gateway_rate_limiting_config()
+        if self is GetGatewayConfigAiGatewayRequestType.TENANT_RATE_LIMIT_CONFIG_MODEL:
+            return tenant_rate_limit_config_model()
+        if self is GetGatewayConfigAiGatewayRequestType.TENANT_RATE_LIMIT_CONFIG_MCP:
+            return tenant_rate_limit_config_mcp()
         if self is GetGatewayConfigAiGatewayRequestType.GATEWAY_FALLBACK_CONFIG:
             return gateway_fallback_config()
         if self is GetGatewayConfigAiGatewayRequestType.GATEWAY_LOAD_BALANCING_CONFIG:
@@ -61,6 +71,8 @@ class GetGatewayConfigAiGatewayRequestType(enum.StrEnum):
             return tenant_budget_config()
         if self is GetGatewayConfigAiGatewayRequestType.TEAM_BUDGET_CONFIG:
             return team_budget_config()
+        if self is GetGatewayConfigAiGatewayRequestType.USER_BUDGET_CONFIG:
+            return user_budget_config()
         if self is GetGatewayConfigAiGatewayRequestType.GATEWAY_OTEL_CONFIG:
             return gateway_otel_config()
         if self is GetGatewayConfigAiGatewayRequestType.GATEWAY_GLOBAL_SETTINGS:

@@ -11,7 +11,7 @@ from .tfy_pii_guardrail_config_operation import TfyPiiGuardrailConfigOperation
 
 class TfyPiiGuardrailConfig(UniversalBaseModel):
     """
-    PII/PHI
+    PII/PHI (Legacy)
     """
 
     name: str = pydantic.Field()

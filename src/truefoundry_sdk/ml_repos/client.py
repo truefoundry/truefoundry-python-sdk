@@ -11,6 +11,7 @@ from ..types.list_ml_repos_response import ListMlReposResponse
 from ..types.ml_repo import MlRepo
 from ..types.ml_repo_manifest import MlRepoManifest
 from .raw_client import AsyncRawMlReposClient, RawMlReposClient
+from .types.list_ml_repos_request_asset_type import ListMlReposRequestAssetType
 
 # this is used as the default value for optional parameters
 OMIT = typing.cast(typing.Any, ...)
@@ -102,6 +103,9 @@ class MlReposClient:
         offset: typing.Optional[int] = 0,
         name: typing.Optional[str] = None,
         attributes: typing.Optional[typing.Sequence[str]] = None,
+        search: typing.Optional[str] = None,
+        asset_type: typing.Optional[ListMlReposRequestAssetType] = None,
+        include_asset_counts: typing.Optional[bool] = False,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> SyncPager[MlRepo, ListMlReposResponse]:
         """
@@ -120,6 +124,15 @@ class MlReposClient:
 
         attributes : typing.Optional[typing.Sequence[str]]
             Comma-separated list of attributes to return (e.g. id,name). When provided, only the specified fields are fetched. `id` is always included.
+
+        search : typing.Optional[str]
+            Case-insensitive match on the ML Repo name, or an asset name or description.
+
+        asset_type : typing.Optional[ListMlReposRequestAssetType]
+            Only return ML Repos that contain at least one asset of this type.
+
+        include_asset_counts : typing.Optional[bool]
+            Include `asset_counts`: asset totals per type across all ML Repos matching `name`.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -142,13 +155,20 @@ class MlReposClient:
             offset=0,
         )
         for item in response:
-            yield item
+            print(item)
         # alternatively, you can paginate page-by-page
         for page in response.iter_pages():
-            yield page
+            print(page)
         """
         return self._raw_client.list(
-            limit=limit, offset=offset, name=name, attributes=attributes, request_options=request_options
+            limit=limit,
+            offset=offset,
+            name=name,
+            attributes=attributes,
+            search=search,
+            asset_type=asset_type,
+            include_asset_counts=include_asset_counts,
+            request_options=request_options,
         )
 
     def create_or_update(
@@ -300,6 +320,9 @@ class AsyncMlReposClient:
         offset: typing.Optional[int] = 0,
         name: typing.Optional[str] = None,
         attributes: typing.Optional[typing.Sequence[str]] = None,
+        search: typing.Optional[str] = None,
+        asset_type: typing.Optional[ListMlReposRequestAssetType] = None,
+        include_asset_counts: typing.Optional[bool] = False,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncPager[MlRepo, ListMlReposResponse]:
         """
@@ -318,6 +341,15 @@ class AsyncMlReposClient:
 
         attributes : typing.Optional[typing.Sequence[str]]
             Comma-separated list of attributes to return (e.g. id,name). When provided, only the specified fields are fetched. `id` is always included.
+
+        search : typing.Optional[str]
+            Case-insensitive match on the ML Repo name, or an asset name or description.
+
+        asset_type : typing.Optional[ListMlReposRequestAssetType]
+            Only return ML Repos that contain at least one asset of this type.
+
+        include_asset_counts : typing.Optional[bool]
+            Include `asset_counts`: asset totals per type across all ML Repos matching `name`.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -345,17 +377,23 @@ class AsyncMlReposClient:
                 offset=0,
             )
             async for item in response:
-                yield item
-
+                print(item)
             # alternatively, you can paginate page-by-page
             async for page in response.iter_pages():
-                yield page
+                print(page)
 
 
         asyncio.run(main())
         """
         return await self._raw_client.list(
-            limit=limit, offset=offset, name=name, attributes=attributes, request_options=request_options
+            limit=limit,
+            offset=offset,
+            name=name,
+            attributes=attributes,
+            search=search,
+            asset_type=asset_type,
+            include_asset_counts=include_asset_counts,
+            request_options=request_options,
         )
 
     async def create_or_update(

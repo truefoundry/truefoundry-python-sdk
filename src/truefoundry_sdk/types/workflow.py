@@ -41,7 +41,7 @@ class Workflow(UniversalBaseModel):
 
     alerts: typing.Optional[typing.List[WorkflowAlert]] = pydantic.Field(default=None)
     """
-    Alerts
+    Configure alerts to be sent when the workflow completes or fails
     """
 
     if IS_PYDANTIC_V2:

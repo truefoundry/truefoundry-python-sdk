@@ -84,10 +84,10 @@ class SecretGroupsClient:
             offset=0,
         )
         for item in response:
-            yield item
+            print(item)
         # alternatively, you can paginate page-by-page
         for page in response.iter_pages():
-            yield page
+            print(page)
         """
         return self._raw_client.list(
             limit=limit, offset=offset, fqn=fqn, search=search, attributes=attributes, request_options=request_options
@@ -383,11 +383,10 @@ class AsyncSecretGroupsClient:
                 offset=0,
             )
             async for item in response:
-                yield item
-
+                print(item)
             # alternatively, you can paginate page-by-page
             async for page in response.iter_pages():
-                yield page
+                print(page)
 
 
         asyncio.run(main())

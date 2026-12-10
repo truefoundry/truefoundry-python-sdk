@@ -31,9 +31,9 @@ class InternalClient:
         self._clusters: typing.Optional[ClustersClient] = None
         self._deployments: typing.Optional[DeploymentsClient] = None
         self._applications: typing.Optional[ApplicationsClient] = None
+        self._artifact_versions: typing.Optional[ArtifactVersionsClient] = None
         self._metrics: typing.Optional[MetricsClient] = None
         self._vcs: typing.Optional[VcsClient] = None
-        self._artifact_versions: typing.Optional[ArtifactVersionsClient] = None
         self._docker_registries: typing.Optional[DockerRegistriesClient] = None
         self._workflows: typing.Optional[WorkflowsClient] = None
         self._build_logs: typing.Optional[BuildLogsClient] = None
@@ -128,6 +128,14 @@ class InternalClient:
         return self._applications
 
     @property
+    def artifact_versions(self):
+        if self._artifact_versions is None:
+            from .artifact_versions.client import ArtifactVersionsClient  # noqa: E402
+
+            self._artifact_versions = ArtifactVersionsClient(client_wrapper=self._client_wrapper)
+        return self._artifact_versions
+
+    @property
     def metrics(self):
         if self._metrics is None:
             from .metrics.client import MetricsClient  # noqa: E402
@@ -142,14 +150,6 @@ class InternalClient:
 
             self._vcs = VcsClient(client_wrapper=self._client_wrapper)
         return self._vcs
-
-    @property
-    def artifact_versions(self):
-        if self._artifact_versions is None:
-            from .artifact_versions.client import ArtifactVersionsClient  # noqa: E402
-
-            self._artifact_versions = ArtifactVersionsClient(client_wrapper=self._client_wrapper)
-        return self._artifact_versions
 
     @property
     def docker_registries(self):
@@ -185,9 +185,9 @@ class AsyncInternalClient:
         self._clusters: typing.Optional[AsyncClustersClient] = None
         self._deployments: typing.Optional[AsyncDeploymentsClient] = None
         self._applications: typing.Optional[AsyncApplicationsClient] = None
+        self._artifact_versions: typing.Optional[AsyncArtifactVersionsClient] = None
         self._metrics: typing.Optional[AsyncMetricsClient] = None
         self._vcs: typing.Optional[AsyncVcsClient] = None
-        self._artifact_versions: typing.Optional[AsyncArtifactVersionsClient] = None
         self._docker_registries: typing.Optional[AsyncDockerRegistriesClient] = None
         self._workflows: typing.Optional[AsyncWorkflowsClient] = None
         self._build_logs: typing.Optional[AsyncBuildLogsClient] = None
@@ -290,6 +290,14 @@ class AsyncInternalClient:
         return self._applications
 
     @property
+    def artifact_versions(self):
+        if self._artifact_versions is None:
+            from .artifact_versions.client import AsyncArtifactVersionsClient  # noqa: E402
+
+            self._artifact_versions = AsyncArtifactVersionsClient(client_wrapper=self._client_wrapper)
+        return self._artifact_versions
+
+    @property
     def metrics(self):
         if self._metrics is None:
             from .metrics.client import AsyncMetricsClient  # noqa: E402
@@ -304,14 +312,6 @@ class AsyncInternalClient:
 
             self._vcs = AsyncVcsClient(client_wrapper=self._client_wrapper)
         return self._vcs
-
-    @property
-    def artifact_versions(self):
-        if self._artifact_versions is None:
-            from .artifact_versions.client import AsyncArtifactVersionsClient  # noqa: E402
-
-            self._artifact_versions = AsyncArtifactVersionsClient(client_wrapper=self._client_wrapper)
-        return self._artifact_versions
 
     @property
     def docker_registries(self):

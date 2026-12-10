@@ -14,14 +14,20 @@ from .load_balancing_config import LoadBalancingConfig
 from .rate_limit_config import RateLimitConfig
 from .team_budget_config import TeamBudgetConfig
 from .tenant_budget_config import TenantBudgetConfig
+from .tenant_mcp_rate_limit_config import TenantMcpRateLimitConfig
+from .tenant_model_rate_limit_config import TenantModelRateLimitConfig
+from .user_budget_config import UserBudgetConfig
 
 GatewayConfig = typing.Union[
+    TenantModelRateLimitConfig,
+    TenantMcpRateLimitConfig,
     RateLimitConfig,
     LoadBalancingConfig,
     GuardrailsConfig,
     BudgetConfig,
     TenantBudgetConfig,
     TeamBudgetConfig,
+    UserBudgetConfig,
     GatewayOtelConfig,
     GatewayMetadataConfig,
     GlobalSettings,

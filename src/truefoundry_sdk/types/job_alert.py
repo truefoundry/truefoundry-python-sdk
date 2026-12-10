@@ -4,7 +4,7 @@ import typing
 
 import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
-from .notification_target import NotificationTarget
+from .notification_target_for_alert_rule import NotificationTargetForAlertRule
 
 
 class JobAlert(UniversalBaseModel):
@@ -22,7 +22,7 @@ class JobAlert(UniversalBaseModel):
     List of recipients' email addresses if the notification channel is Email.
     """
 
-    notification_target: typing.Optional[NotificationTarget] = None
+    notification_target: typing.Optional[NotificationTargetForAlertRule] = None
     on_start: typing.Optional[bool] = pydantic.Field(default=False)
     """
     Send an alert when the job starts

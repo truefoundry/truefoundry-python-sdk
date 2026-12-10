@@ -4,7 +4,10 @@ import typing
 
 import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
-from .azure_content_safety_category import AzureContentSafetyCategory
+from .tfy_content_moderation_category import TfyContentModerationCategory
+from .tfy_content_moderation_guardrail_config_config_category_thresholds import (
+    TfyContentModerationGuardrailConfigConfigCategoryThresholds,
+)
 
 
 class TfyContentModerationGuardrailConfigConfig(UniversalBaseModel):
@@ -13,14 +16,26 @@ class TfyContentModerationGuardrailConfigConfig(UniversalBaseModel):
     +uiProps={"forwardJsonKey": true}
     """
 
-    severity_threshold: float = pydantic.Field(default=2.0)
+    categories: typing.List[TfyContentModerationCategory] = pydantic.Field()
     """
-    Minimum severity level (0-6) to flag content. Lower values are more restrictive (more content is blocked). 0=Safe, 2=Low risk, 4=Medium risk, 6=High risk
+    Types of harmful content to detect: Hate (hate speech, harassment and threats), SelfHarm (self-injury), Sexual (sexual content), Violence (violent content and instructions for wrongdoing)
     """
 
-    categories: typing.List[AzureContentSafetyCategory] = pydantic.Field()
+    threshold: typing.Optional[float] = pydantic.Field(default=None)
     """
-    Types of harmful content to detect: Hate (hate speech), SelfHarm (self-injury), Sexual (sexual content), Violence (violent content)
+    Score (0-1) at or above which a selected category is flagged. Lower values are more restrictive (more content is blocked). Defaults to 0.5. Category Thresholds under Advanced override it per category.
+    """
+
+    severity_threshold: typing.Optional[float] = pydantic.Field(default=None)
+    """
+    +uiType=Hidden
+    """
+
+    category_thresholds: typing.Optional[TfyContentModerationGuardrailConfigConfigCategoryThresholds] = pydantic.Field(
+        default=None
+    )
+    """
+    Per-category score (0-1) that overrides Threshold for that category.
     """
 
     if IS_PYDANTIC_V2:

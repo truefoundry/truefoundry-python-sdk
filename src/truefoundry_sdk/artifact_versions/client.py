@@ -112,10 +112,10 @@ class ArtifactVersionsClient:
             offset=0,
         )
         for item in response:
-            yield item
+            print(item)
         # alternatively, you can paginate page-by-page
         for page in response.iter_pages():
-            yield page
+            print(page)
         """
         return self._raw_client.list(
             limit=limit,
@@ -319,10 +319,10 @@ class ArtifactVersionsClient:
             id="id",
         )
         for item in response:
-            yield item
+            print(item)
         # alternatively, you can paginate page-by-page
         for page in response.iter_pages():
-            yield page
+            print(page)
         """
         return self._raw_client.list_files(
             id=id, path=path, limit=limit, page_token=page_token, request_options=request_options
@@ -562,11 +562,10 @@ class AsyncArtifactVersionsClient:
                 offset=0,
             )
             async for item in response:
-                yield item
-
+                print(item)
             # alternatively, you can paginate page-by-page
             async for page in response.iter_pages():
-                yield page
+                print(page)
 
 
         asyncio.run(main())
@@ -802,11 +801,10 @@ class AsyncArtifactVersionsClient:
                 id="id",
             )
             async for item in response:
-                yield item
-
+                print(item)
             # alternatively, you can paginate page-by-page
             async for page in response.iter_pages():
-                yield page
+                print(page)
 
 
         asyncio.run(main())

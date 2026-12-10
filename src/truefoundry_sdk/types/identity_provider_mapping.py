@@ -16,9 +16,14 @@ class IdentityProviderMapping(UniversalBaseModel):
     Must already be configured under Platform → Identity Providers. Choosing a SPIRE provider means this agent's credential is an attested JWT-SVID from its runtime.
     """
 
-    value: str = pydantic.Field()
+    value: typing.Optional[str] = pydantic.Field(default=None)
     """
     The value that must appear in the subject claim of the IdP token for this mapping to match. For example, a service account email or a group name.
+    """
+
+    claims: typing.Optional[typing.Dict[str, str]] = pydantic.Field(default=None)
+    """
+    Add a subject key and the value that must match on the token. The keys shown are required for this provider.
     """
 
     if IS_PYDANTIC_V2:

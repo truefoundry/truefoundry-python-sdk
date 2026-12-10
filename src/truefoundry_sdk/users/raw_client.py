@@ -29,6 +29,7 @@ from ..types.http_error import HttpError
 from ..types.invite_user_response import InviteUserResponse
 from ..types.list_users_response import ListUsersResponse
 from ..types.register_users_response import RegisterUsersResponse
+from ..types.revoke_user_sessions_response import RevokeUserSessionsResponse
 from ..types.update_user_roles_response import UpdateUserRolesResponse
 from ..types.user import User
 from .types.update_user_roles_request_resource_type import UpdateUserRolesRequestResourceType
@@ -128,7 +129,7 @@ class RawUsersClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[RegisterUsersResponse]:
         """
-        Pre-register a user in the current tenant. Optionally sends an invite email if the auth provider is managed by TrueFoundry.
+        Add a user to the current tenant by email. The user gets the Member role and joins the "everyone" team; grant other roles afterwards. Set sendInviteEmail to email them a link to set a password (only when TrueFoundry manages login); leave it false for users who sign in through SSO. Fails if the email is already in the tenant, unless skipIfUserExists is set.
 
         Parameters
         ----------
@@ -145,7 +146,7 @@ class RawUsersClient:
             When true, validates the request without persisting changes.
 
         accept_invite_client_url : typing.Optional[str]
-            URL the user is redirected to when they accept the invite. Required when sendInviteEmail is true.
+            URL the user is redirected to when they accept the invite. Required when sendInviteEmail is true: pass the control plane URL followed by /invite-accept.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -321,7 +322,7 @@ class RawUsersClient:
 
     def get(self, id: str, *, request_options: typing.Optional[RequestOptions] = None) -> HttpResponse[GetUserResponse]:
         """
-        Get a single user by their ID.
+        Get a single user by their ID within the current tenant. Callers without tenant-admin or account admin receive a limited member view.
 
         Parameters
         ----------
@@ -557,7 +558,7 @@ class RawUsersClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[DeactivateUserResponse]:
         """
-        Deactivate a user by email in the current tenant. The user will no longer be able to log in.
+        Deactivate a user by email in the current tenant. The user can no longer log in or use their tokens. Their roles, grants and team memberships are kept, so activating the user restores access. Users managed by SCIM cannot be deactivated here.
 
         Parameters
         ----------
@@ -594,6 +595,78 @@ class RawUsersClient:
                     DeactivateUserResponse,
                     parse_obj_as(
                         type_=DeactivateUserResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpError,
+                        parse_obj_as(
+                            type_=HttpError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    def revoke_sessions(
+        self, *, email: str, request_options: typing.Optional[RequestOptions] = None
+    ) -> HttpResponse[RevokeUserSessionsResponse]:
+        """
+        Revoke all active sessions of a user by email in the current tenant. The user will have to log in again.
+
+        Parameters
+        ----------
+        email : str
+            Email of the user whose sessions should be revoked.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[RevokeUserSessionsResponse]
+            All sessions of the user have been revoked.
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            "api/svc/v1/users/revoke-sessions",
+            method="POST",
+            json={
+                "email": email,
+            },
+            headers={
+                "content-type": "application/json",
+            },
+            request_options=request_options,
+            omit=OMIT,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    RevokeUserSessionsResponse,
+                    parse_obj_as(
+                        type_=RevokeUserSessionsResponse,  # type: ignore
                         object_=_response.json(),
                     ),
                 )
@@ -1061,7 +1134,7 @@ class AsyncRawUsersClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[RegisterUsersResponse]:
         """
-        Pre-register a user in the current tenant. Optionally sends an invite email if the auth provider is managed by TrueFoundry.
+        Add a user to the current tenant by email. The user gets the Member role and joins the "everyone" team; grant other roles afterwards. Set sendInviteEmail to email them a link to set a password (only when TrueFoundry manages login); leave it false for users who sign in through SSO. Fails if the email is already in the tenant, unless skipIfUserExists is set.
 
         Parameters
         ----------
@@ -1078,7 +1151,7 @@ class AsyncRawUsersClient:
             When true, validates the request without persisting changes.
 
         accept_invite_client_url : typing.Optional[str]
-            URL the user is redirected to when they accept the invite. Required when sendInviteEmail is true.
+            URL the user is redirected to when they accept the invite. Required when sendInviteEmail is true: pass the control plane URL followed by /invite-accept.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -1256,7 +1329,7 @@ class AsyncRawUsersClient:
         self, id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> AsyncHttpResponse[GetUserResponse]:
         """
-        Get a single user by their ID.
+        Get a single user by their ID within the current tenant. Callers without tenant-admin or account admin receive a limited member view.
 
         Parameters
         ----------
@@ -1492,7 +1565,7 @@ class AsyncRawUsersClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[DeactivateUserResponse]:
         """
-        Deactivate a user by email in the current tenant. The user will no longer be able to log in.
+        Deactivate a user by email in the current tenant. The user can no longer log in or use their tokens. Their roles, grants and team memberships are kept, so activating the user restores access. Users managed by SCIM cannot be deactivated here.
 
         Parameters
         ----------
@@ -1529,6 +1602,78 @@ class AsyncRawUsersClient:
                     DeactivateUserResponse,
                     parse_obj_as(
                         type_=DeactivateUserResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpError,
+                        parse_obj_as(
+                            type_=HttpError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    async def revoke_sessions(
+        self, *, email: str, request_options: typing.Optional[RequestOptions] = None
+    ) -> AsyncHttpResponse[RevokeUserSessionsResponse]:
+        """
+        Revoke all active sessions of a user by email in the current tenant. The user will have to log in again.
+
+        Parameters
+        ----------
+        email : str
+            Email of the user whose sessions should be revoked.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[RevokeUserSessionsResponse]
+            All sessions of the user have been revoked.
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            "api/svc/v1/users/revoke-sessions",
+            method="POST",
+            json={
+                "email": email,
+            },
+            headers={
+                "content-type": "application/json",
+            },
+            request_options=request_options,
+            omit=OMIT,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    RevokeUserSessionsResponse,
+                    parse_obj_as(
+                        type_=RevokeUserSessionsResponse,  # type: ignore
                         object_=_response.json(),
                     ),
                 )

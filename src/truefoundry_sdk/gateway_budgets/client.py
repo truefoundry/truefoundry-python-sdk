@@ -77,12 +77,12 @@ class GatewayBudgetsClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> GatewayBudget:
         """
-        Creates or updates a budget manifest for the tenant. Budgets are upserted by `manifest.name` (unique per tenant).
+        Creates or updates a budget manifest for the tenant. Budgets are upserted by `manifest.name` (unique per tenant). Users and virtual accounts may create `user-budget-config` manifests for themselves; `owned_by` is set by the server and cannot be reassigned.
 
         Parameters
         ----------
         manifest : CreateOrUpdateBudgetRequestManifest
-            The budget manifest. Must match either the TenantBudgetConfig or TeamBudgetConfig schema.
+            The budget manifest. Must match the TenantBudgetConfig, TeamBudgetConfig, or UserBudgetConfig schema.
 
         dry_run : typing.Optional[bool]
             When `true`, validates the manifest without persisting changes.
@@ -125,7 +125,7 @@ class GatewayBudgetsClient:
 
     def get_my_usage(self, *, request_options: typing.Optional[RequestOptions] = None) -> BudgetUsageResponse:
         """
-        Returns every per-user budget that currently applies to the caller, with current usage per period.
+        Returns every budget that currently applies to the caller, with current usage per period. A user token returns that user's per-user budgets; a virtual account token returns that virtual account's per-virtual-account budgets. To inspect a different subject, use `POST /llm-gateway/budgets/simulate`.
 
         Parameters
         ----------
@@ -155,6 +155,7 @@ class GatewayBudgetsClient:
         *,
         user: typing.Optional[str] = OMIT,
         virtual_account: typing.Optional[str] = OMIT,
+        agent: typing.Optional[str] = OMIT,
         team: typing.Optional[str] = OMIT,
         teams: typing.Optional[typing.Sequence[str]] = OMIT,
         model: typing.Optional[str] = OMIT,
@@ -171,6 +172,9 @@ class GatewayBudgetsClient:
 
         virtual_account : typing.Optional[str]
             Virtual account slug to simulate as. Use this instead of `user` for virtual-account budgets.
+
+        agent : typing.Optional[str]
+            Agent name to simulate as. Use this instead of `user` for agent traffic.
 
         team : typing.Optional[str]
             Single team to simulate membership of. Use `teams` to pass multiple teams.
@@ -205,6 +209,7 @@ class GatewayBudgetsClient:
         _response = self._raw_client.simulate(
             user=user,
             virtual_account=virtual_account,
+            agent=agent,
             team=team,
             teams=teams,
             model=model,
@@ -280,7 +285,7 @@ class GatewayBudgetsClient:
         self, id: str, *, limit: typing.Optional[float] = None, request_options: typing.Optional[RequestOptions] = None
     ) -> BudgetUsageResponse:
         """
-        Returns the top spenders for a budget in its applies_to dimension, for the configured period. Aggregate budgets return a single whole-budget entity (entity: null).
+        Returns current usage for a budget: the top spenders in its applies_to dimension, for each configured period, with limit, used, percentage and whether they are blocked. Aggregate budgets return a single whole-budget entity (entity: null). Take the budget id from list_gateway_budgets.
 
         Parameters
         ----------
@@ -385,12 +390,12 @@ class AsyncGatewayBudgetsClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> GatewayBudget:
         """
-        Creates or updates a budget manifest for the tenant. Budgets are upserted by `manifest.name` (unique per tenant).
+        Creates or updates a budget manifest for the tenant. Budgets are upserted by `manifest.name` (unique per tenant). Users and virtual accounts may create `user-budget-config` manifests for themselves; `owned_by` is set by the server and cannot be reassigned.
 
         Parameters
         ----------
         manifest : CreateOrUpdateBudgetRequestManifest
-            The budget manifest. Must match either the TenantBudgetConfig or TeamBudgetConfig schema.
+            The budget manifest. Must match the TenantBudgetConfig, TeamBudgetConfig, or UserBudgetConfig schema.
 
         dry_run : typing.Optional[bool]
             When `true`, validates the manifest without persisting changes.
@@ -441,7 +446,7 @@ class AsyncGatewayBudgetsClient:
 
     async def get_my_usage(self, *, request_options: typing.Optional[RequestOptions] = None) -> BudgetUsageResponse:
         """
-        Returns every per-user budget that currently applies to the caller, with current usage per period.
+        Returns every budget that currently applies to the caller, with current usage per period. A user token returns that user's per-user budgets; a virtual account token returns that virtual account's per-virtual-account budgets. To inspect a different subject, use `POST /llm-gateway/budgets/simulate`.
 
         Parameters
         ----------
@@ -479,6 +484,7 @@ class AsyncGatewayBudgetsClient:
         *,
         user: typing.Optional[str] = OMIT,
         virtual_account: typing.Optional[str] = OMIT,
+        agent: typing.Optional[str] = OMIT,
         team: typing.Optional[str] = OMIT,
         teams: typing.Optional[typing.Sequence[str]] = OMIT,
         model: typing.Optional[str] = OMIT,
@@ -495,6 +501,9 @@ class AsyncGatewayBudgetsClient:
 
         virtual_account : typing.Optional[str]
             Virtual account slug to simulate as. Use this instead of `user` for virtual-account budgets.
+
+        agent : typing.Optional[str]
+            Agent name to simulate as. Use this instead of `user` for agent traffic.
 
         team : typing.Optional[str]
             Single team to simulate membership of. Use `teams` to pass multiple teams.
@@ -537,6 +546,7 @@ class AsyncGatewayBudgetsClient:
         _response = await self._raw_client.simulate(
             user=user,
             virtual_account=virtual_account,
+            agent=agent,
             team=team,
             teams=teams,
             model=model,
@@ -628,7 +638,7 @@ class AsyncGatewayBudgetsClient:
         self, id: str, *, limit: typing.Optional[float] = None, request_options: typing.Optional[RequestOptions] = None
     ) -> BudgetUsageResponse:
         """
-        Returns the top spenders for a budget in its applies_to dimension, for the configured period. Aggregate budgets return a single whole-budget entity (entity: null).
+        Returns current usage for a budget: the top spenders in its applies_to dimension, for each configured period, with limit, used, percentage and whether they are blocked. Aggregate budgets return a single whole-budget entity (entity: null). Take the budget id from list_gateway_budgets.
 
         Parameters
         ----------

@@ -11,11 +11,15 @@ from .budget_v2subjects_tenant_scoped import BudgetV2SubjectsTenantScoped
 class BudgetV2WhenTenantScoped(UniversalBaseModel):
     """
     Tenant Budget Conditions
+    virtual_models | virtual_provider_accounts cannot be combined with models | provider_accounts
+    (enforced in GatewayBudgetService).
     """
 
     subjects: typing.Optional[BudgetV2SubjectsTenantScoped] = None
     models: typing.Optional[BudgetV2InNotInFilter] = None
     provider_accounts: typing.Optional[BudgetV2InNotInFilter] = None
+    virtual_models: typing.Optional[BudgetV2InNotInFilter] = None
+    virtual_provider_accounts: typing.Optional[BudgetV2InNotInFilter] = None
     metadata: typing.Optional[typing.Dict[str, BudgetV2InNotInFilter]] = pydantic.Field(default=None)
     """
     Filter by metadata key-value pairs this budget applies to

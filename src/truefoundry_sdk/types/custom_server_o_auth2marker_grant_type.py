@@ -14,6 +14,7 @@ class CustomServerOAuth2MarkerGrantType(enum.StrEnum):
 
     CLIENT_CREDENTIALS = "client_credentials"
     JWT_BEARER = "jwt_bearer"
+    TOKEN_EXCHANGE = "token_exchange"
     _UNKNOWN = "__CUSTOMSERVEROAUTH2MARKERGRANTTYPE_UNKNOWN__"
     """
     This member is used for forward compatibility. If the value is not recognized by the enum, it will be stored here, and the raw value is accessible through `.value`.
@@ -29,10 +30,13 @@ class CustomServerOAuth2MarkerGrantType(enum.StrEnum):
         self,
         client_credentials: typing.Callable[[], T_Result],
         jwt_bearer: typing.Callable[[], T_Result],
+        token_exchange: typing.Callable[[], T_Result],
         _unknown_member: typing.Callable[[str], T_Result],
     ) -> T_Result:
         if self is CustomServerOAuth2MarkerGrantType.CLIENT_CREDENTIALS:
             return client_credentials()
         if self is CustomServerOAuth2MarkerGrantType.JWT_BEARER:
             return jwt_bearer()
+        if self is CustomServerOAuth2MarkerGrantType.TOKEN_EXCHANGE:
+            return token_exchange()
         return _unknown_member(self._value_)

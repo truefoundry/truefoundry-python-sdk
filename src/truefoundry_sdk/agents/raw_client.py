@@ -20,7 +20,9 @@ from ..errors.not_found_error import NotFoundError
 from ..errors.unauthorized_error import UnauthorizedError
 from ..errors.unprocessable_entity_error import UnprocessableEntityError
 from ..types.agent import Agent
-from ..types.agent_manifest import AgentManifest
+from ..types.agent_manifest_v2 import AgentManifestV2
+from ..types.agent_state import AgentState
+from ..types.get_agent_entity_response import GetAgentEntityResponse
 from ..types.get_agent_identity_token_response import GetAgentIdentityTokenResponse
 from ..types.get_agent_response import GetAgentResponse
 from ..types.get_agent_version_response import GetAgentVersionResponse
@@ -45,6 +47,7 @@ class RawAgentsClient:
         name: typing.Optional[str] = None,
         name_prefix: typing.Optional[str] = None,
         type: typing.Optional[ListAgentsRequestType] = None,
+        filter: typing.Optional[str] = None,
         attributes: typing.Optional[typing.Sequence[str]] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> SyncPager[Agent, ListAgentsResponse]:
@@ -68,6 +71,9 @@ class RawAgentsClient:
         type : typing.Optional[ListAgentsRequestType]
             Filter by latest manifest discriminator (`remote-agent`, `truefoundry-agent`, or `agent`). NOTE: `agent` is a legacy type and will be removed in the future.
 
+        filter : typing.Optional[str]
+            JSON string. Group: {"op":"and"|"or","values":[...]} (lowercase op). Field leaf: {"field":"<field>","op":"<OPERATOR>","value":...} with operators such as EQUAL, IN or STRING_CONTAINS. json_map leaf: {"kind":"json_map","column":"manifest","path":[...],"key":"<key>","op":"EQUAL","value":...}. Fields: `name`, `source`, `controlMode`, `state`. json_map: `manifest` key `display_name`, `manifest.tags`, `manifest.source` key `type`.
+
         attributes : typing.Optional[typing.Sequence[str]]
             Comma-separated list of attributes to return (e.g. id,name). When provided, only the specified fields are fetched. `id` is always included.
 
@@ -90,6 +96,7 @@ class RawAgentsClient:
                 "name": name,
                 "namePrefix": name_prefix,
                 "type": type,
+                "filter": filter,
                 "attributes": attributes,
             },
             request_options=request_options,
@@ -111,6 +118,7 @@ class RawAgentsClient:
                     name=name,
                     name_prefix=name_prefix,
                     type=type,
+                    filter=filter,
                     attributes=attributes,
                     request_options=request_options,
                 )
@@ -138,7 +146,7 @@ class RawAgentsClient:
     def create_or_update(
         self,
         *,
-        manifest: AgentManifest,
+        manifest: AgentManifestV2,
         dry_run: typing.Optional[bool] = False,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[GetAgentVersionResponse]:
@@ -147,7 +155,7 @@ class RawAgentsClient:
 
         Parameters
         ----------
-        manifest : AgentManifest
+        manifest : AgentManifestV2
             Agent Manifest
 
         dry_run : typing.Optional[bool]
@@ -166,7 +174,7 @@ class RawAgentsClient:
             method="PUT",
             json={
                 "manifest": convert_and_respect_annotation_metadata(
-                    object_=manifest, annotation=AgentManifest, direction="write"
+                    object_=manifest, annotation=AgentManifestV2, direction="write"
                 ),
                 "dryRun": dry_run,
             },
@@ -396,7 +404,7 @@ class RawAgentsClient:
         self, id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> HttpResponse[GetAgentIdentityTokenResponse]:
         """
-        Returns the stored TrueFoundry-backed token for the agent's linked identity. Only valid for agents whose identity is TrueFoundry-backed. Requires manage access on the agent since the token authenticates as it. Use the create-token endpoint to issue one.
+        Returns the stored TrueFoundry-backed token for the agent's linked identity. Only valid for agents whose identity is TrueFoundry-backed. Refuses when the agent is blocked. Requires manage access on the agent since the token authenticates as it. Use the create-token endpoint to issue one.
 
         Parameters
         ----------
@@ -487,7 +495,7 @@ class RawAgentsClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[GetAgentIdentityTokenResponse]:
         """
-        Issues a new TrueFoundry-backed token for the agent's linked identity. Fails with 409 when a valid token already exists — use the get-token endpoint to retrieve it. An expired token is replaced by a new one. An optional expirationDate (yyyy-mm-dd) sets the token's expiry; the identity manifest is not modified. Requires manage access on the agent since the token authenticates as it.
+        Issues a new TrueFoundry-backed token for the agent's linked identity. Fails with 409 when a valid token already exists — use the get-token endpoint to retrieve it. An expired token is replaced by a new one. An optional expirationDate (yyyy-mm-dd) sets the token's expiry; the identity manifest is not modified. Refuses when the agent is blocked. Requires manage access on the agent since the token authenticates as it.
 
         Parameters
         ----------
@@ -600,7 +608,7 @@ class RawAgentsClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[GetAgentIdentityTokenResponse]:
         """
-        Regenerates the TrueFoundry-backed token for the agent's linked identity. The old token remains valid for the specified grace period. Fails when a previous token is still in its grace window. An optional expirationDate (yyyy-mm-dd) sets the new token's expiry; the identity manifest is not modified. Requires manage access on the agent since the token authenticates as it.
+        Regenerates the TrueFoundry-backed token for the agent's linked identity. The old token remains valid for the specified grace period. Fails when a previous token is still in its grace window. An optional expirationDate (yyyy-mm-dd) sets the new token's expiry; the identity manifest is not modified. Refuses when the agent is blocked. Requires manage access on the agent since the token authenticates as it.
 
         Parameters
         ----------
@@ -708,6 +716,114 @@ class RawAgentsClient:
             )
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
+    def update_state(
+        self, id: str, *, state: AgentState, request_options: typing.Optional[RequestOptions] = None
+    ) -> HttpResponse[GetAgentEntityResponse]:
+        """
+        Update `state` for an agent (`state`: active or blocked).
+
+        Parameters
+        ----------
+        id : str
+            System-generated agent ID.
+
+        state : AgentState
+            Lifecycle state of the agent.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[GetAgentEntityResponse]
+            Agent updated successfully
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            f"api/svc/v1/agents/{encode_path_param(id)}/state",
+            method="PUT",
+            json={
+                "state": state,
+            },
+            headers={
+                "content-type": "application/json",
+            },
+            request_options=request_options,
+            omit=OMIT,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    GetAgentEntityResponse,
+                    parse_obj_as(
+                        type_=GetAgentEntityResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpError,
+                        parse_obj_as(
+                            type_=HttpError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpError,
+                        parse_obj_as(
+                            type_=HttpError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpError,
+                        parse_obj_as(
+                            type_=HttpError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
 
 class AsyncRawAgentsClient:
     def __init__(self, *, client_wrapper: AsyncClientWrapper):
@@ -721,6 +837,7 @@ class AsyncRawAgentsClient:
         name: typing.Optional[str] = None,
         name_prefix: typing.Optional[str] = None,
         type: typing.Optional[ListAgentsRequestType] = None,
+        filter: typing.Optional[str] = None,
         attributes: typing.Optional[typing.Sequence[str]] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncPager[Agent, ListAgentsResponse]:
@@ -744,6 +861,9 @@ class AsyncRawAgentsClient:
         type : typing.Optional[ListAgentsRequestType]
             Filter by latest manifest discriminator (`remote-agent`, `truefoundry-agent`, or `agent`). NOTE: `agent` is a legacy type and will be removed in the future.
 
+        filter : typing.Optional[str]
+            JSON string. Group: {"op":"and"|"or","values":[...]} (lowercase op). Field leaf: {"field":"<field>","op":"<OPERATOR>","value":...} with operators such as EQUAL, IN or STRING_CONTAINS. json_map leaf: {"kind":"json_map","column":"manifest","path":[...],"key":"<key>","op":"EQUAL","value":...}. Fields: `name`, `source`, `controlMode`, `state`. json_map: `manifest` key `display_name`, `manifest.tags`, `manifest.source` key `type`.
+
         attributes : typing.Optional[typing.Sequence[str]]
             Comma-separated list of attributes to return (e.g. id,name). When provided, only the specified fields are fetched. `id` is always included.
 
@@ -766,6 +886,7 @@ class AsyncRawAgentsClient:
                 "name": name,
                 "namePrefix": name_prefix,
                 "type": type,
+                "filter": filter,
                 "attributes": attributes,
             },
             request_options=request_options,
@@ -789,6 +910,7 @@ class AsyncRawAgentsClient:
                         name=name,
                         name_prefix=name_prefix,
                         type=type,
+                        filter=filter,
                         attributes=attributes,
                         request_options=request_options,
                     )
@@ -817,7 +939,7 @@ class AsyncRawAgentsClient:
     async def create_or_update(
         self,
         *,
-        manifest: AgentManifest,
+        manifest: AgentManifestV2,
         dry_run: typing.Optional[bool] = False,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[GetAgentVersionResponse]:
@@ -826,7 +948,7 @@ class AsyncRawAgentsClient:
 
         Parameters
         ----------
-        manifest : AgentManifest
+        manifest : AgentManifestV2
             Agent Manifest
 
         dry_run : typing.Optional[bool]
@@ -845,7 +967,7 @@ class AsyncRawAgentsClient:
             method="PUT",
             json={
                 "manifest": convert_and_respect_annotation_metadata(
-                    object_=manifest, annotation=AgentManifest, direction="write"
+                    object_=manifest, annotation=AgentManifestV2, direction="write"
                 ),
                 "dryRun": dry_run,
             },
@@ -1077,7 +1199,7 @@ class AsyncRawAgentsClient:
         self, id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> AsyncHttpResponse[GetAgentIdentityTokenResponse]:
         """
-        Returns the stored TrueFoundry-backed token for the agent's linked identity. Only valid for agents whose identity is TrueFoundry-backed. Requires manage access on the agent since the token authenticates as it. Use the create-token endpoint to issue one.
+        Returns the stored TrueFoundry-backed token for the agent's linked identity. Only valid for agents whose identity is TrueFoundry-backed. Refuses when the agent is blocked. Requires manage access on the agent since the token authenticates as it. Use the create-token endpoint to issue one.
 
         Parameters
         ----------
@@ -1168,7 +1290,7 @@ class AsyncRawAgentsClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[GetAgentIdentityTokenResponse]:
         """
-        Issues a new TrueFoundry-backed token for the agent's linked identity. Fails with 409 when a valid token already exists — use the get-token endpoint to retrieve it. An expired token is replaced by a new one. An optional expirationDate (yyyy-mm-dd) sets the token's expiry; the identity manifest is not modified. Requires manage access on the agent since the token authenticates as it.
+        Issues a new TrueFoundry-backed token for the agent's linked identity. Fails with 409 when a valid token already exists — use the get-token endpoint to retrieve it. An expired token is replaced by a new one. An optional expirationDate (yyyy-mm-dd) sets the token's expiry; the identity manifest is not modified. Refuses when the agent is blocked. Requires manage access on the agent since the token authenticates as it.
 
         Parameters
         ----------
@@ -1281,7 +1403,7 @@ class AsyncRawAgentsClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[GetAgentIdentityTokenResponse]:
         """
-        Regenerates the TrueFoundry-backed token for the agent's linked identity. The old token remains valid for the specified grace period. Fails when a previous token is still in its grace window. An optional expirationDate (yyyy-mm-dd) sets the new token's expiry; the identity manifest is not modified. Requires manage access on the agent since the token authenticates as it.
+        Regenerates the TrueFoundry-backed token for the agent's linked identity. The old token remains valid for the specified grace period. Fails when a previous token is still in its grace window. An optional expirationDate (yyyy-mm-dd) sets the new token's expiry; the identity manifest is not modified. Refuses when the agent is blocked. Requires manage access on the agent since the token authenticates as it.
 
         Parameters
         ----------
@@ -1371,6 +1493,114 @@ class AsyncRawAgentsClient:
                 )
             if _response.status_code == 422:
                 raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpError,
+                        parse_obj_as(
+                            type_=HttpError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    async def update_state(
+        self, id: str, *, state: AgentState, request_options: typing.Optional[RequestOptions] = None
+    ) -> AsyncHttpResponse[GetAgentEntityResponse]:
+        """
+        Update `state` for an agent (`state`: active or blocked).
+
+        Parameters
+        ----------
+        id : str
+            System-generated agent ID.
+
+        state : AgentState
+            Lifecycle state of the agent.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[GetAgentEntityResponse]
+            Agent updated successfully
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            f"api/svc/v1/agents/{encode_path_param(id)}/state",
+            method="PUT",
+            json={
+                "state": state,
+            },
+            headers={
+                "content-type": "application/json",
+            },
+            request_options=request_options,
+            omit=OMIT,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    GetAgentEntityResponse,
+                    parse_obj_as(
+                        type_=GetAgentEntityResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpError,
+                        parse_obj_as(
+                            type_=HttpError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpError,
+                        parse_obj_as(
+                            type_=HttpError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         HttpError,

@@ -7,6 +7,7 @@ from ..core.pagination import AsyncPager, SyncPager
 from ..core.request_options import RequestOptions
 from ..types.create_personal_access_token_response import CreatePersonalAccessTokenResponse
 from ..types.delete_personal_access_token_response import DeletePersonalAccessTokenResponse
+from ..types.get_token_for_personal_access_token_response import GetTokenForPersonalAccessTokenResponse
 from ..types.list_personal_access_token_response import ListPersonalAccessTokenResponse
 from ..types.revoke_all_personal_access_token_response import RevokeAllPersonalAccessTokenResponse
 from ..types.virtual_account import VirtualAccount
@@ -76,10 +77,10 @@ class PersonalAccessTokensClient:
             name_search_query="ci-token",
         )
         for item in response:
-            yield item
+            print(item)
         # alternatively, you can paginate page-by-page
         for page in response.iter_pages():
-            yield page
+            print(page)
         """
         return self._raw_client.list(
             limit=limit, offset=offset, name_search_query=name_search_query, request_options=request_options
@@ -104,7 +105,7 @@ class PersonalAccessTokensClient:
             Name for the personal access token. Must be 3-36 characters, start with a lowercase letter, end with a lowercase alphanumeric character, and contain only lowercase letters, numbers, and hyphens.
 
         expiration_date : typing.Optional[str]
-            Expiration date in ISO format. The token becomes invalid after this date.
+            Expiration date in ISO format. The token becomes invalid after this date. If omitted, the tenant's maximum personal access token expiry is used.
 
         account_name : typing.Optional[str]
             Account name that owns this personal access token.
@@ -145,6 +146,68 @@ class PersonalAccessTokensClient:
         )
         return _response.data
 
+    def list_for_user(
+        self,
+        *,
+        user_email: str,
+        limit: typing.Optional[int] = 100,
+        offset: typing.Optional[int] = 0,
+        name_search_query: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> SyncPager[VirtualAccount, ListPersonalAccessTokenResponse]:
+        """
+        List the personal access tokens owned by the user with the given email. Requires tenant admin.
+
+        Parameters
+        ----------
+        user_email : str
+            Email of the user in the current tenant whose personal access tokens should be listed.
+
+        limit : typing.Optional[int]
+            Number of items per page
+
+        offset : typing.Optional[int]
+            Number of items to skip
+
+        name_search_query : typing.Optional[str]
+            Return personal access tokens whose name contains this substring.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        SyncPager[VirtualAccount, ListPersonalAccessTokenResponse]
+            Paginated list of personal access tokens owned by the user.
+
+        Examples
+        --------
+        from truefoundry_sdk import TrueFoundry
+
+        client = TrueFoundry(
+            api_key="YOUR_API_KEY",
+            base_url="https://yourhost.com/path/to/api",
+        )
+        response = client.personal_access_tokens.list_for_user(
+            limit=10,
+            offset=0,
+            name_search_query="ci-token",
+            user_email="alice@example.com",
+        )
+        for item in response:
+            print(item)
+        # alternatively, you can paginate page-by-page
+        for page in response.iter_pages():
+            print(page)
+        """
+        return self._raw_client.list_for_user(
+            user_email=user_email,
+            limit=limit,
+            offset=offset,
+            name_search_query=name_search_query,
+            request_options=request_options,
+        )
+
     def create_for_user(
         self,
         *,
@@ -166,7 +229,7 @@ class PersonalAccessTokensClient:
             Email of the user in the current tenant who will own the personal access token.
 
         expiration_date : typing.Optional[str]
-            Expiration date in ISO format. The token becomes invalid after this date.
+            Expiration date in ISO format. The token becomes invalid after this date. If omitted, the tenant's maximum personal access token expiry is used.
 
         team_name : typing.Optional[str]
             Team to attribute this token cost to. The token owner must be a member of this team.
@@ -235,6 +298,40 @@ class PersonalAccessTokensClient:
         _response = self._raw_client.revoke_all(email=email, request_options=request_options)
         return _response.data
 
+    def delete_for_user(
+        self, id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> DeletePersonalAccessTokenResponse:
+        """
+        Permanently delete the personal access token with the given ID, whichever user in the current tenant owns it. Requires tenant admin. This action is irreversible.
+
+        Parameters
+        ----------
+        id : str
+            System-generated service account ID.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        DeletePersonalAccessTokenResponse
+            Successfully deleted the personal access token.
+
+        Examples
+        --------
+        from truefoundry_sdk import TrueFoundry
+
+        client = TrueFoundry(
+            api_key="YOUR_API_KEY",
+            base_url="https://yourhost.com/path/to/api",
+        )
+        client.personal_access_tokens.delete_for_user(
+            id="jqfwg345gi25n5ju2yz5iz6m",
+        )
+        """
+        _response = self._raw_client.delete_for_user(id, request_options=request_options)
+        return _response.data
+
     def delete(
         self, id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> DeletePersonalAccessTokenResponse:
@@ -267,6 +364,39 @@ class PersonalAccessTokensClient:
         )
         """
         _response = self._raw_client.delete(id, request_options=request_options)
+        return _response.data
+
+    def get_token(
+        self, name: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> GetTokenForPersonalAccessTokenResponse:
+        """
+        Retrieve the token of a personal access token owned by the caller, by name. This API is enabled only when "Enable PAT Retrieval After Creation" is turned on in Security Settings; otherwise it returns 403.
+
+        Parameters
+        ----------
+        name : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        GetTokenForPersonalAccessTokenResponse
+            The authentication token for the personal access token.
+
+        Examples
+        --------
+        from truefoundry_sdk import TrueFoundry
+
+        client = TrueFoundry(
+            api_key="YOUR_API_KEY",
+            base_url="https://yourhost.com/path/to/api",
+        )
+        client.personal_access_tokens.get_token(
+            name="name",
+        )
+        """
+        _response = self._raw_client.get_token(name, request_options=request_options)
         return _response.data
 
 
@@ -334,11 +464,10 @@ class AsyncPersonalAccessTokensClient:
                 name_search_query="ci-token",
             )
             async for item in response:
-                yield item
-
+                print(item)
             # alternatively, you can paginate page-by-page
             async for page in response.iter_pages():
-                yield page
+                print(page)
 
 
         asyncio.run(main())
@@ -366,7 +495,7 @@ class AsyncPersonalAccessTokensClient:
             Name for the personal access token. Must be 3-36 characters, start with a lowercase letter, end with a lowercase alphanumeric character, and contain only lowercase letters, numbers, and hyphens.
 
         expiration_date : typing.Optional[str]
-            Expiration date in ISO format. The token becomes invalid after this date.
+            Expiration date in ISO format. The token becomes invalid after this date. If omitted, the tenant's maximum personal access token expiry is used.
 
         account_name : typing.Optional[str]
             Account name that owns this personal access token.
@@ -415,6 +544,76 @@ class AsyncPersonalAccessTokensClient:
         )
         return _response.data
 
+    async def list_for_user(
+        self,
+        *,
+        user_email: str,
+        limit: typing.Optional[int] = 100,
+        offset: typing.Optional[int] = 0,
+        name_search_query: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> AsyncPager[VirtualAccount, ListPersonalAccessTokenResponse]:
+        """
+        List the personal access tokens owned by the user with the given email. Requires tenant admin.
+
+        Parameters
+        ----------
+        user_email : str
+            Email of the user in the current tenant whose personal access tokens should be listed.
+
+        limit : typing.Optional[int]
+            Number of items per page
+
+        offset : typing.Optional[int]
+            Number of items to skip
+
+        name_search_query : typing.Optional[str]
+            Return personal access tokens whose name contains this substring.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncPager[VirtualAccount, ListPersonalAccessTokenResponse]
+            Paginated list of personal access tokens owned by the user.
+
+        Examples
+        --------
+        import asyncio
+
+        from truefoundry_sdk import AsyncTrueFoundry
+
+        client = AsyncTrueFoundry(
+            api_key="YOUR_API_KEY",
+            base_url="https://yourhost.com/path/to/api",
+        )
+
+
+        async def main() -> None:
+            response = await client.personal_access_tokens.list_for_user(
+                limit=10,
+                offset=0,
+                name_search_query="ci-token",
+                user_email="alice@example.com",
+            )
+            async for item in response:
+                print(item)
+            # alternatively, you can paginate page-by-page
+            async for page in response.iter_pages():
+                print(page)
+
+
+        asyncio.run(main())
+        """
+        return await self._raw_client.list_for_user(
+            user_email=user_email,
+            limit=limit,
+            offset=offset,
+            name_search_query=name_search_query,
+            request_options=request_options,
+        )
+
     async def create_for_user(
         self,
         *,
@@ -436,7 +635,7 @@ class AsyncPersonalAccessTokensClient:
             Email of the user in the current tenant who will own the personal access token.
 
         expiration_date : typing.Optional[str]
-            Expiration date in ISO format. The token becomes invalid after this date.
+            Expiration date in ISO format. The token becomes invalid after this date. If omitted, the tenant's maximum personal access token expiry is used.
 
         team_name : typing.Optional[str]
             Team to attribute this token cost to. The token owner must be a member of this team.
@@ -521,6 +720,48 @@ class AsyncPersonalAccessTokensClient:
         _response = await self._raw_client.revoke_all(email=email, request_options=request_options)
         return _response.data
 
+    async def delete_for_user(
+        self, id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> DeletePersonalAccessTokenResponse:
+        """
+        Permanently delete the personal access token with the given ID, whichever user in the current tenant owns it. Requires tenant admin. This action is irreversible.
+
+        Parameters
+        ----------
+        id : str
+            System-generated service account ID.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        DeletePersonalAccessTokenResponse
+            Successfully deleted the personal access token.
+
+        Examples
+        --------
+        import asyncio
+
+        from truefoundry_sdk import AsyncTrueFoundry
+
+        client = AsyncTrueFoundry(
+            api_key="YOUR_API_KEY",
+            base_url="https://yourhost.com/path/to/api",
+        )
+
+
+        async def main() -> None:
+            await client.personal_access_tokens.delete_for_user(
+                id="jqfwg345gi25n5ju2yz5iz6m",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.delete_for_user(id, request_options=request_options)
+        return _response.data
+
     async def delete(
         self, id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> DeletePersonalAccessTokenResponse:
@@ -561,4 +802,45 @@ class AsyncPersonalAccessTokensClient:
         asyncio.run(main())
         """
         _response = await self._raw_client.delete(id, request_options=request_options)
+        return _response.data
+
+    async def get_token(
+        self, name: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> GetTokenForPersonalAccessTokenResponse:
+        """
+        Retrieve the token of a personal access token owned by the caller, by name. This API is enabled only when "Enable PAT Retrieval After Creation" is turned on in Security Settings; otherwise it returns 403.
+
+        Parameters
+        ----------
+        name : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        GetTokenForPersonalAccessTokenResponse
+            The authentication token for the personal access token.
+
+        Examples
+        --------
+        import asyncio
+
+        from truefoundry_sdk import AsyncTrueFoundry
+
+        client = AsyncTrueFoundry(
+            api_key="YOUR_API_KEY",
+            base_url="https://yourhost.com/path/to/api",
+        )
+
+
+        async def main() -> None:
+            await client.personal_access_tokens.get_token(
+                name="name",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.get_token(name, request_options=request_options)
         return _response.data

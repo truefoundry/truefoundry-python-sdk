@@ -12,7 +12,11 @@ class A2AAgentSkill(UniversalBaseModel):
     id: str
     name: str
     description: str
-    tags: typing.Optional[typing.List[str]] = None
+    tags: typing.Optional[typing.List[str]] = pydantic.Field(default=None)
+    """
+    +uiType=TagsInput
+    """
+
     examples: typing.Optional[typing.List[str]] = None
     input_modes: typing_extensions.Annotated[
         typing.Optional[typing.List[str]], FieldMetadata(alias="inputModes"), pydantic.Field(alias="inputModes")

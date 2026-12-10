@@ -9,6 +9,7 @@ import pydantic
 import typing_extensions
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel, update_forward_refs
 from ..core.serialization import FieldMetadata
+from .provider_account_category import ProviderAccountCategory
 from .provider_account_provider import ProviderAccountProvider
 from .subject import Subject
 
@@ -25,6 +26,11 @@ class ProviderAccount(UniversalBaseModel):
     """
 
     provider: ProviderAccountProvider
+    category: typing.Optional[ProviderAccountCategory] = pydantic.Field(default=None)
+    """
+    Authorization grouping for {category}:* grants. Derived from the provider; null if the provider is unrecognised.
+    """
+
     manifest: typing.Dict[str, typing.Any]
     integrations: typing.Optional[typing.List["ProviderIntegration"]] = pydantic.Field(default=None)
     """

@@ -4,7 +4,6 @@ import typing
 
 from .agent import Agent
 from .agent_channel import AgentChannel
-from .agent_identity import AgentIdentity
 from .agent_skill_version import AgentSkillVersion
 from .alert_config_entity import AlertConfigEntity
 from .artifact_version import ArtifactVersion
@@ -16,7 +15,7 @@ from .external_identity_provider import ExternalIdentityProvider
 from .gateway_budget import GatewayBudget
 from .gateway_configuration import GatewayConfiguration
 from .gateway_installation import GatewayInstallation
-from .mcp_server import McpServer
+from .mcp_server_v2 import McpServerV2
 from .ml_repo import MlRepo
 from .model_version import ModelVersion
 from .policy import Policy
@@ -47,10 +46,9 @@ TrueFoundryApplyResponseData = typing.Union[
     Agent,
     Environment,
     TracingProject,
-    McpServer,
+    McpServerV2,
     RoleBinding,
     SecretGroup,
-    AgentIdentity,
     ExternalIdentityProvider,
     GatewayInstallation,
     GatewayBudget,

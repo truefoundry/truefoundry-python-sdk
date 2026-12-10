@@ -18,12 +18,12 @@ class AzureWorkloadIdentityAuth(UniversalBaseModel):
 
     tenant_id: str = pydantic.Field()
     """
-    The Azure AD tenant ID where the application is registered
+    The Azure AD directory (tenant) GUID where the application or managed identity is registered. Domain aliases are not allowed.
     """
 
     client_id: str = pydantic.Field()
     """
-    The Azure AD application (client) ID configured with a federated identity credential for the gateway's Kubernetes service account
+    The Azure AD application (client) GUID of the app registration or user-assigned managed identity that holds the federated identity credential. Domain aliases are not allowed.
     """
 
     if IS_PYDANTIC_V2:

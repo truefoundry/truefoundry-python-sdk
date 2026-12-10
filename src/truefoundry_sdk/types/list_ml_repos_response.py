@@ -19,6 +19,11 @@ class ListMlReposResponse(UniversalBaseModel):
     Pagination Information
     """
 
+    asset_counts: typing.Optional[typing.Dict[str, typing.Optional[int]]] = pydantic.Field(default=None)
+    """
+    Asset totals keyed by asset type. Present when `include_asset_counts` is true.
+    """
+
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow")  # type: ignore # Pydantic v2
     else:

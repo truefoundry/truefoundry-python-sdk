@@ -32,6 +32,11 @@ class LlmClassificationStrategy(UniversalBaseModel):
     Fallback strategy applied when the classifier fails.
     """
 
+    instructions: typing.Optional[str] = pydantic.Field(default=None)
+    """
+    Full system prompt / rubric sent to the LLM classifier. Replaces the built-in instructions when set. Leave blank to keep the built-in default.
+    """
+
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow")  # type: ignore # Pydantic v2
     else:

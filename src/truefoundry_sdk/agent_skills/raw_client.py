@@ -146,10 +146,12 @@ class RawAgentSkillsClient:
         ml_repo_id: typing.Optional[str] = None,
         name: typing.Optional[str] = None,
         include_empty_agent_skills: typing.Optional[bool] = True,
+        version_statuses: typing.Optional[str] = None,
+        downloadable_only: typing.Optional[bool] = True,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> SyncPager[AgentSkill, ListAgentSkillsResponse]:
         """
-        List agent skills with optional filtering by FQN, ML Repo, or name.
+        List agent skills with optional filtering by FQN, ML Repo, name, latest-version status (state and transition pairs), or downloadable-only.
 
         Parameters
         ----------
@@ -171,6 +173,12 @@ class RawAgentSkillsClient:
         include_empty_agent_skills : typing.Optional[bool]
             Whether to include agent skills that have no versions.
 
+        version_statuses : typing.Optional[str]
+            JSON-encoded array of `{ state, transition }` pairs; `transition` is required and may be null. Keeps skills whose absolute latest committed version current status equals at least one pair. Omit to skip this filter.
+
+        downloadable_only : typing.Optional[bool]
+            When true (default) and `version_statuses` is omitted, and the tenant disallows uncertified downloads, only skills whose latest version is CERTIFIED are returned. Ignored when `version_statuses` is provided (registry status filtering).
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -191,6 +199,8 @@ class RawAgentSkillsClient:
                 "ml_repo_id": ml_repo_id,
                 "name": name,
                 "include_empty_agent_skills": include_empty_agent_skills,
+                "version_statuses": version_statuses,
+                "downloadable_only": downloadable_only,
             },
             request_options=request_options,
         )
@@ -212,6 +222,8 @@ class RawAgentSkillsClient:
                     ml_repo_id=ml_repo_id,
                     name=name,
                     include_empty_agent_skills=include_empty_agent_skills,
+                    version_statuses=version_statuses,
+                    downloadable_only=downloadable_only,
                     request_options=request_options,
                 )
                 return SyncPager(has_next=_has_next, items=_items, get_next=_get_next, response=_parsed_response)
@@ -398,10 +410,12 @@ class AsyncRawAgentSkillsClient:
         ml_repo_id: typing.Optional[str] = None,
         name: typing.Optional[str] = None,
         include_empty_agent_skills: typing.Optional[bool] = True,
+        version_statuses: typing.Optional[str] = None,
+        downloadable_only: typing.Optional[bool] = True,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncPager[AgentSkill, ListAgentSkillsResponse]:
         """
-        List agent skills with optional filtering by FQN, ML Repo, or name.
+        List agent skills with optional filtering by FQN, ML Repo, name, latest-version status (state and transition pairs), or downloadable-only.
 
         Parameters
         ----------
@@ -423,6 +437,12 @@ class AsyncRawAgentSkillsClient:
         include_empty_agent_skills : typing.Optional[bool]
             Whether to include agent skills that have no versions.
 
+        version_statuses : typing.Optional[str]
+            JSON-encoded array of `{ state, transition }` pairs; `transition` is required and may be null. Keeps skills whose absolute latest committed version current status equals at least one pair. Omit to skip this filter.
+
+        downloadable_only : typing.Optional[bool]
+            When true (default) and `version_statuses` is omitted, and the tenant disallows uncertified downloads, only skills whose latest version is CERTIFIED are returned. Ignored when `version_statuses` is provided (registry status filtering).
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -443,6 +463,8 @@ class AsyncRawAgentSkillsClient:
                 "ml_repo_id": ml_repo_id,
                 "name": name,
                 "include_empty_agent_skills": include_empty_agent_skills,
+                "version_statuses": version_statuses,
+                "downloadable_only": downloadable_only,
             },
             request_options=request_options,
         )
@@ -466,6 +488,8 @@ class AsyncRawAgentSkillsClient:
                         ml_repo_id=ml_repo_id,
                         name=name,
                         include_empty_agent_skills=include_empty_agent_skills,
+                        version_statuses=version_statuses,
+                        downloadable_only=downloadable_only,
                         request_options=request_options,
                     )
 

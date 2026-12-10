@@ -6,6 +6,7 @@ import pydantic
 import typing_extensions
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from ..core.serialization import FieldMetadata
+from .awsmcp_region import AwsmcpRegion
 from .collaborator import Collaborator
 from .mcp_tool_metadata import McpToolMetadata
 from .mcp_tool_policy import McpToolPolicy
@@ -44,6 +45,7 @@ class TfyManagedMcpServerManifest(UniversalBaseModel):
     Catalog slug of the TrueFoundry-managed MCP server to connect to. Used to resolve the hosted endpoint and available tools.
     """
 
+    region: typing.Optional[AwsmcpRegion] = None
     tool_settings: typing.Optional[typing.List[McpToolSetting]] = pydantic.Field(default=None)
     """
     Customize tool descriptions or enable/disable specific tools from the MCP Server.

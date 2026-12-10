@@ -18,6 +18,7 @@ class SelfHostedModelModelServer(enum.StrEnum):
     INFINITY = "infinity"
     TEI = "tei"
     VLLM_OPENAI = "vllm-openai"
+    COMFYUI = "comfyui"
     _UNKNOWN = "__SELFHOSTEDMODELMODELSERVER_UNKNOWN__"
     """
     This member is used for forward compatibility. If the value is not recognized by the enum, it will be stored here, and the raw value is accessible through `.value`.
@@ -37,6 +38,7 @@ class SelfHostedModelModelServer(enum.StrEnum):
         infinity: typing.Callable[[], T_Result],
         tei: typing.Callable[[], T_Result],
         vllm_openai: typing.Callable[[], T_Result],
+        comfyui: typing.Callable[[], T_Result],
         _unknown_member: typing.Callable[[str], T_Result],
     ) -> T_Result:
         if self is SelfHostedModelModelServer.OPENAI_COMPATIBLE:
@@ -51,4 +53,6 @@ class SelfHostedModelModelServer(enum.StrEnum):
             return tei()
         if self is SelfHostedModelModelServer.VLLM_OPENAI:
             return vllm_openai()
+        if self is SelfHostedModelModelServer.COMFYUI:
+            return comfyui()
         return _unknown_member(self._value_)

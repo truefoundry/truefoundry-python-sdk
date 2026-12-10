@@ -22,6 +22,7 @@ from ..types.http_error import HttpError
 from ..types.list_ml_repos_response import ListMlReposResponse
 from ..types.ml_repo import MlRepo
 from ..types.ml_repo_manifest import MlRepoManifest
+from .types.list_ml_repos_request_asset_type import ListMlReposRequestAssetType
 from pydantic import ValidationError
 
 # this is used as the default value for optional parameters
@@ -147,6 +148,9 @@ class RawMlReposClient:
         offset: typing.Optional[int] = 0,
         name: typing.Optional[str] = None,
         attributes: typing.Optional[typing.Sequence[str]] = None,
+        search: typing.Optional[str] = None,
+        asset_type: typing.Optional[ListMlReposRequestAssetType] = None,
+        include_asset_counts: typing.Optional[bool] = False,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> SyncPager[MlRepo, ListMlReposResponse]:
         """
@@ -166,6 +170,15 @@ class RawMlReposClient:
         attributes : typing.Optional[typing.Sequence[str]]
             Comma-separated list of attributes to return (e.g. id,name). When provided, only the specified fields are fetched. `id` is always included.
 
+        search : typing.Optional[str]
+            Case-insensitive match on the ML Repo name, or an asset name or description.
+
+        asset_type : typing.Optional[ListMlReposRequestAssetType]
+            Only return ML Repos that contain at least one asset of this type.
+
+        include_asset_counts : typing.Optional[bool]
+            Include `asset_counts`: asset totals per type across all ML Repos matching `name`.
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -184,6 +197,9 @@ class RawMlReposClient:
                 "offset": offset,
                 "name": name,
                 "attributes": attributes,
+                "search": search,
+                "asset_type": asset_type,
+                "include_asset_counts": include_asset_counts,
             },
             request_options=request_options,
         )
@@ -203,6 +219,9 @@ class RawMlReposClient:
                     offset=offset + len(_items or []),
                     name=name,
                     attributes=attributes,
+                    search=search,
+                    asset_type=asset_type,
+                    include_asset_counts=include_asset_counts,
                     request_options=request_options,
                 )
                 return SyncPager(has_next=_has_next, items=_items, get_next=_get_next, response=_parsed_response)
@@ -439,6 +458,9 @@ class AsyncRawMlReposClient:
         offset: typing.Optional[int] = 0,
         name: typing.Optional[str] = None,
         attributes: typing.Optional[typing.Sequence[str]] = None,
+        search: typing.Optional[str] = None,
+        asset_type: typing.Optional[ListMlReposRequestAssetType] = None,
+        include_asset_counts: typing.Optional[bool] = False,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncPager[MlRepo, ListMlReposResponse]:
         """
@@ -458,6 +480,15 @@ class AsyncRawMlReposClient:
         attributes : typing.Optional[typing.Sequence[str]]
             Comma-separated list of attributes to return (e.g. id,name). When provided, only the specified fields are fetched. `id` is always included.
 
+        search : typing.Optional[str]
+            Case-insensitive match on the ML Repo name, or an asset name or description.
+
+        asset_type : typing.Optional[ListMlReposRequestAssetType]
+            Only return ML Repos that contain at least one asset of this type.
+
+        include_asset_counts : typing.Optional[bool]
+            Include `asset_counts`: asset totals per type across all ML Repos matching `name`.
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -476,6 +507,9 @@ class AsyncRawMlReposClient:
                 "offset": offset,
                 "name": name,
                 "attributes": attributes,
+                "search": search,
+                "asset_type": asset_type,
+                "include_asset_counts": include_asset_counts,
             },
             request_options=request_options,
         )
@@ -497,6 +531,9 @@ class AsyncRawMlReposClient:
                         offset=offset + len(_items or []),
                         name=name,
                         attributes=attributes,
+                        search=search,
+                        asset_type=asset_type,
+                        include_asset_counts=include_asset_counts,
                         request_options=request_options,
                     )
 

@@ -33,7 +33,6 @@ class AddonComponent(UniversalBaseModel):
     installed: typing.Optional[bool] = None
     status: typing.Optional[AddonComponentStatus] = None
     version: typing.Optional[str] = None
-    manifest: typing.Optional[typing.Dict[str, typing.Any]] = None
     installation_source: typing_extensions.Annotated[
         typing.Optional[str], FieldMetadata(alias="installationSource"), pydantic.Field(alias="installationSource")
     ] = None
@@ -42,7 +41,6 @@ class AddonComponent(UniversalBaseModel):
         FieldMetadata(alias="unsupportedClusterTypes"),
         pydantic.Field(alias="unsupportedClusterTypes"),
     ] = None
-    required: typing.Optional[bool] = None
     known_cr_ds: typing_extensions.Annotated[
         typing.Optional[typing.List[str]], FieldMetadata(alias="knownCRDs"), pydantic.Field(alias="knownCRDs")
     ] = None

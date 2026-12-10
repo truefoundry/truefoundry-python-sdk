@@ -17,6 +17,16 @@ class EnkryptAiGuardrailConfigConfig(UniversalBaseModel):
     The name of the guardrail to use for the Enkrypt AI Guardrail.
     """
 
+    base_url: typing.Optional[str] = pydantic.Field(default=None)
+    """
+    Optional override for the Enkrypt AI Guardrails base URL. Defaults to https://api.enkryptai.com if not provided. Set this for region-specific deployments (e.g. https://api.au.enkryptai.com).
+    """
+
+    user_metadata: typing.Optional[typing.Dict[str, str]] = pydantic.Field(default=None)
+    """
+    Optional static key-value pairs sent as user_metadata in the Enkrypt AI detect request body. Request metadata from the X-TFY-METADATA header is also forwarded and overrides matching keys.
+    """
+
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow")  # type: ignore # Pydantic v2
     else:

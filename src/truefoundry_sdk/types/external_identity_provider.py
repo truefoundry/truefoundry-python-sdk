@@ -7,6 +7,7 @@ import pydantic
 import typing_extensions
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from ..core.serialization import FieldMetadata
+from .identity_provider_manifest import IdentityProviderManifest
 from .subject import Subject
 
 
@@ -14,7 +15,7 @@ class ExternalIdentityProvider(UniversalBaseModel):
     id: typing.Optional[str] = None
     fqn: str
     tenant_name: typing_extensions.Annotated[str, FieldMetadata(alias="tenantName"), pydantic.Field(alias="tenantName")]
-    manifest: typing.Dict[str, typing.Any] = pydantic.Field()
+    manifest: IdentityProviderManifest = pydantic.Field()
     """
     External identity provider manifest
     """
@@ -29,6 +30,10 @@ class ExternalIdentityProvider(UniversalBaseModel):
         typing.Optional[dt.datetime], FieldMetadata(alias="updatedAt"), pydantic.Field(alias="updatedAt")
     ] = None
     account_id: typing_extensions.Annotated[str, FieldMetadata(alias="accountId"), pydantic.Field(alias="accountId")]
+    connected: typing.Optional[bool] = pydantic.Field(default=None)
+    """
+    Whether the signed-in user has a usable stored IdP login for this identity provider (OIDC Connect). Present only when IdP inbound auth is enabled.
+    """
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow")  # type: ignore # Pydantic v2

@@ -57,6 +57,11 @@ class VirtualAccountManifest(UniversalBaseModel):
     Format of the issued token. Leave empty to use the platform default.
     """
 
+    allowed_ip_cidrs: typing.Optional[typing.List[str]] = pydantic.Field(default=None)
+    """
+    IPs and CIDRs this virtual account's token can be used from, for control plane and AI Gateway requests. Leave empty to allow any IP. If set, requests from any other address are denied.
+    """
+
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow")  # type: ignore # Pydantic v2
     else:

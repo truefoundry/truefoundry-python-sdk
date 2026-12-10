@@ -6,11 +6,13 @@ import pydantic
 import typing_extensions
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from ..core.serialization import FieldMetadata
+from .cluster_identity_provider_mapping import ClusterIdentityProviderMapping
 from .cluster_manifest_cluster_type import ClusterManifestClusterType
 from .cluster_manifest_monitoring import ClusterManifestMonitoring
 from .cluster_manifest_node_label_keys import ClusterManifestNodeLabelKeys
 from .cluster_manifest_workbench_config import ClusterManifestWorkbenchConfig
 from .collaborator import Collaborator
+from .gateway_api_config import GatewayApiConfig
 from .ingress_controller_config import IngressControllerConfig
 from .nodepool import Nodepool
 from .owned_by import OwnedBy
@@ -61,6 +63,7 @@ class ClusterManifest(UniversalBaseModel):
 
     spark_config: typing.Optional[SparkConfig] = None
     ingress_controller_config: typing.Optional[IngressControllerConfig] = None
+    gateway_api_config: typing.Optional[GatewayApiConfig] = None
     cluster_integration_fqn: typing.Optional[str] = pydantic.Field(default=None)
     """
     Cluster Integration FQN
@@ -92,6 +95,12 @@ class ClusterManifest(UniversalBaseModel):
     owned_by: typing_extensions.Annotated[
         typing.Optional[OwnedBy], FieldMetadata(alias="ownedBy"), pydantic.Field(alias="ownedBy")
     ] = None
+    allowed_ip_cidrs: typing.Optional[typing.List[str]] = pydantic.Field(default=None)
+    """
+    IPs and CIDRs this cluster's tfy-agent connects to the control plane from. Applies only to the agent's control-plane calls (NATS credentials, secrets, remotedialer auth). Leave empty to allow any IP. If set, the agent's control-plane calls must come from one of these addresses or they are denied.
+    """
+
+    identity_provider_mapping: typing.Optional[ClusterIdentityProviderMapping] = None
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow")  # type: ignore # Pydantic v2

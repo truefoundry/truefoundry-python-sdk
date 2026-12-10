@@ -9,7 +9,7 @@ from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 class McpServerOAuth2ProviderOktaSettings(UniversalBaseModel):
     audience: typing.Optional[str] = pydantic.Field(default=None)
     """
-    Okta target audience (RFC 8693 'audience'). Required when the token_exchange grant type is used with the okta provider.
+    RFC 8693 audience on token exchange.
     """
 
     if IS_PYDANTIC_V2:

@@ -18,6 +18,9 @@ class VirtualModelModelType(enum.StrEnum):
     TEXT_TO_SPEECH = "text_to_speech"
     IMAGE = "image"
     RESPONSES = "responses"
+    VIDEO = "video"
+    DECISION = "decision"
+    OCR = "ocr"
     _UNKNOWN = "__VIRTUALMODELMODELTYPE_UNKNOWN__"
     """
     This member is used for forward compatibility. If the value is not recognized by the enum, it will be stored here, and the raw value is accessible through `.value`.
@@ -41,6 +44,9 @@ class VirtualModelModelType(enum.StrEnum):
         text_to_speech: typing.Callable[[], T_Result],
         image: typing.Callable[[], T_Result],
         responses: typing.Callable[[], T_Result],
+        video: typing.Callable[[], T_Result],
+        decision: typing.Callable[[], T_Result],
+        ocr: typing.Callable[[], T_Result],
         _unknown_member: typing.Callable[[str], T_Result],
     ) -> T_Result:
         if self is VirtualModelModelType.CHAT:
@@ -63,4 +69,10 @@ class VirtualModelModelType(enum.StrEnum):
             return image()
         if self is VirtualModelModelType.RESPONSES:
             return responses()
+        if self is VirtualModelModelType.VIDEO:
+            return video()
+        if self is VirtualModelModelType.DECISION:
+            return decision()
+        if self is VirtualModelModelType.OCR:
+            return ocr()
         return _unknown_member(self._value_)

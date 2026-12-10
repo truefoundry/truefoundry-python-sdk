@@ -35,6 +35,7 @@ class TracesClient:
         self,
         *,
         start_time: str,
+        include_input_and_output: typing.Optional[bool] = None,
         end_time: typing.Optional[str] = OMIT,
         trace_ids: typing.Optional[typing.Sequence[str]] = OMIT,
         span_ids: typing.Optional[typing.Sequence[str]] = OMIT,
@@ -49,6 +50,7 @@ class TracesClient:
         data_routing_destination: typing.Optional[str] = OMIT,
         filters: typing.Optional[typing.Sequence[QuerySpansRequestFiltersItem]] = OMIT,
         include_feedbacks: typing.Optional[bool] = False,
+        show_verbose: typing.Optional[bool] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> SyncPager[TraceSpan, QuerySpansResponse]:
         """
@@ -56,6 +58,9 @@ class TracesClient:
         ----------
         start_time : str
             Start time in ISO 8601 format (e.g., 2025-03-12T00:00:09.872Z)
+
+        include_input_and_output : typing.Optional[bool]
+            When false, gateway input and output are omitted from the response so those columns are not read. Defaults to true.
 
         end_time : typing.Optional[str]
             End time in ISO 8601 format (e.g., 2025-03-12T00:10:00.000Z). Defaults to current time if not provided.
@@ -79,7 +84,7 @@ class TracesClient:
             Array of application names to filter by
 
         limit : typing.Optional[int]
-            The maximum number of spans to return per page. Defaults to 200 if not provided.
+            The maximum number of spans to return per page. Defaults to 200 if not provided. Values above the server-configured maximum (default 200) are capped to it, and the applied value comes back in `pagination.limit`.
 
         sort_direction : typing.Optional[SortDirection]
             Sort direction for results based on time. Defaults to descending (latest first)
@@ -98,6 +103,9 @@ class TracesClient:
 
         include_feedbacks : typing.Optional[bool]
             When true, feedback data is included in the response. When false, feedback data is excluded (returns empty array).
+
+        show_verbose : typing.Optional[bool]
+            When false, spans whose TfyLogLevel is debug are hidden. Omit or set true to include them.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -119,13 +127,14 @@ class TracesClient:
             start_time="startTime",
         )
         for item in response:
-            yield item
+            print(item)
         # alternatively, you can paginate page-by-page
         for page in response.iter_pages():
-            yield page
+            print(page)
         """
         return self._raw_client.query_spans(
             start_time=start_time,
+            include_input_and_output=include_input_and_output,
             end_time=end_time,
             trace_ids=trace_ids,
             span_ids=span_ids,
@@ -140,6 +149,7 @@ class TracesClient:
             data_routing_destination=data_routing_destination,
             filters=filters,
             include_feedbacks=include_feedbacks,
+            show_verbose=show_verbose,
             request_options=request_options,
         )
 
@@ -163,6 +173,7 @@ class AsyncTracesClient:
         self,
         *,
         start_time: str,
+        include_input_and_output: typing.Optional[bool] = None,
         end_time: typing.Optional[str] = OMIT,
         trace_ids: typing.Optional[typing.Sequence[str]] = OMIT,
         span_ids: typing.Optional[typing.Sequence[str]] = OMIT,
@@ -177,6 +188,7 @@ class AsyncTracesClient:
         data_routing_destination: typing.Optional[str] = OMIT,
         filters: typing.Optional[typing.Sequence[QuerySpansRequestFiltersItem]] = OMIT,
         include_feedbacks: typing.Optional[bool] = False,
+        show_verbose: typing.Optional[bool] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncPager[TraceSpan, QuerySpansResponse]:
         """
@@ -184,6 +196,9 @@ class AsyncTracesClient:
         ----------
         start_time : str
             Start time in ISO 8601 format (e.g., 2025-03-12T00:00:09.872Z)
+
+        include_input_and_output : typing.Optional[bool]
+            When false, gateway input and output are omitted from the response so those columns are not read. Defaults to true.
 
         end_time : typing.Optional[str]
             End time in ISO 8601 format (e.g., 2025-03-12T00:10:00.000Z). Defaults to current time if not provided.
@@ -207,7 +222,7 @@ class AsyncTracesClient:
             Array of application names to filter by
 
         limit : typing.Optional[int]
-            The maximum number of spans to return per page. Defaults to 200 if not provided.
+            The maximum number of spans to return per page. Defaults to 200 if not provided. Values above the server-configured maximum (default 200) are capped to it, and the applied value comes back in `pagination.limit`.
 
         sort_direction : typing.Optional[SortDirection]
             Sort direction for results based on time. Defaults to descending (latest first)
@@ -226,6 +241,9 @@ class AsyncTracesClient:
 
         include_feedbacks : typing.Optional[bool]
             When true, feedback data is included in the response. When false, feedback data is excluded (returns empty array).
+
+        show_verbose : typing.Optional[bool]
+            When false, spans whose TfyLogLevel is debug are hidden. Omit or set true to include them.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -252,17 +270,17 @@ class AsyncTracesClient:
                 start_time="startTime",
             )
             async for item in response:
-                yield item
-
+                print(item)
             # alternatively, you can paginate page-by-page
             async for page in response.iter_pages():
-                yield page
+                print(page)
 
 
         asyncio.run(main())
         """
         return await self._raw_client.query_spans(
             start_time=start_time,
+            include_input_and_output=include_input_and_output,
             end_time=end_time,
             trace_ids=trace_ids,
             span_ids=span_ids,
@@ -277,5 +295,6 @@ class AsyncTracesClient:
             data_routing_destination=data_routing_destination,
             filters=filters,
             include_feedbacks=include_feedbacks,
+            show_verbose=show_verbose,
             request_options=request_options,
         )

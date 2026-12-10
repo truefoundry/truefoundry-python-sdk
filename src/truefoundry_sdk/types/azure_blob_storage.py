@@ -9,7 +9,7 @@ from .azure_connection_string_auth import AzureConnectionStringAuth
 
 class AzureBlobStorage(UniversalBaseModel):
     """
-    Azure ABS
+    Azure Blob Storage
     """
 
     type: typing.Literal["integration/blob-storage/azure/blob"] = pydantic.Field(

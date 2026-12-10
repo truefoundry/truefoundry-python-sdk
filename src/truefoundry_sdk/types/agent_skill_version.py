@@ -6,6 +6,8 @@ import typing
 import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from .agent_skill_manifest import AgentSkillManifest
+from .agent_skill_version_scan_result import AgentSkillVersionScanResult
+from .agent_skill_version_status import AgentSkillVersionStatus
 from .subject import Subject
 from .usage_code_snippet import UsageCodeSnippet
 
@@ -54,6 +56,21 @@ class AgentSkillVersion(UniversalBaseModel):
     usage_code_snippets: typing.Optional[typing.List[UsageCodeSnippet]] = pydantic.Field(default=None)
     """
     Code snippets showing how to use the agent skill version.
+    """
+
+    current_status: typing.Optional[AgentSkillVersionStatus] = pydantic.Field(default=None)
+    """
+    Current lifecycle status of the agent skill version.
+    """
+
+    version_statuses: typing.Optional[typing.List[AgentSkillVersionStatus]] = pydantic.Field(default=None)
+    """
+    Status history of the agent skill version, oldest first; the last entry is the current status.
+    """
+
+    scan_result: typing.Optional[AgentSkillVersionScanResult] = pydantic.Field(default=None)
+    """
+    Summary of the latest security scan of the agent skill version. Absent when it has not been scanned.
     """
 
     if IS_PYDANTIC_V2:

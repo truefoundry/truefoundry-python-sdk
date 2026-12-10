@@ -46,7 +46,7 @@ class RawVirtualAccountsClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> SyncPager[VirtualAccount, ListVirtualAccountResponse]:
         """
-        List virtual accounts accessible to the current user.
+        List accessible virtual accounts with permission previews.
 
         Parameters
         ----------
@@ -66,7 +66,7 @@ class RawVirtualAccountsClient:
             Filter by expiration status. `true` = expired only, `false` = not expired only.
 
         filter : typing.Optional[str]
-            JSON string: structured filter tree (AND/OR groups, column leaves on `name`, json_map leaves on `manifest.tags`).
+            JSON string. Group: {"op":"and"|"or","values":[...]} (lowercase op). Field leaf: {"field":"<field>","op":"<OPERATOR>","value":...} with operators such as EQUAL, IN or STRING_CONTAINS. json_map leaf: {"kind":"json_map","column":"manifest","path":[...],"key":"<key>","op":"EQUAL","value":...}. Fields: `name`. json_map: `manifest.tags` (path ["tags"]).
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -129,7 +129,7 @@ class RawVirtualAccountsClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[GetVirtualAccountResponse]:
         """
-        Create a new virtual account or update an existing one using the provided VirtualAccountManifest. Matching is by name — if the name matches an existing virtual account it is updated, otherwise a new one is created. Omitting `permissions` leaves the existing access untouched; an empty list is rejected.
+        Create a new virtual account or update an existing one using the provided VirtualAccountManifest. Matching is by name — if the name matches an existing virtual account it is updated, otherwise a new one is created. Omitting `permissions` leaves the existing access untouched; an empty list is rejected. Unlike POST /v2/authorization, this endpoint still stores `resource_fqn: "*"` on provider-account and provider-integration so existing manifests round-trip. Prefer `{providerAccountCategory}:*` / `{integrationType}:*` (e.g. `model-provider-accounts:*` / `model:*`) for new grants.
 
         Parameters
         ----------
@@ -611,7 +611,7 @@ class AsyncRawVirtualAccountsClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncPager[VirtualAccount, ListVirtualAccountResponse]:
         """
-        List virtual accounts accessible to the current user.
+        List accessible virtual accounts with permission previews.
 
         Parameters
         ----------
@@ -631,7 +631,7 @@ class AsyncRawVirtualAccountsClient:
             Filter by expiration status. `true` = expired only, `false` = not expired only.
 
         filter : typing.Optional[str]
-            JSON string: structured filter tree (AND/OR groups, column leaves on `name`, json_map leaves on `manifest.tags`).
+            JSON string. Group: {"op":"and"|"or","values":[...]} (lowercase op). Field leaf: {"field":"<field>","op":"<OPERATOR>","value":...} with operators such as EQUAL, IN or STRING_CONTAINS. json_map leaf: {"kind":"json_map","column":"manifest","path":[...],"key":"<key>","op":"EQUAL","value":...}. Fields: `name`. json_map: `manifest.tags` (path ["tags"]).
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -697,7 +697,7 @@ class AsyncRawVirtualAccountsClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[GetVirtualAccountResponse]:
         """
-        Create a new virtual account or update an existing one using the provided VirtualAccountManifest. Matching is by name — if the name matches an existing virtual account it is updated, otherwise a new one is created. Omitting `permissions` leaves the existing access untouched; an empty list is rejected.
+        Create a new virtual account or update an existing one using the provided VirtualAccountManifest. Matching is by name — if the name matches an existing virtual account it is updated, otherwise a new one is created. Omitting `permissions` leaves the existing access untouched; an empty list is rejected. Unlike POST /v2/authorization, this endpoint still stores `resource_fqn: "*"` on provider-account and provider-integration so existing manifests round-trip. Prefer `{providerAccountCategory}:*` / `{integrationType}:*` (e.g. `model-provider-accounts:*` / `model:*`) for new grants.
 
         Parameters
         ----------

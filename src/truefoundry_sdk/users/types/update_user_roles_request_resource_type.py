@@ -40,18 +40,19 @@ class UpdateUserRolesRequestResourceType(enum.StrEnum):
     GATEWAY_CONFIG = "gateway-config"
     GATEWAY_CONTROLS = "gateway-controls"
     GATEWAY_BUDGET = "gateway-budget"
+    GATEWAY_RATE_LIMIT = "gateway-rate-limit"
     GATEWAY_POLICY = "gateway-policy"
     GATEWAY_APPROVAL_REQUEST = "gateway-approval-request"
     TRACING_PROJECT = "tracing-project"
     TRACING_APPLICATION = "tracing-application"
     AGENT = "agent"
-    AGENT_APP = "agent-app"
     AGENT_CHANNEL = "agent-channel"
     GATEWAY_INSTALLATION = "gateway-installation"
     VIRTUAL_ACCOUNT = "virtual-account"
     MCP_SERVER = "mcp-server"
     EXTERNAL_IDENTITY_PROVIDER = "external-identity-provider"
     AGENT_IDENTITY = "agent-identity"
+    OIDC_CLIENT = "oidc-client"
     _UNKNOWN = "__UPDATEUSERROLESREQUESTRESOURCETYPE_UNKNOWN__"
     """
     This member is used for forward compatibility. If the value is not recognized by the enum, it will be stored here, and the raw value is accessible through `.value`.
@@ -93,18 +94,19 @@ class UpdateUserRolesRequestResourceType(enum.StrEnum):
         gateway_config: typing.Callable[[], T_Result],
         gateway_controls: typing.Callable[[], T_Result],
         gateway_budget: typing.Callable[[], T_Result],
+        gateway_rate_limit: typing.Callable[[], T_Result],
         gateway_policy: typing.Callable[[], T_Result],
         gateway_approval_request: typing.Callable[[], T_Result],
         tracing_project: typing.Callable[[], T_Result],
         tracing_application: typing.Callable[[], T_Result],
         agent: typing.Callable[[], T_Result],
-        agent_app: typing.Callable[[], T_Result],
         agent_channel: typing.Callable[[], T_Result],
         gateway_installation: typing.Callable[[], T_Result],
         virtual_account: typing.Callable[[], T_Result],
         mcp_server: typing.Callable[[], T_Result],
         external_identity_provider: typing.Callable[[], T_Result],
         agent_identity: typing.Callable[[], T_Result],
+        oidc_client: typing.Callable[[], T_Result],
         _unknown_member: typing.Callable[[str], T_Result],
     ) -> T_Result:
         if self is UpdateUserRolesRequestResourceType.ROLE:
@@ -163,6 +165,8 @@ class UpdateUserRolesRequestResourceType(enum.StrEnum):
             return gateway_controls()
         if self is UpdateUserRolesRequestResourceType.GATEWAY_BUDGET:
             return gateway_budget()
+        if self is UpdateUserRolesRequestResourceType.GATEWAY_RATE_LIMIT:
+            return gateway_rate_limit()
         if self is UpdateUserRolesRequestResourceType.GATEWAY_POLICY:
             return gateway_policy()
         if self is UpdateUserRolesRequestResourceType.GATEWAY_APPROVAL_REQUEST:
@@ -173,8 +177,6 @@ class UpdateUserRolesRequestResourceType(enum.StrEnum):
             return tracing_application()
         if self is UpdateUserRolesRequestResourceType.AGENT:
             return agent()
-        if self is UpdateUserRolesRequestResourceType.AGENT_APP:
-            return agent_app()
         if self is UpdateUserRolesRequestResourceType.AGENT_CHANNEL:
             return agent_channel()
         if self is UpdateUserRolesRequestResourceType.GATEWAY_INSTALLATION:
@@ -187,4 +189,6 @@ class UpdateUserRolesRequestResourceType(enum.StrEnum):
             return external_identity_provider()
         if self is UpdateUserRolesRequestResourceType.AGENT_IDENTITY:
             return agent_identity()
+        if self is UpdateUserRolesRequestResourceType.OIDC_CLIENT:
+            return oidc_client()
         return _unknown_member(self._value_)

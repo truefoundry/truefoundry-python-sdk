@@ -2,10 +2,11 @@
 
 import typing
 
+from .aws_agent_core import AwsAgentCore
 from .aws_ecr import AwsEcr
 from .aws_eks_integration import AwsEksIntegration
 from .aws_parameter_store import AwsParameterStore
 from .aws_s3 import AwsS3
 from .aws_secrets_manager import AwsSecretsManager
 
-AwsIntegrations = typing.Union[AwsEcr, AwsS3, AwsParameterStore, AwsSecretsManager, AwsEksIntegration]
+AwsIntegrations = typing.Union[AwsEcr, AwsS3, AwsParameterStore, AwsSecretsManager, AwsEksIntegration, AwsAgentCore]

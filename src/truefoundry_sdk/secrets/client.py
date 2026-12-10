@@ -77,10 +77,10 @@ class SecretsClient:
         )
         response = client.secrets.list()
         for item in response:
-            yield item
+            print(item)
         # alternatively, you can paginate page-by-page
         for page in response.iter_pages():
-            yield page
+            print(page)
         """
         return self._raw_client.list(
             limit=limit,
@@ -93,7 +93,7 @@ class SecretsClient:
 
     def get(self, id: str, *, request_options: typing.Optional[RequestOptions] = None) -> GetSecretResponse:
         """
-        Get the secret with the specified ID. The secret value is omitted if value viewing is disabled on the control plane.
+        Get the secret with the specified ID. The secret value is omitted if value viewing is disabled in tenant Security Settings.
 
         Parameters
         ----------
@@ -233,11 +233,10 @@ class AsyncSecretsClient:
         async def main() -> None:
             response = await client.secrets.list()
             async for item in response:
-                yield item
-
+                print(item)
             # alternatively, you can paginate page-by-page
             async for page in response.iter_pages():
-                yield page
+                print(page)
 
 
         asyncio.run(main())
@@ -253,7 +252,7 @@ class AsyncSecretsClient:
 
     async def get(self, id: str, *, request_options: typing.Optional[RequestOptions] = None) -> GetSecretResponse:
         """
-        Get the secret with the specified ID. The secret value is omitted if value viewing is disabled on the control plane.
+        Get the secret with the specified ID. The secret value is omitted if value viewing is disabled in tenant Security Settings.
 
         Parameters
         ----------

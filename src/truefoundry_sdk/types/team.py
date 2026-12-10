@@ -18,7 +18,7 @@ class Team(UniversalBaseModel):
     System-generated team ID.
     """
 
-    description: str = pydantic.Field()
+    description: typing.Optional[str] = pydantic.Field(default=None)
     """
     A short description of the team.
     """
@@ -77,7 +77,7 @@ class Team(UniversalBaseModel):
 
     manifest: TeamManifest = pydantic.Field()
     """
-    The team manifest defining name, members, managers, and ownership.
+    The team manifest defining name, managers, and ownership.
     """
 
     metadata: typing.Optional[TeamMetadata] = pydantic.Field(default=None)

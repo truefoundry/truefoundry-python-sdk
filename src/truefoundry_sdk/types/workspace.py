@@ -63,8 +63,17 @@ class Workspace(UniversalBaseModel):
     """
 
     is_system_ws: typing_extensions.Annotated[
-        typing.Optional[bool], FieldMetadata(alias="isSystemWs"), pydantic.Field(alias="isSystemWs")
+        typing.Optional[bool],
+        FieldMetadata(alias="isSystemWs"),
+        pydantic.Field(
+            alias="isSystemWs",
+            description="Whether this workspace is treated as a system workspace. True when the workspace name is in the built-in system workspace list, or when the synced Kubernetes namespace has the label `truefoundry.com/system-workspace=true`. System workspaces can be hidden in the UI to reduce accidental edits or deletion.",
+        ),
     ] = None
+    """
+    Whether this workspace is treated as a system workspace. True when the workspace name is in the built-in system workspace list, or when the synced Kubernetes namespace has the label `truefoundry.com/system-workspace=true`. System workspaces can be hidden in the UI to reduce accidental edits or deletion.
+    """
+
     created_by: typing_extensions.Annotated[
         typing.Optional[str], FieldMetadata(alias="createdBy"), pydantic.Field(alias="createdBy")
     ] = None

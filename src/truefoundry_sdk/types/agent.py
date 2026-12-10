@@ -6,7 +6,11 @@ import pydantic
 import typing_extensions
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from ..core.serialization import FieldMetadata
+from .agent_control_mode import AgentControlMode
+from .agent_source import AgentSource
+from .agent_state import AgentState
 from .agent_version import AgentVersion
+from .jwt import Jwt
 from .subject import Subject
 
 
@@ -28,6 +32,40 @@ class Agent(UniversalBaseModel):
         float, FieldMetadata(alias="latestVersion"), pydantic.Field(alias="latestVersion")
     ]
     type: str
+    source: AgentSource = pydantic.Field()
+    """
+    Where the agent originated from. Distinct from the legacy manifest `source` object.
+    """
+
+    provider_integration_id: typing_extensions.Annotated[
+        typing.Optional[str],
+        FieldMetadata(alias="providerIntegrationId"),
+        pydantic.Field(
+            alias="providerIntegrationId",
+            description="Agent registry provider integration ID, when the agent was imported from a registry integration.",
+        ),
+    ] = None
+    """
+    Agent registry provider integration ID, when the agent was imported from a registry integration.
+    """
+
+    control_mode: typing_extensions.Annotated[
+        AgentControlMode,
+        FieldMetadata(alias="controlMode"),
+        pydantic.Field(
+            alias="controlMode",
+            description="Whether TrueFoundry governs the agent lifecycle (`governed`) or the agent is imported for discovery (`ungoverned`).",
+        ),
+    ]
+    """
+    Whether TrueFoundry governs the agent lifecycle (`governed`) or the agent is imported for discovery (`ungoverned`).
+    """
+
+    state: AgentState = pydantic.Field()
+    """
+    Lifecycle state of the agent (`active`, `blocked`). Discovered/ungoverned agents default to active.
+    """
+
     latest_version_details: typing_extensions.Annotated[
         typing.Optional[AgentVersion],
         FieldMetadata(alias="latestVersionDetails"),
@@ -53,6 +91,22 @@ class Agent(UniversalBaseModel):
     ] = None
     """
     ID of the agent identity created for this agent.
+    """
+
+    jwt_id: typing_extensions.Annotated[
+        typing.Optional[str],
+        FieldMetadata(alias="jwtId"),
+        pydantic.Field(
+            alias="jwtId", description="System-generated ID of the currently active JWT of the linked agent identity."
+        ),
+    ] = None
+    """
+    System-generated ID of the currently active JWT of the linked agent identity.
+    """
+
+    jwts: typing.Optional[typing.List[Jwt]] = pydantic.Field(default=None)
+    """
+    JWT tokens of the linked agent identity. Present only for agents with an identity.
     """
 
     created_by: typing_extensions.Annotated[

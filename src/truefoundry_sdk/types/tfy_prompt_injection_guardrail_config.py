@@ -9,7 +9,7 @@ from .enforcing_strategy import EnforcingStrategy
 
 class TfyPromptInjectionGuardrailConfig(UniversalBaseModel):
     """
-    Prompt Injection
+    Prompt Injection (Legacy)
     """
 
     name: str = pydantic.Field()

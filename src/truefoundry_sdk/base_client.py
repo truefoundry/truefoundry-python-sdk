@@ -31,6 +31,8 @@ if typing.TYPE_CHECKING:
     from .environments.client import AsyncEnvironmentsClient, EnvironmentsClient
     from .events.client import AsyncEventsClient, EventsClient
     from .gateway_budgets.client import AsyncGatewayBudgetsClient, GatewayBudgetsClient
+    from .gateway_installations.client import AsyncGatewayInstallationsClient, GatewayInstallationsClient
+    from .identity_providers.client import AsyncIdentityProvidersClient, IdentityProvidersClient
     from .internal.client import AsyncInternalClient, InternalClient
     from .jobs.client import AsyncJobsClient, JobsClient
     from .logs.client import AsyncLogsClient, LogsClient
@@ -100,7 +102,7 @@ class BaseTrueFoundry:
         self,
         *,
         base_url: str,
-        api_key: typing.Optional[typing.Union[str, typing.Callable[[], str]]] = os.getenv("TFY_API_KEY"),
+        api_key: typing.Optional[typing.Union[str, typing.Callable[[], str]]] = None,
         headers: typing.Optional[typing.Dict[str, str]] = None,
         timeout: typing.Optional[float] = None,
         max_retries: typing.Optional[int] = None,
@@ -112,6 +114,7 @@ class BaseTrueFoundry:
     ):
         _defaulted_timeout = timeout if timeout is not None else 60 if httpx_client is None else None
         _defaulted_max_retries = max_retries if max_retries is not None else 2
+        api_key = api_key if api_key is not None else os.getenv("TFY_API_KEY")
         if api_key is None:
             raise ApiError(body="The client must be instantiated be either passing in api_key or setting TFY_API_KEY")
         self._client_wrapper = SyncClientWrapper(
@@ -132,8 +135,10 @@ class BaseTrueFoundry:
         self._raw_client = RawBaseTrueFoundry(client_wrapper=self._client_wrapper)
         self._internal: typing.Optional[InternalClient] = None
         self._users: typing.Optional[UsersClient] = None
+        self._identity_providers: typing.Optional[IdentityProvidersClient] = None
         self._teams: typing.Optional[TeamsClient] = None
         self._gateway_budgets: typing.Optional[GatewayBudgetsClient] = None
+        self._gateway_installations: typing.Optional[GatewayInstallationsClient] = None
         self._personal_access_tokens: typing.Optional[PersonalAccessTokensClient] = None
         self._virtual_accounts: typing.Optional[VirtualAccountsClient] = None
         self._clusters: typing.Optional[ClustersClient] = None
@@ -144,8 +149,6 @@ class BaseTrueFoundry:
         self._environments: typing.Optional[EnvironmentsClient] = None
         self._secrets: typing.Optional[SecretsClient] = None
         self._secret_groups: typing.Optional[SecretGroupsClient] = None
-        self._events: typing.Optional[EventsClient] = None
-        self._alerts: typing.Optional[AlertsClient] = None
         self._agents: typing.Optional[AgentsClient] = None
         self._agent_versions: typing.Optional[AgentVersionsClient] = None
         self._prompts: typing.Optional[PromptsClient] = None
@@ -154,6 +157,8 @@ class BaseTrueFoundry:
         self._artifact_versions: typing.Optional[ArtifactVersionsClient] = None
         self._ml_repos: typing.Optional[MlReposClient] = None
         self._data_directories: typing.Optional[DataDirectoriesClient] = None
+        self._events: typing.Optional[EventsClient] = None
+        self._alerts: typing.Optional[AlertsClient] = None
         self._runs: typing.Optional[RunsClient] = None
         self._models: typing.Optional[ModelsClient] = None
         self._model_versions: typing.Optional[ModelVersionsClient] = None
@@ -178,7 +183,7 @@ class BaseTrueFoundry:
         *,
         manifest: TrueFoundryApplyRequestManifest,
         dry_run: typing.Optional[bool] = False,
-        force: typing.Optional[bool] = False,
+        force: typing.Optional[bool] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> TrueFoundryApplyResponse:
         """
@@ -277,6 +282,14 @@ class BaseTrueFoundry:
         return self._users
 
     @property
+    def identity_providers(self):
+        if self._identity_providers is None:
+            from .identity_providers.client import IdentityProvidersClient  # noqa: E402
+
+            self._identity_providers = IdentityProvidersClient(client_wrapper=self._client_wrapper)
+        return self._identity_providers
+
+    @property
     def teams(self):
         if self._teams is None:
             from .teams.client import TeamsClient  # noqa: E402
@@ -291,6 +304,14 @@ class BaseTrueFoundry:
 
             self._gateway_budgets = GatewayBudgetsClient(client_wrapper=self._client_wrapper)
         return self._gateway_budgets
+
+    @property
+    def gateway_installations(self):
+        if self._gateway_installations is None:
+            from .gateway_installations.client import GatewayInstallationsClient  # noqa: E402
+
+            self._gateway_installations = GatewayInstallationsClient(client_wrapper=self._client_wrapper)
+        return self._gateway_installations
 
     @property
     def personal_access_tokens(self):
@@ -373,22 +394,6 @@ class BaseTrueFoundry:
         return self._secret_groups
 
     @property
-    def events(self):
-        if self._events is None:
-            from .events.client import EventsClient  # noqa: E402
-
-            self._events = EventsClient(client_wrapper=self._client_wrapper)
-        return self._events
-
-    @property
-    def alerts(self):
-        if self._alerts is None:
-            from .alerts.client import AlertsClient  # noqa: E402
-
-            self._alerts = AlertsClient(client_wrapper=self._client_wrapper)
-        return self._alerts
-
-    @property
     def agents(self):
         if self._agents is None:
             from .agents.client import AgentsClient  # noqa: E402
@@ -451,6 +456,22 @@ class BaseTrueFoundry:
 
             self._data_directories = DataDirectoriesClient(client_wrapper=self._client_wrapper)
         return self._data_directories
+
+    @property
+    def events(self):
+        if self._events is None:
+            from .events.client import EventsClient  # noqa: E402
+
+            self._events = EventsClient(client_wrapper=self._client_wrapper)
+        return self._events
+
+    @property
+    def alerts(self):
+        if self._alerts is None:
+            from .alerts.client import AlertsClient  # noqa: E402
+
+            self._alerts = AlertsClient(client_wrapper=self._client_wrapper)
+        return self._alerts
 
     @property
     def runs(self):
@@ -578,7 +599,7 @@ class AsyncBaseTrueFoundry:
         self,
         *,
         base_url: str,
-        api_key: typing.Optional[typing.Union[str, typing.Callable[[], str]]] = os.getenv("TFY_API_KEY"),
+        api_key: typing.Optional[typing.Union[str, typing.Callable[[], str]]] = None,
         headers: typing.Optional[typing.Dict[str, str]] = None,
         async_token: typing.Optional[typing.Callable[[], typing.Awaitable[str]]] = None,
         timeout: typing.Optional[float] = None,
@@ -591,6 +612,7 @@ class AsyncBaseTrueFoundry:
     ):
         _defaulted_timeout = timeout if timeout is not None else 60 if httpx_client is None else None
         _defaulted_max_retries = max_retries if max_retries is not None else 2
+        api_key = api_key if api_key is not None else os.getenv("TFY_API_KEY")
         if api_key is None:
             raise ApiError(body="The client must be instantiated be either passing in api_key or setting TFY_API_KEY")
         self._client_wrapper = AsyncClientWrapper(
@@ -610,8 +632,10 @@ class AsyncBaseTrueFoundry:
         self._raw_client = AsyncRawBaseTrueFoundry(client_wrapper=self._client_wrapper)
         self._internal: typing.Optional[AsyncInternalClient] = None
         self._users: typing.Optional[AsyncUsersClient] = None
+        self._identity_providers: typing.Optional[AsyncIdentityProvidersClient] = None
         self._teams: typing.Optional[AsyncTeamsClient] = None
         self._gateway_budgets: typing.Optional[AsyncGatewayBudgetsClient] = None
+        self._gateway_installations: typing.Optional[AsyncGatewayInstallationsClient] = None
         self._personal_access_tokens: typing.Optional[AsyncPersonalAccessTokensClient] = None
         self._virtual_accounts: typing.Optional[AsyncVirtualAccountsClient] = None
         self._clusters: typing.Optional[AsyncClustersClient] = None
@@ -622,8 +646,6 @@ class AsyncBaseTrueFoundry:
         self._environments: typing.Optional[AsyncEnvironmentsClient] = None
         self._secrets: typing.Optional[AsyncSecretsClient] = None
         self._secret_groups: typing.Optional[AsyncSecretGroupsClient] = None
-        self._events: typing.Optional[AsyncEventsClient] = None
-        self._alerts: typing.Optional[AsyncAlertsClient] = None
         self._agents: typing.Optional[AsyncAgentsClient] = None
         self._agent_versions: typing.Optional[AsyncAgentVersionsClient] = None
         self._prompts: typing.Optional[AsyncPromptsClient] = None
@@ -632,6 +654,8 @@ class AsyncBaseTrueFoundry:
         self._artifact_versions: typing.Optional[AsyncArtifactVersionsClient] = None
         self._ml_repos: typing.Optional[AsyncMlReposClient] = None
         self._data_directories: typing.Optional[AsyncDataDirectoriesClient] = None
+        self._events: typing.Optional[AsyncEventsClient] = None
+        self._alerts: typing.Optional[AsyncAlertsClient] = None
         self._runs: typing.Optional[AsyncRunsClient] = None
         self._models: typing.Optional[AsyncModelsClient] = None
         self._model_versions: typing.Optional[AsyncModelVersionsClient] = None
@@ -656,7 +680,7 @@ class AsyncBaseTrueFoundry:
         *,
         manifest: TrueFoundryApplyRequestManifest,
         dry_run: typing.Optional[bool] = False,
-        force: typing.Optional[bool] = False,
+        force: typing.Optional[bool] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> TrueFoundryApplyResponse:
         """
@@ -771,6 +795,14 @@ class AsyncBaseTrueFoundry:
         return self._users
 
     @property
+    def identity_providers(self):
+        if self._identity_providers is None:
+            from .identity_providers.client import AsyncIdentityProvidersClient  # noqa: E402
+
+            self._identity_providers = AsyncIdentityProvidersClient(client_wrapper=self._client_wrapper)
+        return self._identity_providers
+
+    @property
     def teams(self):
         if self._teams is None:
             from .teams.client import AsyncTeamsClient  # noqa: E402
@@ -785,6 +817,14 @@ class AsyncBaseTrueFoundry:
 
             self._gateway_budgets = AsyncGatewayBudgetsClient(client_wrapper=self._client_wrapper)
         return self._gateway_budgets
+
+    @property
+    def gateway_installations(self):
+        if self._gateway_installations is None:
+            from .gateway_installations.client import AsyncGatewayInstallationsClient  # noqa: E402
+
+            self._gateway_installations = AsyncGatewayInstallationsClient(client_wrapper=self._client_wrapper)
+        return self._gateway_installations
 
     @property
     def personal_access_tokens(self):
@@ -867,22 +907,6 @@ class AsyncBaseTrueFoundry:
         return self._secret_groups
 
     @property
-    def events(self):
-        if self._events is None:
-            from .events.client import AsyncEventsClient  # noqa: E402
-
-            self._events = AsyncEventsClient(client_wrapper=self._client_wrapper)
-        return self._events
-
-    @property
-    def alerts(self):
-        if self._alerts is None:
-            from .alerts.client import AsyncAlertsClient  # noqa: E402
-
-            self._alerts = AsyncAlertsClient(client_wrapper=self._client_wrapper)
-        return self._alerts
-
-    @property
     def agents(self):
         if self._agents is None:
             from .agents.client import AsyncAgentsClient  # noqa: E402
@@ -945,6 +969,22 @@ class AsyncBaseTrueFoundry:
 
             self._data_directories = AsyncDataDirectoriesClient(client_wrapper=self._client_wrapper)
         return self._data_directories
+
+    @property
+    def events(self):
+        if self._events is None:
+            from .events.client import AsyncEventsClient  # noqa: E402
+
+            self._events = AsyncEventsClient(client_wrapper=self._client_wrapper)
+        return self._events
+
+    @property
+    def alerts(self):
+        if self._alerts is None:
+            from .alerts.client import AsyncAlertsClient  # noqa: E402
+
+            self._alerts = AsyncAlertsClient(client_wrapper=self._client_wrapper)
+        return self._alerts
 
     @property
     def runs(self):

@@ -107,10 +107,12 @@ class AgentSkillsClient:
         ml_repo_id: typing.Optional[str] = None,
         name: typing.Optional[str] = None,
         include_empty_agent_skills: typing.Optional[bool] = True,
+        version_statuses: typing.Optional[str] = None,
+        downloadable_only: typing.Optional[bool] = True,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> SyncPager[AgentSkill, ListAgentSkillsResponse]:
         """
-        List agent skills with optional filtering by FQN, ML Repo, or name.
+        List agent skills with optional filtering by FQN, ML Repo, name, latest-version status (state and transition pairs), or downloadable-only.
 
         Parameters
         ----------
@@ -132,6 +134,12 @@ class AgentSkillsClient:
         include_empty_agent_skills : typing.Optional[bool]
             Whether to include agent skills that have no versions.
 
+        version_statuses : typing.Optional[str]
+            JSON-encoded array of `{ state, transition }` pairs; `transition` is required and may be null. Keeps skills whose absolute latest committed version current status equals at least one pair. Omit to skip this filter.
+
+        downloadable_only : typing.Optional[bool]
+            When true (default) and `version_statuses` is omitted, and the tenant disallows uncertified downloads, only skills whose latest version is CERTIFIED are returned. Ignored when `version_statuses` is provided (registry status filtering).
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -151,12 +159,13 @@ class AgentSkillsClient:
         response = client.agent_skills.list(
             limit=10,
             offset=0,
+            version_statuses='[{"state":"CERTIFIED","transition":null},{"state":"SCAN_COMPLETED","transition":null}]',
         )
         for item in response:
-            yield item
+            print(item)
         # alternatively, you can paginate page-by-page
         for page in response.iter_pages():
-            yield page
+            print(page)
         """
         return self._raw_client.list(
             limit=limit,
@@ -165,6 +174,8 @@ class AgentSkillsClient:
             ml_repo_id=ml_repo_id,
             name=name,
             include_empty_agent_skills=include_empty_agent_skills,
+            version_statuses=version_statuses,
+            downloadable_only=downloadable_only,
             request_options=request_options,
         )
 
@@ -322,10 +333,12 @@ class AsyncAgentSkillsClient:
         ml_repo_id: typing.Optional[str] = None,
         name: typing.Optional[str] = None,
         include_empty_agent_skills: typing.Optional[bool] = True,
+        version_statuses: typing.Optional[str] = None,
+        downloadable_only: typing.Optional[bool] = True,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncPager[AgentSkill, ListAgentSkillsResponse]:
         """
-        List agent skills with optional filtering by FQN, ML Repo, or name.
+        List agent skills with optional filtering by FQN, ML Repo, name, latest-version status (state and transition pairs), or downloadable-only.
 
         Parameters
         ----------
@@ -346,6 +359,12 @@ class AsyncAgentSkillsClient:
 
         include_empty_agent_skills : typing.Optional[bool]
             Whether to include agent skills that have no versions.
+
+        version_statuses : typing.Optional[str]
+            JSON-encoded array of `{ state, transition }` pairs; `transition` is required and may be null. Keeps skills whose absolute latest committed version current status equals at least one pair. Omit to skip this filter.
+
+        downloadable_only : typing.Optional[bool]
+            When true (default) and `version_statuses` is omitted, and the tenant disallows uncertified downloads, only skills whose latest version is CERTIFIED are returned. Ignored when `version_statuses` is provided (registry status filtering).
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -371,13 +390,13 @@ class AsyncAgentSkillsClient:
             response = await client.agent_skills.list(
                 limit=10,
                 offset=0,
+                version_statuses='[{"state":"CERTIFIED","transition":null},{"state":"SCAN_COMPLETED","transition":null}]',
             )
             async for item in response:
-                yield item
-
+                print(item)
             # alternatively, you can paginate page-by-page
             async for page in response.iter_pages():
-                yield page
+                print(page)
 
 
         asyncio.run(main())
@@ -389,6 +408,8 @@ class AsyncAgentSkillsClient:
             ml_repo_id=ml_repo_id,
             name=name,
             include_empty_agent_skills=include_empty_agent_skills,
+            version_statuses=version_statuses,
+            downloadable_only=downloadable_only,
             request_options=request_options,
         )
 

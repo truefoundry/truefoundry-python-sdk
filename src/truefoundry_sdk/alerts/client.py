@@ -35,7 +35,7 @@ class AlertsClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> GetAlertsResponse:
         """
-        Get alerts for a given application or cluster filtered by start and end timestamp
+        Get autopilot alerts for a given application or cluster filtered by start and end timestamp. Use as an early signal while debugging a deployment; corroborate with pods, events, logs and metrics.
 
         Parameters
         ----------
@@ -109,7 +109,7 @@ class AsyncAlertsClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> GetAlertsResponse:
         """
-        Get alerts for a given application or cluster filtered by start and end timestamp
+        Get autopilot alerts for a given application or cluster filtered by start and end timestamp. Use as an early signal while debugging a deployment; corroborate with pods, events, logs and metrics.
 
         Parameters
         ----------

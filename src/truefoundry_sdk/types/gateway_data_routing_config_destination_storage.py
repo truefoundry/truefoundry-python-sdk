@@ -18,6 +18,11 @@ class GatewayDataRoutingConfigDestinationStorage(UniversalBaseModel):
     Number of days to retain traces (this does not affect metrics storage)
     """
 
+    metrics_retention_period_days: typing.Optional[int] = pydantic.Field(default=None)
+    """
+    Number of days to retain metrics (this does not affect traces storage)
+    """
+
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow")  # type: ignore # Pydantic v2
     else:

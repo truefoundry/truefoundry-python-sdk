@@ -36,7 +36,7 @@ class GoogleVertexProviderAccount(UniversalBaseModel):
     region: VertexRegion
     auth_data: typing.Optional[GoogleVertexProviderAccountAuthData] = pydantic.Field(default=None)
     """
-    Service account key JSON, or Workload Identity Federation file (workload-identity-federation-file) with external_account JSON (e.g. create-cred-config). https://docs.truefoundry.com/gateway/google-vertex
+    Service account key JSON; Workload Identity Federation (workload-identity-federation) on TrueFoundry SaaS gateways; or Workload Identity Federation file (workload-identity-federation-file) with external_account JSON (e.g. create-cred-config). https://docs.truefoundry.com/gateway/google-vertex
     """
 
     base_url: typing.Optional[str] = pydantic.Field(default=None)

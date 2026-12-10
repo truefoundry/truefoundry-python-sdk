@@ -15,6 +15,7 @@ class BudgetV2SubjectsTenantScoped(UniversalBaseModel):
     users: typing.Optional[BudgetV2InNotInFilter] = None
     teams: typing.Optional[BudgetV2InNotInFilter] = None
     virtual_accounts: typing.Optional[BudgetV2InNotInFilter] = None
+    agents: typing.Optional[BudgetV2InNotInFilter] = None
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow")  # type: ignore # Pydantic v2

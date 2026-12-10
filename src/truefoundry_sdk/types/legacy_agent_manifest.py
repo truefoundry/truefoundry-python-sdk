@@ -6,8 +6,8 @@ import pydantic
 import typing_extensions
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from ..core.serialization import FieldMetadata
-from .agent_source import AgentSource
 from .collaborator import Collaborator
+from .legacy_agent_source import LegacyAgentSource
 from .owned_by import OwnedBy
 from .sample_agent_input import SampleAgentInput
 
@@ -28,7 +28,7 @@ class LegacyAgentManifest(UniversalBaseModel):
     The description of the Agent
     """
 
-    source: AgentSource
+    source: LegacyAgentSource
     collaborators: typing.Optional[typing.List[Collaborator]] = pydantic.Field(default=None)
     """
     List of users who have access to this Agent

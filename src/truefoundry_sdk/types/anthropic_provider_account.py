@@ -7,7 +7,7 @@ import typing_extensions
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from ..core.serialization import FieldMetadata
 from .anthropic_integrations import AnthropicIntegrations
-from .anthropic_key_auth import AnthropicKeyAuth
+from .anthropic_provider_account_auth_data import AnthropicProviderAccountAuthData
 from .collaborator import Collaborator
 from .owned_by import OwnedBy
 
@@ -27,10 +27,14 @@ class AnthropicProviderAccount(UniversalBaseModel):
     The name of the Anthropic model account
     """
 
-    auth_data: typing.Optional[AnthropicKeyAuth] = None
+    auth_data: typing.Optional[AnthropicProviderAccountAuthData] = pydantic.Field(default=None)
+    """
+    Authentication data for the Anthropic model account
+    """
+
     base_url: typing.Optional[str] = pydantic.Field(default=None)
     """
-    Optional custom base URL for the Anthropic API. Must include the version path, e.g. https://my-proxy.example.com/v1. When set, requests are sent here instead of the default https://api.anthropic.com/v1.
+    Optional custom base URL for the Anthropic API. Must include the version path, e.g. https://my-proxy.example.com/v1. When set, requests are sent here instead of the default https://api.anthropic.com/v1. With Workload Identity Federation only the official API host https://api.anthropic.com/v1 is accepted.
     """
 
     integrations: typing.Optional[typing.List[AnthropicIntegrations]] = pydantic.Field(default=None)

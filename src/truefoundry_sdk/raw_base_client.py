@@ -29,7 +29,7 @@ class RawBaseTrueFoundry:
         *,
         manifest: TrueFoundryApplyRequestManifest,
         dry_run: typing.Optional[bool] = False,
-        force: typing.Optional[bool] = False,
+        force: typing.Optional[bool] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[TrueFoundryApplyResponse]:
         """
@@ -151,7 +151,7 @@ class AsyncRawBaseTrueFoundry:
         *,
         manifest: TrueFoundryApplyRequestManifest,
         dry_run: typing.Optional[bool] = False,
-        force: typing.Optional[bool] = False,
+        force: typing.Optional[bool] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[TrueFoundryApplyResponse]:
         """

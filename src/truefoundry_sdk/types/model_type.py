@@ -24,6 +24,8 @@ class ModelType(enum.StrEnum):
     IMAGE = "image"
     RESPONSES = "responses"
     OCR = "ocr"
+    VIDEO = "video"
+    DECISION = "decision"
     _UNKNOWN = "__MODELTYPE_UNKNOWN__"
     """
     This member is used for forward compatibility. If the value is not recognized by the enum, it will be stored here, and the raw value is accessible through `.value`.
@@ -49,6 +51,8 @@ class ModelType(enum.StrEnum):
         image: typing.Callable[[], T_Result],
         responses: typing.Callable[[], T_Result],
         ocr: typing.Callable[[], T_Result],
+        video: typing.Callable[[], T_Result],
+        decision: typing.Callable[[], T_Result],
         _unknown_member: typing.Callable[[str], T_Result],
     ) -> T_Result:
         if self is ModelType.CHAT:
@@ -75,4 +79,8 @@ class ModelType(enum.StrEnum):
             return responses()
         if self is ModelType.OCR:
             return ocr()
+        if self is ModelType.VIDEO:
+            return video()
+        if self is ModelType.DECISION:
+            return decision()
         return _unknown_member(self._value_)

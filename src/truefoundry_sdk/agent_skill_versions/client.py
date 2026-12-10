@@ -6,10 +6,16 @@ from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.pagination import AsyncPager, SyncPager
 from ..core.request_options import RequestOptions
 from ..types.agent_skill_version import AgentSkillVersion
+from ..types.agent_skill_version_status import AgentSkillVersionStatus
 from ..types.empty_response import EmptyResponse
 from ..types.get_agent_skill_version_response import GetAgentSkillVersionResponse
+from ..types.get_agent_skill_version_scan_report_response import GetAgentSkillVersionScanReportResponse
+from ..types.list_agent_skill_version_statuses_response import ListAgentSkillVersionStatusesResponse
 from ..types.list_agent_skill_versions_response import ListAgentSkillVersionsResponse
 from .raw_client import AsyncRawAgentSkillVersionsClient, RawAgentSkillVersionsClient
+
+# this is used as the default value for optional parameters
+OMIT = typing.cast(typing.Any, ...)
 
 
 class AgentSkillVersionsClient:
@@ -86,10 +92,10 @@ class AgentSkillVersionsClient:
             offset=0,
         )
         for item in response:
-            yield item
+            print(item)
         # alternatively, you can paginate page-by-page
         for page in response.iter_pages():
-            yield page
+            print(page)
         """
         return self._raw_client.list(
             limit=limit,
@@ -168,6 +174,190 @@ class AgentSkillVersionsClient:
         )
         """
         _response = self._raw_client.delete(agent_skill_version_id, request_options=request_options)
+        return _response.data
+
+    def get_status(
+        self, agent_skill_version_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> ListAgentSkillVersionStatusesResponse:
+        """
+        Get the lifecycle status history of an agent skill version by its ID, oldest first. The last entry is the current status.
+
+        Parameters
+        ----------
+        agent_skill_version_id : str
+            Agent skill version ID
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        ListAgentSkillVersionStatusesResponse
+            The agent skill version status history
+
+        Examples
+        --------
+        from truefoundry_sdk import TrueFoundry
+
+        client = TrueFoundry(
+            api_key="YOUR_API_KEY",
+            base_url="https://yourhost.com/path/to/api",
+        )
+        client.agent_skill_versions.get_status(
+            agent_skill_version_id="agent_skill_version_id",
+        )
+        """
+        _response = self._raw_client.get_status(agent_skill_version_id, request_options=request_options)
+        return _response.data
+
+    def get_scan_report(
+        self, agent_skill_version_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> GetAgentSkillVersionScanReportResponse:
+        """
+        Get the SARIF 2.1.0 report of the latest security scan of an agent skill version by its ID.
+
+        Parameters
+        ----------
+        agent_skill_version_id : str
+            Agent skill version ID
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        GetAgentSkillVersionScanReportResponse
+            The SARIF 2.1.0 log of the scan
+
+        Examples
+        --------
+        from truefoundry_sdk import TrueFoundry
+
+        client = TrueFoundry(
+            api_key="YOUR_API_KEY",
+            base_url="https://yourhost.com/path/to/api",
+        )
+        client.agent_skill_versions.get_scan_report(
+            agent_skill_version_id="agent_skill_version_id",
+        )
+        """
+        _response = self._raw_client.get_scan_report(agent_skill_version_id, request_options=request_options)
+        return _response.data
+
+    def certify(
+        self,
+        agent_skill_version_id: str,
+        *,
+        message: typing.Optional[str] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> AgentSkillVersionStatus:
+        """
+        Certify an agent skill version that is waiting for review. Permissions: tenant admins only.
+
+        Parameters
+        ----------
+        agent_skill_version_id : str
+            Agent skill version ID
+
+        message : typing.Optional[str]
+            Optional human-readable message for the certify or reject decision.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AgentSkillVersionStatus
+            The agent skill version status after certification
+
+        Examples
+        --------
+        from truefoundry_sdk import TrueFoundry
+
+        client = TrueFoundry(
+            api_key="YOUR_API_KEY",
+            base_url="https://yourhost.com/path/to/api",
+        )
+        client.agent_skill_versions.certify(
+            agent_skill_version_id="agent_skill_version_id",
+        )
+        """
+        _response = self._raw_client.certify(agent_skill_version_id, message=message, request_options=request_options)
+        return _response.data
+
+    def reject(
+        self,
+        agent_skill_version_id: str,
+        *,
+        message: typing.Optional[str] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> AgentSkillVersionStatus:
+        """
+        Reject an agent skill version that is waiting for review. Permissions: tenant admins only.
+
+        Parameters
+        ----------
+        agent_skill_version_id : str
+            Agent skill version ID
+
+        message : typing.Optional[str]
+            Optional human-readable message for the certify or reject decision.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AgentSkillVersionStatus
+            The agent skill version status after rejection
+
+        Examples
+        --------
+        from truefoundry_sdk import TrueFoundry
+
+        client = TrueFoundry(
+            api_key="YOUR_API_KEY",
+            base_url="https://yourhost.com/path/to/api",
+        )
+        client.agent_skill_versions.reject(
+            agent_skill_version_id="agent_skill_version_id",
+        )
+        """
+        _response = self._raw_client.reject(agent_skill_version_id, message=message, request_options=request_options)
+        return _response.data
+
+    def scan(
+        self, agent_skill_version_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> AgentSkillVersionStatus:
+        """
+        Queue a security scan of an agent skill version from any status, even when tenant scanning is off. A version waiting for review on published clears that transition on the same status row so the normal scan loop can run; otherwise it appends RESCAN until the new scan is decided, so a certified version is uncertified until then. A version with a rescan already queued or running cannot be scanned again. Permissions: tenant admins only.
+
+        Parameters
+        ----------
+        agent_skill_version_id : str
+            Agent skill version ID
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AgentSkillVersionStatus
+            The agent skill version status after queueing the scan
+
+        Examples
+        --------
+        from truefoundry_sdk import TrueFoundry
+
+        client = TrueFoundry(
+            api_key="YOUR_API_KEY",
+            base_url="https://yourhost.com/path/to/api",
+        )
+        client.agent_skill_versions.scan(
+            agent_skill_version_id="agent_skill_version_id",
+        )
+        """
+        _response = self._raw_client.scan(agent_skill_version_id, request_options=request_options)
         return _response.data
 
 
@@ -250,11 +440,10 @@ class AsyncAgentSkillVersionsClient:
                 offset=0,
             )
             async for item in response:
-                yield item
-
+                print(item)
             # alternatively, you can paginate page-by-page
             async for page in response.iter_pages():
-                yield page
+                print(page)
 
 
         asyncio.run(main())
@@ -352,4 +541,232 @@ class AsyncAgentSkillVersionsClient:
         asyncio.run(main())
         """
         _response = await self._raw_client.delete(agent_skill_version_id, request_options=request_options)
+        return _response.data
+
+    async def get_status(
+        self, agent_skill_version_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> ListAgentSkillVersionStatusesResponse:
+        """
+        Get the lifecycle status history of an agent skill version by its ID, oldest first. The last entry is the current status.
+
+        Parameters
+        ----------
+        agent_skill_version_id : str
+            Agent skill version ID
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        ListAgentSkillVersionStatusesResponse
+            The agent skill version status history
+
+        Examples
+        --------
+        import asyncio
+
+        from truefoundry_sdk import AsyncTrueFoundry
+
+        client = AsyncTrueFoundry(
+            api_key="YOUR_API_KEY",
+            base_url="https://yourhost.com/path/to/api",
+        )
+
+
+        async def main() -> None:
+            await client.agent_skill_versions.get_status(
+                agent_skill_version_id="agent_skill_version_id",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.get_status(agent_skill_version_id, request_options=request_options)
+        return _response.data
+
+    async def get_scan_report(
+        self, agent_skill_version_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> GetAgentSkillVersionScanReportResponse:
+        """
+        Get the SARIF 2.1.0 report of the latest security scan of an agent skill version by its ID.
+
+        Parameters
+        ----------
+        agent_skill_version_id : str
+            Agent skill version ID
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        GetAgentSkillVersionScanReportResponse
+            The SARIF 2.1.0 log of the scan
+
+        Examples
+        --------
+        import asyncio
+
+        from truefoundry_sdk import AsyncTrueFoundry
+
+        client = AsyncTrueFoundry(
+            api_key="YOUR_API_KEY",
+            base_url="https://yourhost.com/path/to/api",
+        )
+
+
+        async def main() -> None:
+            await client.agent_skill_versions.get_scan_report(
+                agent_skill_version_id="agent_skill_version_id",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.get_scan_report(agent_skill_version_id, request_options=request_options)
+        return _response.data
+
+    async def certify(
+        self,
+        agent_skill_version_id: str,
+        *,
+        message: typing.Optional[str] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> AgentSkillVersionStatus:
+        """
+        Certify an agent skill version that is waiting for review. Permissions: tenant admins only.
+
+        Parameters
+        ----------
+        agent_skill_version_id : str
+            Agent skill version ID
+
+        message : typing.Optional[str]
+            Optional human-readable message for the certify or reject decision.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AgentSkillVersionStatus
+            The agent skill version status after certification
+
+        Examples
+        --------
+        import asyncio
+
+        from truefoundry_sdk import AsyncTrueFoundry
+
+        client = AsyncTrueFoundry(
+            api_key="YOUR_API_KEY",
+            base_url="https://yourhost.com/path/to/api",
+        )
+
+
+        async def main() -> None:
+            await client.agent_skill_versions.certify(
+                agent_skill_version_id="agent_skill_version_id",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.certify(
+            agent_skill_version_id, message=message, request_options=request_options
+        )
+        return _response.data
+
+    async def reject(
+        self,
+        agent_skill_version_id: str,
+        *,
+        message: typing.Optional[str] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> AgentSkillVersionStatus:
+        """
+        Reject an agent skill version that is waiting for review. Permissions: tenant admins only.
+
+        Parameters
+        ----------
+        agent_skill_version_id : str
+            Agent skill version ID
+
+        message : typing.Optional[str]
+            Optional human-readable message for the certify or reject decision.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AgentSkillVersionStatus
+            The agent skill version status after rejection
+
+        Examples
+        --------
+        import asyncio
+
+        from truefoundry_sdk import AsyncTrueFoundry
+
+        client = AsyncTrueFoundry(
+            api_key="YOUR_API_KEY",
+            base_url="https://yourhost.com/path/to/api",
+        )
+
+
+        async def main() -> None:
+            await client.agent_skill_versions.reject(
+                agent_skill_version_id="agent_skill_version_id",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.reject(
+            agent_skill_version_id, message=message, request_options=request_options
+        )
+        return _response.data
+
+    async def scan(
+        self, agent_skill_version_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> AgentSkillVersionStatus:
+        """
+        Queue a security scan of an agent skill version from any status, even when tenant scanning is off. A version waiting for review on published clears that transition on the same status row so the normal scan loop can run; otherwise it appends RESCAN until the new scan is decided, so a certified version is uncertified until then. A version with a rescan already queued or running cannot be scanned again. Permissions: tenant admins only.
+
+        Parameters
+        ----------
+        agent_skill_version_id : str
+            Agent skill version ID
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AgentSkillVersionStatus
+            The agent skill version status after queueing the scan
+
+        Examples
+        --------
+        import asyncio
+
+        from truefoundry_sdk import AsyncTrueFoundry
+
+        client = AsyncTrueFoundry(
+            api_key="YOUR_API_KEY",
+            base_url="https://yourhost.com/path/to/api",
+        )
+
+
+        async def main() -> None:
+            await client.agent_skill_versions.scan(
+                agent_skill_version_id="agent_skill_version_id",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.scan(agent_skill_version_id, request_options=request_options)
         return _response.data

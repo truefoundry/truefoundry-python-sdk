@@ -168,7 +168,7 @@ client.delete(
 </details>
 
 ## Internal
-<details><summary><code>client.internal.<a href="src/truefoundry_sdk/internal/client.py">get_id_from_fqn</a>(...) -> typing.Dict[str, typing.Any]</code></summary>
+<details><summary><code>client.internal.<a href="src/truefoundry_sdk/internal/client.py#L52-L88">get_id_from_fqn</a>(...) -> typing.Dict[str, typing.Any]</code></summary>
 <dl>
 <dd>
 
@@ -250,7 +250,7 @@ client.internal.get_id_from_fqn(
 </details>
 
 ## Users
-<details><summary><code>client.users.<a href="src/truefoundry_sdk/users/client.py">list</a>(...) -> ListUsersResponse</code></summary>
+<details><summary><code>client.users.<a href="src/truefoundry_sdk/users/client.py#L44-L103">list</a>(...) -> ListUsersResponse</code></summary>
 <dl>
 <dd>
 
@@ -348,7 +348,7 @@ client.users.list(
 </dl>
 </details>
 
-<details><summary><code>client.users.<a href="src/truefoundry_sdk/users/client.py">pre_register_users</a>(...) -> RegisterUsersResponse</code></summary>
+<details><summary><code>client.users.<a href="src/truefoundry_sdk/users/client.py#L105-L163">pre_register_users</a>(...) -> RegisterUsersResponse</code></summary>
 <dl>
 <dd>
 
@@ -360,7 +360,7 @@ client.users.list(
 <dl>
 <dd>
 
-Pre-register a user in the current tenant. Optionally sends an invite email if the auth provider is managed by TrueFoundry.
+Add a user to the current tenant by email. The user gets the Member role and joins the "everyone" team; grant other roles afterwards. Set sendInviteEmail to email them a link to set a password (only when TrueFoundry manages login); leave it false for users who sign in through SSO. Fails if the email is already in the tenant, unless skipIfUserExists is set.
 </dd>
 </dl>
 </dd>
@@ -432,7 +432,7 @@ client.users.pre_register_users(
 <dl>
 <dd>
 
-**accept_invite_client_url:** `typing.Optional[str]` — URL the user is redirected to when they accept the invite. Required when sendInviteEmail is true.
+**accept_invite_client_url:** `typing.Optional[str]` — URL the user is redirected to when they accept the invite. Required when sendInviteEmail is true: pass the control plane URL followed by /invite-accept.
     
 </dd>
 </dl>
@@ -452,7 +452,7 @@ client.users.pre_register_users(
 </dl>
 </details>
 
-<details><summary><code>client.users.<a href="src/truefoundry_sdk/users/client.py">update_roles</a>(...) -> UpdateUserRolesResponse</code></summary>
+<details><summary><code>client.users.<a href="src/truefoundry_sdk/users/client.py#L165-L211">update_roles</a>(...) -> UpdateUserRolesResponse</code></summary>
 <dl>
 <dd>
 
@@ -543,7 +543,7 @@ client.users.update_roles(
 </dl>
 </details>
 
-<details><summary><code>client.users.<a href="src/truefoundry_sdk/users/client.py">get</a>(...) -> GetUserResponse</code></summary>
+<details><summary><code>client.users.<a href="src/truefoundry_sdk/users/client.py#L213-L243">get</a>(...) -> GetUserResponse</code></summary>
 <dl>
 <dd>
 
@@ -555,7 +555,7 @@ client.users.update_roles(
 <dl>
 <dd>
 
-Get a single user by their ID.
+Get a single user by their ID within the current tenant. Callers without tenant-admin or account admin receive a limited member view.
 </dd>
 </dl>
 </dd>
@@ -615,7 +615,7 @@ client.users.get(
 </dl>
 </details>
 
-<details><summary><code>client.users.<a href="src/truefoundry_sdk/users/client.py">delete</a>(...) -> DeleteUserResponse</code></summary>
+<details><summary><code>client.users.<a href="src/truefoundry_sdk/users/client.py#L245-L290">delete</a>(...) -> DeleteUserResponse</code></summary>
 <dl>
 <dd>
 
@@ -703,7 +703,7 @@ client.users.delete(
 </dl>
 </details>
 
-<details><summary><code>client.users.<a href="src/truefoundry_sdk/users/client.py">invite_user</a>(...) -> InviteUserResponse</code></summary>
+<details><summary><code>client.users.<a href="src/truefoundry_sdk/users/client.py#L292-L330">invite_user</a>(...) -> InviteUserResponse</code></summary>
 <dl>
 <dd>
 
@@ -784,7 +784,7 @@ client.users.invite_user(
 </dl>
 </details>
 
-<details><summary><code>client.users.<a href="src/truefoundry_sdk/users/client.py">deactivate</a>(...) -> DeactivateUserResponse</code></summary>
+<details><summary><code>client.users.<a href="src/truefoundry_sdk/users/client.py#L332-L371">deactivate</a>(...) -> DeactivateUserResponse</code></summary>
 <dl>
 <dd>
 
@@ -796,7 +796,7 @@ client.users.invite_user(
 <dl>
 <dd>
 
-Deactivate a user by email in the current tenant. The user will no longer be able to log in.
+Deactivate a user by email in the current tenant. The user can no longer log in or use their tokens. Their roles, grants and team memberships are kept, so activating the user restores access. Users managed by SCIM cannot be deactivated here.
 </dd>
 </dl>
 </dd>
@@ -864,7 +864,79 @@ client.users.deactivate(
 </dl>
 </details>
 
-<details><summary><code>client.users.<a href="src/truefoundry_sdk/users/client.py">activate</a>(...) -> ActivateUserResponse</code></summary>
+<details><summary><code>client.users.<a href="src/truefoundry_sdk/users/client.py#L373-L405">revoke_sessions</a>(...) -> RevokeUserSessionsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Revoke all active sessions of a user by email in the current tenant. The user will have to log in again.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from truefoundry_sdk import TrueFoundry
+
+client = TrueFoundry(
+    api_key="<token>",
+    base_url="https://yourhost.com/path/to/api",
+)
+
+client.users.revoke_sessions(
+    email="user@example.com",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**email:** `str` — Email of the user whose sessions should be revoked.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.users.<a href="src/truefoundry_sdk/users/client.py#L407-L446">activate</a>(...) -> ActivateUserResponse</code></summary>
 <dl>
 <dd>
 
@@ -944,7 +1016,7 @@ client.users.activate(
 </dl>
 </details>
 
-<details><summary><code>client.users.<a href="src/truefoundry_sdk/users/client.py">change_password</a>(...) -> ChangePasswordResponse</code></summary>
+<details><summary><code>client.users.<a href="src/truefoundry_sdk/users/client.py#L448-L495">change_password</a>(...) -> ChangePasswordResponse</code></summary>
 <dl>
 <dd>
 
@@ -1034,7 +1106,7 @@ client.users.change_password(
 </dl>
 </details>
 
-<details><summary><code>client.users.<a href="src/truefoundry_sdk/users/client.py">get_resources</a>(...) -> GetUserResourcesResponse</code></summary>
+<details><summary><code>client.users.<a href="src/truefoundry_sdk/users/client.py#L497-L529">get_resources</a>(...) -> GetUserResourcesResponse</code></summary>
 <dl>
 <dd>
 
@@ -1106,7 +1178,7 @@ client.users.get_resources(
 </dl>
 </details>
 
-<details><summary><code>client.users.<a href="src/truefoundry_sdk/users/client.py">get_permissions</a>(...) -> GetUserPermissionsResponse</code></summary>
+<details><summary><code>client.users.<a href="src/truefoundry_sdk/users/client.py#L531-L563">get_permissions</a>(...) -> GetUserPermissionsResponse</code></summary>
 <dl>
 <dd>
 
@@ -1178,7 +1250,7 @@ client.users.get_permissions(
 </dl>
 </details>
 
-<details><summary><code>client.users.<a href="src/truefoundry_sdk/users/client.py">get_teams</a>(...) -> GetUserTeamsResponse</code></summary>
+<details><summary><code>client.users.<a href="src/truefoundry_sdk/users/client.py#L565-L595">get_teams</a>(...) -> GetUserTeamsResponse</code></summary>
 <dl>
 <dd>
 
@@ -1250,8 +1322,323 @@ client.users.get_teams(
 </dl>
 </details>
 
+## IdentityProviders
+<details><summary><code>client.identity_providers.<a href="src/truefoundry_sdk/identity_providers/client.py#L34-L75">list</a>(...) -> ListIdentityProvidersResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List all external identity providers within a tenant with pagination. When IdP inbound auth is enabled, each item includes connected for the signed-in user.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from truefoundry_sdk import TrueFoundry
+
+client = TrueFoundry(
+    api_key="<token>",
+    base_url="https://yourhost.com/path/to/api",
+)
+
+client.identity_providers.list()
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**offset:** `typing.Optional[float]` — Offset
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `typing.Optional[float]` — Limit
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.identity_providers.<a href="src/truefoundry_sdk/identity_providers/client.py#L77-L130">create_or_update</a>(...) -> GetIdentityProviderResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Creates or updates an external identity provider with the given name.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from truefoundry_sdk import TrueFoundry, IdentityProviderManifest, IdentityProviders, JwtBasedValidationConfig
+
+client = TrueFoundry(
+    api_key="<token>",
+    base_url="https://yourhost.com/path/to/api",
+)
+
+client.identity_providers.create_or_update(
+    manifest=IdentityProviderManifest(
+        type="identity-provider",
+        name="name",
+        provider=IdentityProviders.CUSTOM,
+        config=JwtBasedValidationConfig(
+            type="jwt",
+            issuer="issuer",
+            audiences=[
+                "audiences"
+            ],
+            jwks_uri="jwks_uri",
+        ),
+    ),
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**manifest:** `IdentityProviderManifest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**dry_run:** `typing.Optional[bool]` — Dry run
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.identity_providers.<a href="src/truefoundry_sdk/identity_providers/client.py#L132-L161">get</a>(...) -> GetIdentityProviderResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get the external identity provider with the provided ID.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from truefoundry_sdk import TrueFoundry
+
+client = TrueFoundry(
+    api_key="<token>",
+    base_url="https://yourhost.com/path/to/api",
+)
+
+client.identity_providers.get(
+    id="id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.identity_providers.<a href="src/truefoundry_sdk/identity_providers/client.py#L163-L194">delete</a>(...) -> DeleteIdentityProviderResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Deletes the external identity provider with the provided ID.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from truefoundry_sdk import TrueFoundry
+
+client = TrueFoundry(
+    api_key="<token>",
+    base_url="https://yourhost.com/path/to/api",
+)
+
+client.identity_providers.delete(
+    id="id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## Teams
-<details><summary><code>client.teams.<a href="src/truefoundry_sdk/teams/client.py">list</a>(...) -> ListTeamsResponse</code></summary>
+<details><summary><code>client.teams.<a href="src/truefoundry_sdk/teams/client.py#L43-L106">list</a>(...) -> ListTeamsResponse</code></summary>
 <dl>
 <dd>
 
@@ -1356,7 +1743,7 @@ client.teams.list(
 </dl>
 </details>
 
-<details><summary><code>client.teams.<a href="src/truefoundry_sdk/teams/client.py">create_or_update</a>(...) -> GetTeamResponse</code></summary>
+<details><summary><code>client.teams.<a href="src/truefoundry_sdk/teams/client.py#L108-L151">create_or_update</a>(...) -> GetTeamResponse</code></summary>
 <dl>
 <dd>
 
@@ -1368,7 +1755,7 @@ client.teams.list(
 <dl>
 <dd>
 
-Create a new team or update an existing one using the provided TeamManifest. Matching is by name — if the name matches an existing team it is updated, otherwise a new one is created.
+Create a new team or update an existing one using the provided TeamManifest. Matching is by name — if the name matches an existing team it is updated, otherwise a new one is created. For SCIM-managed teams, members cannot be changed via apply; other manifest fields can.
 </dd>
 </dl>
 </dd>
@@ -1394,9 +1781,6 @@ client.teams.create_or_update(
     manifest=TeamManifest(
         type="team",
         name="name",
-        members=[
-            "members"
-        ],
     ),
 )
 
@@ -1442,7 +1826,7 @@ client.teams.create_or_update(
 </dl>
 </details>
 
-<details><summary><code>client.teams.<a href="src/truefoundry_sdk/teams/client.py">list_members</a>(...) -> ListTeamMembersResponse</code></summary>
+<details><summary><code>client.teams.<a href="src/truefoundry_sdk/teams/client.py#L153-L209">list_members</a>(...) -> ListTeamMembersResponse</code></summary>
 <dl>
 <dd>
 
@@ -1480,7 +1864,7 @@ client.teams.list_members(
     id="jqfwg345gi25n5ju2yz5iz6m",
     offset=0,
     limit=10,
-    filter="{\"type\":\"AND\",\"children\":[{\"column\":\"email\",\"op\":\"STRING_CONTAINS\",\"value\":\"@example.com\"}]}",
+    filter="{\"op\":\"and\",\"values\":[{\"field\":\"email\",\"op\":\"STRING_CONTAINS\",\"value\":\"@example.com\"}]}",
 )
 
 ```
@@ -1521,7 +1905,7 @@ client.teams.list_members(
 <dl>
 <dd>
 
-**filter:** `typing.Optional[str]` — JSON string: structured filter tree (AND/OR groups, column leaves on `email` and `userId`).
+**filter:** `typing.Optional[str]` — JSON string. Group: {"op":"and"|"or","values":[...]} (lowercase op). Field leaf: {"field":"<field>","op":"<OPERATOR>","value":...} with operators such as EQUAL, IN or STRING_CONTAINS. json_map leaf: {"kind":"json_map","column":"manifest","path":[...],"key":"<key>","op":"EQUAL","value":...}. Fields: `email`, `userId`.
     
 </dd>
 </dl>
@@ -1541,7 +1925,174 @@ client.teams.list_members(
 </dl>
 </details>
 
-<details><summary><code>client.teams.<a href="src/truefoundry_sdk/teams/client.py">list_managers</a>(...) -> ListTeamManagersResponse</code></summary>
+<details><summary><code>client.teams.<a href="src/truefoundry_sdk/teams/client.py#L211-L247">add_members</a>(...) -> AddTeamMembersResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Add users to a team by email. Existing members are preserved.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from truefoundry_sdk import TrueFoundry
+
+client = TrueFoundry(
+    api_key="<token>",
+    base_url="https://yourhost.com/path/to/api",
+)
+
+client.teams.add_members(
+    id="jqfwg345gi25n5ju2yz5iz6m",
+    emails=[
+        "alice@example.com",
+        "bob@example.com"
+    ],
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**id:** `str` — System-generated team ID.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**emails:** `typing.List[str]` — Email addresses of the users to add to the team. Existing members are preserved.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.teams.<a href="src/truefoundry_sdk/teams/client.py#L249-L285">remove_members</a>(...) -> RemoveTeamMembersResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Remove users from a team by email.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from truefoundry_sdk import TrueFoundry
+
+client = TrueFoundry(
+    api_key="<token>",
+    base_url="https://yourhost.com/path/to/api",
+)
+
+client.teams.remove_members(
+    id="jqfwg345gi25n5ju2yz5iz6m",
+    emails=[
+        "alice@example.com"
+    ],
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**id:** `str` — System-generated team ID.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**emails:** `typing.List[str]` — Email addresses of the users to remove from the team.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.teams.<a href="src/truefoundry_sdk/teams/client.py#L287-L343">list_managers</a>(...) -> ListTeamManagersResponse</code></summary>
 <dl>
 <dd>
 
@@ -1579,7 +2130,7 @@ client.teams.list_managers(
     id="jqfwg345gi25n5ju2yz5iz6m",
     offset=0,
     limit=10,
-    filter="{\"type\":\"AND\",\"children\":[{\"column\":\"email\",\"op\":\"STRING_CONTAINS\",\"value\":\"@example.com\"}]}",
+    filter="{\"op\":\"and\",\"values\":[{\"field\":\"email\",\"op\":\"STRING_CONTAINS\",\"value\":\"@example.com\"}]}",
 )
 
 ```
@@ -1620,7 +2171,7 @@ client.teams.list_managers(
 <dl>
 <dd>
 
-**filter:** `typing.Optional[str]` — JSON string: structured filter tree (AND/OR groups, column leaves on `email` and `userId`).
+**filter:** `typing.Optional[str]` — JSON string. Group: {"op":"and"|"or","values":[...]} (lowercase op). Field leaf: {"field":"<field>","op":"<OPERATOR>","value":...} with operators such as EQUAL, IN or STRING_CONTAINS. json_map leaf: {"kind":"json_map","column":"manifest","path":[...],"key":"<key>","op":"EQUAL","value":...}. Fields: `email`, `userId`.
     
 </dd>
 </dl>
@@ -1640,7 +2191,7 @@ client.teams.list_managers(
 </dl>
 </details>
 
-<details><summary><code>client.teams.<a href="src/truefoundry_sdk/teams/client.py">get</a>(...) -> GetTeamResponse</code></summary>
+<details><summary><code>client.teams.<a href="src/truefoundry_sdk/teams/client.py#L345-L381">add_managers</a>(...) -> AddTeamManagersResponse</code></summary>
 <dl>
 <dd>
 
@@ -1652,7 +2203,246 @@ client.teams.list_managers(
 <dl>
 <dd>
 
-Get a single team by its ID.
+Add users as team managers by email. Existing managers are preserved. Allowed even when the team is SCIM-managed.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from truefoundry_sdk import TrueFoundry
+
+client = TrueFoundry(
+    api_key="<token>",
+    base_url="https://yourhost.com/path/to/api",
+)
+
+client.teams.add_managers(
+    id="jqfwg345gi25n5ju2yz5iz6m",
+    emails=[
+        "alice@example.com",
+        "bob@example.com"
+    ],
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**id:** `str` — System-generated team ID.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**emails:** `typing.List[str]` — Email addresses of the users to add as team managers. Existing managers are preserved.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.teams.<a href="src/truefoundry_sdk/teams/client.py#L383-L419">remove_managers</a>(...) -> RemoveTeamManagersResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Remove users as team managers by email. Allowed even when the team is SCIM-managed.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from truefoundry_sdk import TrueFoundry
+
+client = TrueFoundry(
+    api_key="<token>",
+    base_url="https://yourhost.com/path/to/api",
+)
+
+client.teams.remove_managers(
+    id="jqfwg345gi25n5ju2yz5iz6m",
+    emails=[
+        "alice@example.com"
+    ],
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**id:** `str` — System-generated team ID.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**emails:** `typing.List[str]` — Email addresses of the users to remove as team managers.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.teams.<a href="src/truefoundry_sdk/teams/client.py#L421-L453">generate_manifest</a>(...) -> GenerateTeamManifestResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Generate a TeamManifest for YAML export from the stored team manifest plus live members (teams_users) and managers (auth grants). For SCIM-managed teams, members are omitted so re-applying the YAML does not fail. Read-only; does not persist membership.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from truefoundry_sdk import TrueFoundry
+
+client = TrueFoundry(
+    api_key="<token>",
+    base_url="https://yourhost.com/path/to/api",
+)
+
+client.teams.generate_manifest(
+    id="jqfwg345gi25n5ju2yz5iz6m",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**id:** `str` — System-generated team ID.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.teams.<a href="src/truefoundry_sdk/teams/client.py#L455-L500">get</a>(...) -> GetTeamResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a single team by its ID. Set includeMembers=false to omit live members, or includeManagers=false to omit live managers.
 </dd>
 </dl>
 </dd>
@@ -1700,6 +2490,22 @@ client.teams.get(
 <dl>
 <dd>
 
+**include_members:** `typing.Optional[bool]` — Whether to include live team members in the response. Defaults to true when omitted. Set to false to omit members.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**include_managers:** `typing.Optional[bool]` — Whether to include live team managers in the response. Defaults to true when omitted. Set to false to omit managers.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
     
 </dd>
@@ -1712,7 +2518,7 @@ client.teams.get(
 </dl>
 </details>
 
-<details><summary><code>client.teams.<a href="src/truefoundry_sdk/teams/client.py">delete</a>(...) -> DeleteTeamResponse</code></summary>
+<details><summary><code>client.teams.<a href="src/truefoundry_sdk/teams/client.py#L502-L532">delete</a>(...) -> DeleteTeamResponse</code></summary>
 <dl>
 <dd>
 
@@ -1784,7 +2590,7 @@ client.teams.delete(
 </dl>
 </details>
 
-<details><summary><code>client.teams.<a href="src/truefoundry_sdk/teams/client.py">get_permissions</a>(...) -> GetTeamPermissionsResponse</code></summary>
+<details><summary><code>client.teams.<a href="src/truefoundry_sdk/teams/client.py#L534-L566">get_permissions</a>(...) -> GetTeamPermissionsResponse</code></summary>
 <dl>
 <dd>
 
@@ -1857,7 +2663,7 @@ client.teams.get_permissions(
 </details>
 
 ## GatewayBudgets
-<details><summary><code>client.gateway_budgets.<a href="src/truefoundry_sdk/gateway_budgets/client.py">list</a>(...) -> ListBudgetsResponse</code></summary>
+<details><summary><code>client.gateway_budgets.<a href="src/truefoundry_sdk/gateway_budgets/client.py#L33-L70">list</a>(...) -> ListBudgetsResponse</code></summary>
 <dl>
 <dd>
 
@@ -1935,7 +2741,7 @@ client.gateway_budgets.list()
 </dl>
 </details>
 
-<details><summary><code>client.gateway_budgets.<a href="src/truefoundry_sdk/gateway_budgets/client.py">create_or_update</a>(...) -> GatewayBudget</code></summary>
+<details><summary><code>client.gateway_budgets.<a href="src/truefoundry_sdk/gateway_budgets/client.py#L72-L124">create_or_update</a>(...) -> GatewayBudget</code></summary>
 <dl>
 <dd>
 
@@ -1947,7 +2753,7 @@ client.gateway_budgets.list()
 <dl>
 <dd>
 
-Creates or updates a budget manifest for the tenant. Budgets are upserted by `manifest.name` (unique per tenant).
+Creates or updates a budget manifest for the tenant. Budgets are upserted by `manifest.name` (unique per tenant). Users and virtual accounts may create `user-budget-config` manifests for themselves; `owned_by` is set by the server and cannot be reassigned.
 </dd>
 </dl>
 </dd>
@@ -1995,7 +2801,7 @@ client.gateway_budgets.create_or_update(
 <dl>
 <dd>
 
-**manifest:** `CreateOrUpdateBudgetRequestManifest` — The budget manifest. Must match either the TenantBudgetConfig or TeamBudgetConfig schema.
+**manifest:** `CreateOrUpdateBudgetRequestManifest` — The budget manifest. Must match the TenantBudgetConfig, TeamBudgetConfig, or UserBudgetConfig schema.
     
 </dd>
 </dl>
@@ -2023,7 +2829,7 @@ client.gateway_budgets.create_or_update(
 </dl>
 </details>
 
-<details><summary><code>client.gateway_budgets.<a href="src/truefoundry_sdk/gateway_budgets/client.py">get_my_usage</a>() -> BudgetUsageResponse</code></summary>
+<details><summary><code>client.gateway_budgets.<a href="src/truefoundry_sdk/gateway_budgets/client.py#L126-L151">get_my_usage</a>() -> BudgetUsageResponse</code></summary>
 <dl>
 <dd>
 
@@ -2035,7 +2841,7 @@ client.gateway_budgets.create_or_update(
 <dl>
 <dd>
 
-Returns every per-user budget that currently applies to the caller, with current usage per period.
+Returns every budget that currently applies to the caller, with current usage per period. A user token returns that user's per-user budgets; a virtual account token returns that virtual account's per-virtual-account budgets. To inspect a different subject, use `POST /llm-gateway/budgets/simulate`.
 </dd>
 </dl>
 </dd>
@@ -2085,7 +2891,7 @@ client.gateway_budgets.get_my_usage()
 </dl>
 </details>
 
-<details><summary><code>client.gateway_budgets.<a href="src/truefoundry_sdk/gateway_budgets/client.py">simulate</a>(...) -> BudgetUsageResponse</code></summary>
+<details><summary><code>client.gateway_budgets.<a href="src/truefoundry_sdk/gateway_budgets/client.py#L153-L219">simulate</a>(...) -> BudgetUsageResponse</code></summary>
 <dl>
 <dd>
 
@@ -2151,6 +2957,14 @@ client.gateway_budgets.simulate()
 <dl>
 <dd>
 
+**agent:** `typing.Optional[str]` — Agent name to simulate as. Use this instead of `user` for agent traffic.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **team:** `typing.Optional[str]` — Single team to simulate membership of. Use `teams` to pass multiple teams.
     
 </dd>
@@ -2195,7 +3009,7 @@ client.gateway_budgets.simulate()
 </dl>
 </details>
 
-<details><summary><code>client.gateway_budgets.<a href="src/truefoundry_sdk/gateway_budgets/client.py">get</a>(...) -> GatewayBudget</code></summary>
+<details><summary><code>client.gateway_budgets.<a href="src/truefoundry_sdk/gateway_budgets/client.py#L221-L251">get</a>(...) -> GatewayBudget</code></summary>
 <dl>
 <dd>
 
@@ -2267,7 +3081,7 @@ client.gateway_budgets.get(
 </dl>
 </details>
 
-<details><summary><code>client.gateway_budgets.<a href="src/truefoundry_sdk/gateway_budgets/client.py">delete</a>(...)</code></summary>
+<details><summary><code>client.gateway_budgets.<a href="src/truefoundry_sdk/gateway_budgets/client.py#L253-L282">delete</a>(...)</code></summary>
 <dl>
 <dd>
 
@@ -2339,7 +3153,7 @@ client.gateway_budgets.delete(
 </dl>
 </details>
 
-<details><summary><code>client.gateway_budgets.<a href="src/truefoundry_sdk/gateway_budgets/client.py">get_leaderboard</a>(...) -> BudgetUsageResponse</code></summary>
+<details><summary><code>client.gateway_budgets.<a href="src/truefoundry_sdk/gateway_budgets/client.py#L284-L320">get_leaderboard</a>(...) -> BudgetUsageResponse</code></summary>
 <dl>
 <dd>
 
@@ -2351,7 +3165,7 @@ client.gateway_budgets.delete(
 <dl>
 <dd>
 
-Returns the top spenders for a budget in its applies_to dimension, for the configured period. Aggregate budgets return a single whole-budget entity (entity: null).
+Returns current usage for a budget: the top spenders in its applies_to dimension, for each configured period, with limit, used, percentage and whether they are blocked. Aggregate budgets return a single whole-budget entity (entity: null). Take the budget id from list_gateway_budgets.
 </dd>
 </dl>
 </dd>
@@ -2420,8 +3234,317 @@ client.gateway_budgets.get_leaderboard(
 </dl>
 </details>
 
+## GatewayInstallations
+<details><summary><code>client.gateway_installations.<a href="src/truefoundry_sdk/gateway_installations/client.py#L31-L56">list</a>() -> ListGatewayInstallationsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List AI Gateway installations for the current tenant.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from truefoundry_sdk import TrueFoundry
+
+client = TrueFoundry(
+    api_key="<token>",
+    base_url="https://yourhost.com/path/to/api",
+)
+
+client.gateway_installations.list()
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.gateway_installations.<a href="src/truefoundry_sdk/gateway_installations/client.py#L58-L115">create_or_update</a>(...) -> GetGatewayInstallationResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create or update an AI Gateway installation with the given name.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from truefoundry_sdk import TrueFoundry, GatewayInstallationManifest
+
+client = TrueFoundry(
+    api_key="<token>",
+    base_url="https://yourhost.com/path/to/api",
+)
+
+client.gateway_installations.create_or_update(
+    manifest=GatewayInstallationManifest(
+        type="gateway-installation",
+        name="name",
+        url="url",
+        enabled=True,
+        is_default=True,
+    ),
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**manifest:** `GatewayInstallationManifest` — Gateway installation manifest
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**metadata:** `typing.Optional[typing.Dict[str, typing.Any]]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**is_default:** `typing.Optional[bool]` — Whether this is the default gateway installation for the tenant
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**dry_run:** `typing.Optional[bool]` — Validate the manifest and resolve the installation without persisting or syncing to the gateway store
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.gateway_installations.<a href="src/truefoundry_sdk/gateway_installations/client.py#L117-L148">get</a>(...) -> GetGatewayInstallationResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a single AI Gateway installation by its ID.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from truefoundry_sdk import TrueFoundry
+
+client = TrueFoundry(
+    api_key="<token>",
+    base_url="https://yourhost.com/path/to/api",
+)
+
+client.gateway_installations.get(
+    id="id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.gateway_installations.<a href="src/truefoundry_sdk/gateway_installations/client.py#L150-L178">delete</a>(...)</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete the AI Gateway installation with the given ID.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from truefoundry_sdk import TrueFoundry
+
+client = TrueFoundry(
+    api_key="<token>",
+    base_url="https://yourhost.com/path/to/api",
+)
+
+client.gateway_installations.delete(
+    id="id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## PersonalAccessTokens
-<details><summary><code>client.personal_access_tokens.<a href="src/truefoundry_sdk/personal_access_tokens/client.py">list</a>(...) -> ListPersonalAccessTokenResponse</code></summary>
+<details><summary><code>client.personal_access_tokens.<a href="src/truefoundry_sdk/personal_access_tokens/client.py#L36-L87">list</a>(...) -> ListPersonalAccessTokenResponse</code></summary>
 <dl>
 <dd>
 
@@ -2511,7 +3634,7 @@ client.personal_access_tokens.list(
 </dl>
 </details>
 
-<details><summary><code>client.personal_access_tokens.<a href="src/truefoundry_sdk/personal_access_tokens/client.py">create</a>(...) -> CreatePersonalAccessTokenResponse</code></summary>
+<details><summary><code>client.personal_access_tokens.<a href="src/truefoundry_sdk/personal_access_tokens/client.py#L89-L147">create</a>(...) -> CreatePersonalAccessTokenResponse</code></summary>
 <dl>
 <dd>
 
@@ -2571,7 +3694,7 @@ client.personal_access_tokens.create(
 <dl>
 <dd>
 
-**expiration_date:** `typing.Optional[str]` — Expiration date in ISO format. The token becomes invalid after this date.
+**expiration_date:** `typing.Optional[str]` — Expiration date in ISO format. The token becomes invalid after this date. If omitted, the tenant's maximum personal access token expiry is used.
     
 </dd>
 </dl>
@@ -2615,7 +3738,106 @@ client.personal_access_tokens.create(
 </dl>
 </details>
 
-<details><summary><code>client.personal_access_tokens.<a href="src/truefoundry_sdk/personal_access_tokens/client.py">create_for_user</a>(...) -> CreatePersonalAccessTokenResponse</code></summary>
+<details><summary><code>client.personal_access_tokens.<a href="src/truefoundry_sdk/personal_access_tokens/client.py#L149-L209">list_for_user</a>(...) -> ListPersonalAccessTokenResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List the personal access tokens owned by the user with the given email. Requires tenant admin.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from truefoundry_sdk import TrueFoundry
+
+client = TrueFoundry(
+    api_key="<token>",
+    base_url="https://yourhost.com/path/to/api",
+)
+
+client.personal_access_tokens.list_for_user(
+    limit=10,
+    offset=0,
+    name_search_query="ci-token",
+    user_email="alice@example.com",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**user_email:** `str` — Email of the user in the current tenant whose personal access tokens should be listed.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `typing.Optional[int]` — Number of items per page
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**offset:** `typing.Optional[int]` — Number of items to skip
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**name_search_query:** `typing.Optional[str]` — Return personal access tokens whose name contains this substring.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.personal_access_tokens.<a href="src/truefoundry_sdk/personal_access_tokens/client.py#L211-L265">create_for_user</a>(...) -> CreatePersonalAccessTokenResponse</code></summary>
 <dl>
 <dd>
 
@@ -2684,7 +3906,7 @@ client.personal_access_tokens.create_for_user(
 <dl>
 <dd>
 
-**expiration_date:** `typing.Optional[str]` — Expiration date in ISO format. The token becomes invalid after this date.
+**expiration_date:** `typing.Optional[str]` — Expiration date in ISO format. The token becomes invalid after this date. If omitted, the tenant's maximum personal access token expiry is used.
     
 </dd>
 </dl>
@@ -2712,7 +3934,7 @@ client.personal_access_tokens.create_for_user(
 </dl>
 </details>
 
-<details><summary><code>client.personal_access_tokens.<a href="src/truefoundry_sdk/personal_access_tokens/client.py">revoke_all</a>(...) -> RevokeAllPersonalAccessTokenResponse</code></summary>
+<details><summary><code>client.personal_access_tokens.<a href="src/truefoundry_sdk/personal_access_tokens/client.py#L267-L299">revoke_all</a>(...) -> RevokeAllPersonalAccessTokenResponse</code></summary>
 <dl>
 <dd>
 
@@ -2784,7 +4006,79 @@ client.personal_access_tokens.revoke_all(
 </dl>
 </details>
 
-<details><summary><code>client.personal_access_tokens.<a href="src/truefoundry_sdk/personal_access_tokens/client.py">delete</a>(...) -> DeletePersonalAccessTokenResponse</code></summary>
+<details><summary><code>client.personal_access_tokens.<a href="src/truefoundry_sdk/personal_access_tokens/client.py#L301-L333">delete_for_user</a>(...) -> DeletePersonalAccessTokenResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Permanently delete the personal access token with the given ID, whichever user in the current tenant owns it. Requires tenant admin. This action is irreversible.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from truefoundry_sdk import TrueFoundry
+
+client = TrueFoundry(
+    api_key="<token>",
+    base_url="https://yourhost.com/path/to/api",
+)
+
+client.personal_access_tokens.delete_for_user(
+    id="jqfwg345gi25n5ju2yz5iz6m",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**id:** `str` — System-generated service account ID.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.personal_access_tokens.<a href="src/truefoundry_sdk/personal_access_tokens/client.py#L335-L367">delete</a>(...) -> DeletePersonalAccessTokenResponse</code></summary>
 <dl>
 <dd>
 
@@ -2856,8 +4150,7 @@ client.personal_access_tokens.delete(
 </dl>
 </details>
 
-## VirtualAccounts
-<details><summary><code>client.virtual_accounts.<a href="src/truefoundry_sdk/virtual_accounts/client.py">list</a>(...) -> ListVirtualAccountResponse</code></summary>
+<details><summary><code>client.personal_access_tokens.<a href="src/truefoundry_sdk/personal_access_tokens/client.py#L369-L400">get_token</a>(...) -> GetTokenForPersonalAccessTokenResponse</code></summary>
 <dl>
 <dd>
 
@@ -2869,7 +4162,80 @@ client.personal_access_tokens.delete(
 <dl>
 <dd>
 
-List virtual accounts accessible to the current user.
+Retrieve the token of a personal access token owned by the caller, by name. This API is enabled only when "Enable PAT Retrieval After Creation" is turned on in Security Settings; otherwise it returns 403.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from truefoundry_sdk import TrueFoundry
+
+client = TrueFoundry(
+    api_key="<token>",
+    base_url="https://yourhost.com/path/to/api",
+)
+
+client.personal_access_tokens.get_token(
+    name="name",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**name:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## VirtualAccounts
+<details><summary><code>client.virtual_accounts.<a href="src/truefoundry_sdk/virtual_accounts/client.py#L37-L107">list</a>(...) -> ListVirtualAccountResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List accessible virtual accounts with permission previews.
 </dd>
 </dl>
 </dd>
@@ -2895,7 +4261,7 @@ client.virtual_accounts.list(
     limit=10,
     offset=0,
     name_search_query="staging-bot",
-    filter="{\"type\":\"AND\",\"children\":[{\"column\":\"name\",\"op\":\"STRING_CONTAINS\",\"value\":\"bot\"}]}",
+    filter="{\"op\":\"and\",\"values\":[{\"field\":\"name\",\"op\":\"STRING_CONTAINS\",\"value\":\"bot\"}]}",
 )
 
 ```
@@ -2952,7 +4318,7 @@ client.virtual_accounts.list(
 <dl>
 <dd>
 
-**filter:** `typing.Optional[str]` — JSON string: structured filter tree (AND/OR groups, column leaves on `name`, json_map leaves on `manifest.tags`).
+**filter:** `typing.Optional[str]` — JSON string. Group: {"op":"and"|"or","values":[...]} (lowercase op). Field leaf: {"field":"<field>","op":"<OPERATOR>","value":...} with operators such as EQUAL, IN or STRING_CONTAINS. json_map leaf: {"kind":"json_map","column":"manifest","path":[...],"key":"<key>","op":"EQUAL","value":...}. Fields: `name`. json_map: `manifest.tags` (path ["tags"]).
     
 </dd>
 </dl>
@@ -2972,7 +4338,7 @@ client.virtual_accounts.list(
 </dl>
 </details>
 
-<details><summary><code>client.virtual_accounts.<a href="src/truefoundry_sdk/virtual_accounts/client.py">create_or_update</a>(...) -> GetVirtualAccountResponse</code></summary>
+<details><summary><code>client.virtual_accounts.<a href="src/truefoundry_sdk/virtual_accounts/client.py#L109-L152">create_or_update</a>(...) -> GetVirtualAccountResponse</code></summary>
 <dl>
 <dd>
 
@@ -2984,7 +4350,7 @@ client.virtual_accounts.list(
 <dl>
 <dd>
 
-Create a new virtual account or update an existing one using the provided VirtualAccountManifest. Matching is by name — if the name matches an existing virtual account it is updated, otherwise a new one is created. Omitting `permissions` leaves the existing access untouched; an empty list is rejected.
+Create a new virtual account or update an existing one using the provided VirtualAccountManifest. Matching is by name — if the name matches an existing virtual account it is updated, otherwise a new one is created. Omitting `permissions` leaves the existing access untouched; an empty list is rejected. Unlike POST /v2/authorization, this endpoint still stores `resource_fqn: "*"` on provider-account and provider-integration so existing manifests round-trip. Prefer `{providerAccountCategory}:*` / `{integrationType}:*` (e.g. `model-provider-accounts:*` / `model:*`) for new grants.
 </dd>
 </dl>
 </dd>
@@ -3055,7 +4421,7 @@ client.virtual_accounts.create_or_update(
 </dl>
 </details>
 
-<details><summary><code>client.virtual_accounts.<a href="src/truefoundry_sdk/virtual_accounts/client.py">exists</a>(...) -> ExistsVirtualAccountsResponse</code></summary>
+<details><summary><code>client.virtual_accounts.<a href="src/truefoundry_sdk/virtual_accounts/client.py#L154-L185">exists</a>(...) -> ExistsVirtualAccountsResponse</code></summary>
 <dl>
 <dd>
 
@@ -3127,7 +4493,7 @@ client.virtual_accounts.exists(
 </dl>
 </details>
 
-<details><summary><code>client.virtual_accounts.<a href="src/truefoundry_sdk/virtual_accounts/client.py">get</a>(...) -> GetVirtualAccountResponse</code></summary>
+<details><summary><code>client.virtual_accounts.<a href="src/truefoundry_sdk/virtual_accounts/client.py#L187-L217">get</a>(...) -> GetVirtualAccountResponse</code></summary>
 <dl>
 <dd>
 
@@ -3199,7 +4565,7 @@ client.virtual_accounts.get(
 </dl>
 </details>
 
-<details><summary><code>client.virtual_accounts.<a href="src/truefoundry_sdk/virtual_accounts/client.py">delete</a>(...) -> DeleteVirtualAccountResponse</code></summary>
+<details><summary><code>client.virtual_accounts.<a href="src/truefoundry_sdk/virtual_accounts/client.py#L219-L251">delete</a>(...) -> DeleteVirtualAccountResponse</code></summary>
 <dl>
 <dd>
 
@@ -3271,7 +4637,7 @@ client.virtual_accounts.delete(
 </dl>
 </details>
 
-<details><summary><code>client.virtual_accounts.<a href="src/truefoundry_sdk/virtual_accounts/client.py">get_token</a>(...) -> GetTokenForVirtualAccountResponse</code></summary>
+<details><summary><code>client.virtual_accounts.<a href="src/truefoundry_sdk/virtual_accounts/client.py#L253-L285">get_token</a>(...) -> GetTokenForVirtualAccountResponse</code></summary>
 <dl>
 <dd>
 
@@ -3343,7 +4709,7 @@ client.virtual_accounts.get_token(
 </dl>
 </details>
 
-<details><summary><code>client.virtual_accounts.<a href="src/truefoundry_sdk/virtual_accounts/client.py">sync_to_secret_store</a>(...) -> SyncVirtualAccountTokenResponse</code></summary>
+<details><summary><code>client.virtual_accounts.<a href="src/truefoundry_sdk/virtual_accounts/client.py#L287-L322">sync_to_secret_store</a>(...) -> SyncVirtualAccountTokenResponse</code></summary>
 <dl>
 <dd>
 
@@ -3423,7 +4789,7 @@ client.virtual_accounts.sync_to_secret_store(
 </dl>
 </details>
 
-<details><summary><code>client.virtual_accounts.<a href="src/truefoundry_sdk/virtual_accounts/client.py">regenerate_token</a>(...) -> GetTokenForVirtualAccountResponse</code></summary>
+<details><summary><code>client.virtual_accounts.<a href="src/truefoundry_sdk/virtual_accounts/client.py#L324-L362">regenerate_token</a>(...) -> GetTokenForVirtualAccountResponse</code></summary>
 <dl>
 <dd>
 
@@ -3504,7 +4870,7 @@ client.virtual_accounts.regenerate_token(
 </dl>
 </details>
 
-<details><summary><code>client.virtual_accounts.<a href="src/truefoundry_sdk/virtual_accounts/client.py">delete_jwt</a>(...)</code></summary>
+<details><summary><code>client.virtual_accounts.<a href="src/truefoundry_sdk/virtual_accounts/client.py#L364-L397">delete_jwt</a>(...)</code></summary>
 <dl>
 <dd>
 
@@ -3586,7 +4952,7 @@ client.virtual_accounts.delete_jwt(
 </details>
 
 ## Clusters
-<details><summary><code>client.clusters.<a href="src/truefoundry_sdk/clusters/client.py">list</a>(...) -> ListClustersResponse</code></summary>
+<details><summary><code>client.clusters.<a href="src/truefoundry_sdk/clusters/client.py#L36-L84">list</a>(...) -> ListClustersResponse</code></summary>
 <dl>
 <dd>
 
@@ -3675,7 +5041,7 @@ client.clusters.list(
 </dl>
 </details>
 
-<details><summary><code>client.clusters.<a href="src/truefoundry_sdk/clusters/client.py">create_or_update</a>(...) -> GetClusterResponse</code></summary>
+<details><summary><code>client.clusters.<a href="src/truefoundry_sdk/clusters/client.py#L86-L135">create_or_update</a>(...) -> GetClusterResponse</code></summary>
 <dl>
 <dd>
 
@@ -3762,7 +5128,7 @@ client.clusters.create_or_update(
 </dl>
 </details>
 
-<details><summary><code>client.clusters.<a href="src/truefoundry_sdk/clusters/client.py">get</a>(...) -> GetClusterResponse</code></summary>
+<details><summary><code>client.clusters.<a href="src/truefoundry_sdk/clusters/client.py#L137-L167">get</a>(...) -> GetClusterResponse</code></summary>
 <dl>
 <dd>
 
@@ -3834,7 +5200,7 @@ client.clusters.get(
 </dl>
 </details>
 
-<details><summary><code>client.clusters.<a href="src/truefoundry_sdk/clusters/client.py">delete</a>(...) -> DeleteClusterResponse</code></summary>
+<details><summary><code>client.clusters.<a href="src/truefoundry_sdk/clusters/client.py#L169-L199">delete</a>(...) -> DeleteClusterResponse</code></summary>
 <dl>
 <dd>
 
@@ -3906,7 +5272,7 @@ client.clusters.delete(
 </dl>
 </details>
 
-<details><summary><code>client.clusters.<a href="src/truefoundry_sdk/clusters/client.py">get_addons</a>(...) -> ListClusterAddonsResponse</code></summary>
+<details><summary><code>client.clusters.<a href="src/truefoundry_sdk/clusters/client.py#L201-L252">get_addons</a>(...) -> ListClusterAddonsResponse</code></summary>
 <dl>
 <dd>
 
@@ -4004,7 +5370,7 @@ client.clusters.get_addons(
 </dl>
 </details>
 
-<details><summary><code>client.clusters.<a href="src/truefoundry_sdk/clusters/client.py">is_connected</a>(...) -> IsClusterConnectedResponse</code></summary>
+<details><summary><code>client.clusters.<a href="src/truefoundry_sdk/clusters/client.py#L254-L286">is_connected</a>(...) -> IsClusterConnectedResponse</code></summary>
 <dl>
 <dd>
 
@@ -4077,7 +5443,7 @@ client.clusters.is_connected(
 </details>
 
 ## Applications
-<details><summary><code>client.applications.<a href="src/truefoundry_sdk/applications/client.py">list</a>(...) -> ListApplicationsResponse</code></summary>
+<details><summary><code>client.applications.<a href="src/truefoundry_sdk/applications/client.py#L39-L162">list</a>(...) -> ListApplicationsResponse</code></summary>
 <dl>
 <dd>
 
@@ -4278,7 +5644,7 @@ client.applications.list(
 </dl>
 </details>
 
-<details><summary><code>client.applications.<a href="src/truefoundry_sdk/applications/client.py">create_or_update</a>(...) -> GetApplicationDeploymentResponse</code></summary>
+<details><summary><code>client.applications.<a href="src/truefoundry_sdk/applications/client.py#L164-L237">create_or_update</a>(...) -> GetApplicationDeploymentResponse</code></summary>
 <dl>
 <dd>
 
@@ -4408,7 +5774,7 @@ client.applications.create_or_update(
 </dl>
 </details>
 
-<details><summary><code>client.applications.<a href="src/truefoundry_sdk/applications/client.py">get</a>(...) -> GetApplicationResponse</code></summary>
+<details><summary><code>client.applications.<a href="src/truefoundry_sdk/applications/client.py#L239-L269">get</a>(...) -> GetApplicationResponse</code></summary>
 <dl>
 <dd>
 
@@ -4480,7 +5846,7 @@ client.applications.get(
 </dl>
 </details>
 
-<details><summary><code>client.applications.<a href="src/truefoundry_sdk/applications/client.py">delete</a>(...) -> DeleteApplicationResponse</code></summary>
+<details><summary><code>client.applications.<a href="src/truefoundry_sdk/applications/client.py#L271-L301">delete</a>(...) -> DeleteApplicationResponse</code></summary>
 <dl>
 <dd>
 
@@ -4552,7 +5918,7 @@ client.applications.delete(
 </dl>
 </details>
 
-<details><summary><code>client.applications.<a href="src/truefoundry_sdk/applications/client.py">redeploy</a>(...) -> GetApplicationDeploymentResponse</code></summary>
+<details><summary><code>client.applications.<a href="src/truefoundry_sdk/applications/client.py#L303-L339">redeploy</a>(...) -> GetApplicationDeploymentResponse</code></summary>
 <dl>
 <dd>
 
@@ -4633,7 +5999,7 @@ client.applications.redeploy(
 </dl>
 </details>
 
-<details><summary><code>client.applications.<a href="src/truefoundry_sdk/applications/client.py">scale_to_zero</a>(...)</code></summary>
+<details><summary><code>client.applications.<a href="src/truefoundry_sdk/applications/client.py#L341-L370">scale_to_zero</a>(...)</code></summary>
 <dl>
 <dd>
 
@@ -4705,7 +6071,7 @@ client.applications.scale_to_zero(
 </dl>
 </details>
 
-<details><summary><code>client.applications.<a href="src/truefoundry_sdk/applications/client.py">scale_to_original</a>(...) -> Deployment</code></summary>
+<details><summary><code>client.applications.<a href="src/truefoundry_sdk/applications/client.py#L372-L402">scale_to_original</a>(...) -> Deployment</code></summary>
 <dl>
 <dd>
 
@@ -4777,7 +6143,7 @@ client.applications.scale_to_original(
 </dl>
 </details>
 
-<details><summary><code>client.applications.<a href="src/truefoundry_sdk/applications/client.py">cancel_deployment</a>(...) -> CancelDeploymentApplicationsResponse</code></summary>
+<details><summary><code>client.applications.<a href="src/truefoundry_sdk/applications/client.py#L404-L440">cancel_deployment</a>(...) -> CancelDeploymentApplicationsResponse</code></summary>
 <dl>
 <dd>
 
@@ -4859,7 +6225,7 @@ client.applications.cancel_deployment(
 </details>
 
 ## ApplicationVersions
-<details><summary><code>client.application_versions.<a href="src/truefoundry_sdk/application_versions/client.py">list</a>(...) -> ListApplicationDeploymentsResponse</code></summary>
+<details><summary><code>client.application_versions.<a href="src/truefoundry_sdk/application_versions/client.py#L29-L95">list</a>(...) -> ListApplicationDeploymentsResponse</code></summary>
 <dl>
 <dd>
 
@@ -4967,7 +6333,7 @@ client.application_versions.list(
 </dl>
 </details>
 
-<details><summary><code>client.application_versions.<a href="src/truefoundry_sdk/application_versions/client.py">get</a>(...) -> GetApplicationDeploymentResponse</code></summary>
+<details><summary><code>client.application_versions.<a href="src/truefoundry_sdk/application_versions/client.py#L97-L133">get</a>(...) -> GetApplicationDeploymentResponse</code></summary>
 <dl>
 <dd>
 
@@ -4979,7 +6345,7 @@ client.application_versions.list(
 <dl>
 <dd>
 
-Get a single deployment by application ID and deployment ID, with its status history and builds. A status of DEPLOY_SUCCESS means the rollout was accepted, not that the workload is healthy: a pod that is crashlooping, out of memory or unable to pull its image still reports DEPLOY_SUCCESS. Confirm health with list_k8s_pods or get_application_state before reporting success. Read currentStatus.state.isTerminalState first — currentStatus.state.type says `success` while a deployment is still in progress, so it is only meaningful once the state is terminal.
+Get a single deployment by application ID and deployment ID, with its status history and builds. A status of DEPLOY_SUCCESS means the rollout was accepted, not that the workload is healthy: a pod that is crashlooping, out of memory or unable to pull its image still reports DEPLOY_SUCCESS. Confirm health with get_application_state before reporting success. Read currentStatus.state.isTerminalState first — currentStatus.state.type says `success` while a deployment is still in progress, so it is only meaningful once the state is terminal.
 </dd>
 </dl>
 </dd>
@@ -5049,7 +6415,7 @@ client.application_versions.get(
 </details>
 
 ## Jobs
-<details><summary><code>client.jobs.<a href="src/truefoundry_sdk/jobs/client.py">list_runs</a>(...) -> ListJobRunResponse</code></summary>
+<details><summary><code>client.jobs.<a href="src/truefoundry_sdk/jobs/client.py#L40-L124">list_runs</a>(...) -> ListJobRunResponse</code></summary>
 <dl>
 <dd>
 
@@ -5187,7 +6553,7 @@ client.jobs.list_runs(
 </dl>
 </details>
 
-<details><summary><code>client.jobs.<a href="src/truefoundry_sdk/jobs/client.py">get_run</a>(...) -> GetJobRunResponse</code></summary>
+<details><summary><code>client.jobs.<a href="src/truefoundry_sdk/jobs/client.py#L126-L162">get_run</a>(...) -> GetJobRunResponse</code></summary>
 <dl>
 <dd>
 
@@ -5268,7 +6634,7 @@ client.jobs.get_run(
 </dl>
 </details>
 
-<details><summary><code>client.jobs.<a href="src/truefoundry_sdk/jobs/client.py">delete_run</a>(...) -> DeleteJobRunResponse</code></summary>
+<details><summary><code>client.jobs.<a href="src/truefoundry_sdk/jobs/client.py#L164-L200">delete_run</a>(...) -> DeleteJobRunResponse</code></summary>
 <dl>
 <dd>
 
@@ -5349,7 +6715,7 @@ client.jobs.delete_run(
 </dl>
 </details>
 
-<details><summary><code>client.jobs.<a href="src/truefoundry_sdk/jobs/client.py">trigger</a>(...) -> TriggerJobRunResponse</code></summary>
+<details><summary><code>client.jobs.<a href="src/truefoundry_sdk/jobs/client.py#L202-L253">trigger</a>(...) -> TriggerJobRunResponse</code></summary>
 <dl>
 <dd>
 
@@ -5443,7 +6809,7 @@ client.jobs.trigger()
 </dl>
 </details>
 
-<details><summary><code>client.jobs.<a href="src/truefoundry_sdk/jobs/client.py">terminate</a>(...) -> TerminateJobResponse</code></summary>
+<details><summary><code>client.jobs.<a href="src/truefoundry_sdk/jobs/client.py#L255-L293">terminate</a>(...) -> TerminateJobResponse</code></summary>
 <dl>
 <dd>
 
@@ -5525,7 +6891,7 @@ client.jobs.terminate(
 </details>
 
 ## Workspaces
-<details><summary><code>client.workspaces.<a href="src/truefoundry_sdk/workspaces/client.py">list</a>(...) -> ListWorkspacesResponse</code></summary>
+<details><summary><code>client.workspaces.<a href="src/truefoundry_sdk/workspaces/client.py#L34-L108">list</a>(...) -> ListWorkspacesResponse</code></summary>
 <dl>
 <dd>
 
@@ -5647,7 +7013,7 @@ client.workspaces.list(
 </dl>
 </details>
 
-<details><summary><code>client.workspaces.<a href="src/truefoundry_sdk/workspaces/client.py">create_or_update</a>(...) -> GetWorkspaceResponse</code></summary>
+<details><summary><code>client.workspaces.<a href="src/truefoundry_sdk/workspaces/client.py#L110-L154">create_or_update</a>(...) -> GetWorkspaceResponse</code></summary>
 <dl>
 <dd>
 
@@ -5731,7 +7097,7 @@ client.workspaces.create_or_update(
 </dl>
 </details>
 
-<details><summary><code>client.workspaces.<a href="src/truefoundry_sdk/workspaces/client.py">search</a>(...) -> ListWorkspacesResponse</code></summary>
+<details><summary><code>client.workspaces.<a href="src/truefoundry_sdk/workspaces/client.py#L156-L211">search</a>(...) -> ListWorkspacesResponse</code></summary>
 <dl>
 <dd>
 
@@ -5829,7 +7195,7 @@ client.workspaces.search(
 </dl>
 </details>
 
-<details><summary><code>client.workspaces.<a href="src/truefoundry_sdk/workspaces/client.py">get</a>(...) -> GetWorkspaceResponse</code></summary>
+<details><summary><code>client.workspaces.<a href="src/truefoundry_sdk/workspaces/client.py#L213-L243">get</a>(...) -> GetWorkspaceResponse</code></summary>
 <dl>
 <dd>
 
@@ -5901,7 +7267,7 @@ client.workspaces.get(
 </dl>
 </details>
 
-<details><summary><code>client.workspaces.<a href="src/truefoundry_sdk/workspaces/client.py">delete</a>(...) -> DeleteWorkspaceResponse</code></summary>
+<details><summary><code>client.workspaces.<a href="src/truefoundry_sdk/workspaces/client.py#L245-L275">delete</a>(...) -> DeleteWorkspaceResponse</code></summary>
 <dl>
 <dd>
 
@@ -5974,7 +7340,7 @@ client.workspaces.delete(
 </details>
 
 ## Environments
-<details><summary><code>client.environments.<a href="src/truefoundry_sdk/environments/client.py">list</a>(...) -> ListEnvironmentsResponse</code></summary>
+<details><summary><code>client.environments.<a href="src/truefoundry_sdk/environments/client.py#L33-L77">list</a>(...) -> ListEnvironmentsResponse</code></summary>
 <dl>
 <dd>
 
@@ -6055,7 +7421,7 @@ client.environments.list(
 </dl>
 </details>
 
-<details><summary><code>client.environments.<a href="src/truefoundry_sdk/environments/client.py">create_or_update</a>(...) -> GetEnvironmentResponse</code></summary>
+<details><summary><code>client.environments.<a href="src/truefoundry_sdk/environments/client.py#L79-L130">create_or_update</a>(...) -> GetEnvironmentResponse</code></summary>
 <dl>
 <dd>
 
@@ -6141,7 +7507,7 @@ client.environments.create_or_update(
 </dl>
 </details>
 
-<details><summary><code>client.environments.<a href="src/truefoundry_sdk/environments/client.py">get</a>(...) -> GetEnvironmentResponse</code></summary>
+<details><summary><code>client.environments.<a href="src/truefoundry_sdk/environments/client.py#L132-L162">get</a>(...) -> GetEnvironmentResponse</code></summary>
 <dl>
 <dd>
 
@@ -6213,7 +7579,7 @@ client.environments.get(
 </dl>
 </details>
 
-<details><summary><code>client.environments.<a href="src/truefoundry_sdk/environments/client.py">delete</a>(...) -> bool</code></summary>
+<details><summary><code>client.environments.<a href="src/truefoundry_sdk/environments/client.py#L164-L194">delete</a>(...) -> bool</code></summary>
 <dl>
 <dd>
 
@@ -6286,7 +7652,7 @@ client.environments.delete(
 </details>
 
 ## Secrets
-<details><summary><code>client.secrets.<a href="src/truefoundry_sdk/secrets/client.py">list</a>(...) -> ListSecretsResponse</code></summary>
+<details><summary><code>client.secrets.<a href="src/truefoundry_sdk/secrets/client.py#L32-L92">list</a>(...) -> ListSecretsResponse</code></summary>
 <dl>
 <dd>
 
@@ -6388,7 +7754,7 @@ client.secrets.list()
 </dl>
 </details>
 
-<details><summary><code>client.secrets.<a href="src/truefoundry_sdk/secrets/client.py">get</a>(...) -> GetSecretResponse</code></summary>
+<details><summary><code>client.secrets.<a href="src/truefoundry_sdk/secrets/client.py#L94-L124">get</a>(...) -> GetSecretResponse</code></summary>
 <dl>
 <dd>
 
@@ -6400,7 +7766,7 @@ client.secrets.list()
 <dl>
 <dd>
 
-Get the secret with the specified ID. The secret value is omitted if value viewing is disabled on the control plane.
+Get the secret with the specified ID. The secret value is omitted if value viewing is disabled in tenant Security Settings.
 </dd>
 </dl>
 </dd>
@@ -6460,7 +7826,7 @@ client.secrets.get(
 </dl>
 </details>
 
-<details><summary><code>client.secrets.<a href="src/truefoundry_sdk/secrets/client.py">delete</a>(...) -> float</code></summary>
+<details><summary><code>client.secrets.<a href="src/truefoundry_sdk/secrets/client.py#L126-L165">delete</a>(...) -> float</code></summary>
 <dl>
 <dd>
 
@@ -6541,7 +7907,7 @@ client.secrets.delete(
 </details>
 
 ## SecretGroups
-<details><summary><code>client.secret_groups.<a href="src/truefoundry_sdk/secret_groups/client.py">list</a>(...) -> ListSecretGroupResponse</code></summary>
+<details><summary><code>client.secret_groups.<a href="src/truefoundry_sdk/secret_groups/client.py#L36-L94">list</a>(...) -> ListSecretGroupResponse</code></summary>
 <dl>
 <dd>
 
@@ -6646,7 +8012,7 @@ client.secret_groups.list(
 </dl>
 </details>
 
-<details><summary><code>client.secret_groups.<a href="src/truefoundry_sdk/secret_groups/client.py">create</a>(...) -> GetSecretGroupResponse</code></summary>
+<details><summary><code>client.secret_groups.<a href="src/truefoundry_sdk/secret_groups/client.py#L96-L148">create</a>(...) -> GetSecretGroupResponse</code></summary>
 <dl>
 <dd>
 
@@ -6741,7 +8107,7 @@ client.secret_groups.create(
 </dl>
 </details>
 
-<details><summary><code>client.secret_groups.<a href="src/truefoundry_sdk/secret_groups/client.py">create_or_update</a>(...) -> GetSecretGroupResponse</code></summary>
+<details><summary><code>client.secret_groups.<a href="src/truefoundry_sdk/secret_groups/client.py#L150-L194">create_or_update</a>(...) -> GetSecretGroupResponse</code></summary>
 <dl>
 <dd>
 
@@ -6825,7 +8191,7 @@ client.secret_groups.create_or_update(
 </dl>
 </details>
 
-<details><summary><code>client.secret_groups.<a href="src/truefoundry_sdk/secret_groups/client.py">get</a>(...) -> GetSecretGroupResponse</code></summary>
+<details><summary><code>client.secret_groups.<a href="src/truefoundry_sdk/secret_groups/client.py#L196-L226">get</a>(...) -> GetSecretGroupResponse</code></summary>
 <dl>
 <dd>
 
@@ -6897,7 +8263,7 @@ client.secret_groups.get(
 </dl>
 </details>
 
-<details><summary><code>client.secret_groups.<a href="src/truefoundry_sdk/secret_groups/client.py">update</a>(...) -> GetSecretGroupResponse</code></summary>
+<details><summary><code>client.secret_groups.<a href="src/truefoundry_sdk/secret_groups/client.py#L228-L271">update</a>(...) -> GetSecretGroupResponse</code></summary>
 <dl>
 <dd>
 
@@ -6982,7 +8348,7 @@ client.secret_groups.update(
 </dl>
 </details>
 
-<details><summary><code>client.secret_groups.<a href="src/truefoundry_sdk/secret_groups/client.py">delete</a>(...) -> DeleteSecretGroupResponse</code></summary>
+<details><summary><code>client.secret_groups.<a href="src/truefoundry_sdk/secret_groups/client.py#L273-L312">delete</a>(...) -> DeleteSecretGroupResponse</code></summary>
 <dl>
 <dd>
 
@@ -7062,222 +8428,8 @@ client.secret_groups.delete(
 </dl>
 </details>
 
-## Events
-<details><summary><code>client.events.<a href="src/truefoundry_sdk/events/client.py">get</a>(...) -> GetEventsResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Get events for an application, filtered by pod names, job run, or time range.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```python
-from truefoundry_sdk import TrueFoundry
-
-client = TrueFoundry(
-    api_key="<token>",
-    base_url="https://yourhost.com/path/to/api",
-)
-
-client.events.get()
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**start_ts:** `typing.Optional[str]` — Start timestamp for filtering events (ISO 8601 format, UTC). Defaults to 24 hours before endTs. Must be less than or equal to endTs.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**end_ts:** `typing.Optional[str]` — End timestamp for filtering events (ISO 8601 format, UTC). Defaults to current time. Must be greater than or equal to startTs.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**application_id:** `typing.Optional[str]` — Unique identifier of the application. Either applicationId or applicationFqn must be provided.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**application_fqn:** `typing.Optional[str]` — Fully qualified name of the application. Either applicationId or applicationFqn must be provided.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**pod_names:** `typing.Optional[typing.List[str]]` — List of Kubernetes pod names to filter events. Cannot be provided together with jobRunName.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**job_run_name:** `typing.Optional[str]` — Name of the TrueFoundry job run. Cannot be provided together with podNames.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-## Alerts
-<details><summary><code>client.alerts.<a href="src/truefoundry_sdk/alerts/client.py">list</a>(...) -> GetAlertsResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Get alerts for a given application or cluster filtered by start and end timestamp
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```python
-from truefoundry_sdk import TrueFoundry
-
-client = TrueFoundry(
-    api_key="<token>",
-    base_url="https://yourhost.com/path/to/api",
-)
-
-client.alerts.list()
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**start_ts:** `typing.Optional[str]` — Start timestamp for filtering alerts (ISO 8601 format, UTC). Must be before endTs.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**end_ts:** `typing.Optional[str]` — End timestamp for filtering alerts (ISO 8601 format, UTC). Must be after startTs.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**cluster_id:** `typing.Optional[str]` — Unique identifier of the cluster.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**application_id:** `typing.Optional[str]` — Unique identifier of the application.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**alert_status:** `typing.Optional[AlertStatus]` — Filter by alert status.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
 ## Agents
-<details><summary><code>client.agents.<a href="src/truefoundry_sdk/agents/client.py">list</a>(...) -> ListAgentsResponse</code></summary>
+<details><summary><code>client.agents.<a href="src/truefoundry_sdk/agents/client.py#L38-L112">list</a>(...) -> ListAgentsResponse</code></summary>
 <dl>
 <dd>
 
@@ -7314,6 +8466,7 @@ client = TrueFoundry(
 client.agents.list(
     limit=10,
     offset=0,
+    filter="{\"op\":\"and\",\"values\":[{\"field\":\"source\",\"op\":\"EQUAL\",\"value\":\"truefoundry\"}]}",
 )
 
 ```
@@ -7370,6 +8523,14 @@ client.agents.list(
 <dl>
 <dd>
 
+**filter:** `typing.Optional[str]` — JSON string. Group: {"op":"and"|"or","values":[...]} (lowercase op). Field leaf: {"field":"<field>","op":"<OPERATOR>","value":...} with operators such as EQUAL, IN or STRING_CONTAINS. json_map leaf: {"kind":"json_map","column":"manifest","path":[...],"key":"<key>","op":"EQUAL","value":...}. Fields: `name`, `source`, `controlMode`, `state`. json_map: `manifest` key `display_name`, `manifest.tags`, `manifest.source` key `type`.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **attributes:** `typing.Optional[typing.List[str]]` — Comma-separated list of attributes to return (e.g. id,name). When provided, only the specified fields are fetched. `id` is always included.
     
 </dd>
@@ -7390,7 +8551,7 @@ client.agents.list(
 </dl>
 </details>
 
-<details><summary><code>client.agents.<a href="src/truefoundry_sdk/agents/client.py">create_or_update</a>(...) -> GetAgentVersionResponse</code></summary>
+<details><summary><code>client.agents.<a href="src/truefoundry_sdk/agents/client.py#L114-L165">create_or_update</a>(...) -> GetAgentVersionResponse</code></summary>
 <dl>
 <dd>
 
@@ -7417,7 +8578,7 @@ Create or Update an Agent.
 <dd>
 
 ```python
-from truefoundry_sdk import TrueFoundry, TrueFoundryAgentManifest, TrueFoundryAgentModel
+from truefoundry_sdk import TrueFoundry, RemoteAgentV2, RemoteAgentProxyViaGatewayConfig
 
 client = TrueFoundry(
     api_key="<token>",
@@ -7425,12 +8586,12 @@ client = TrueFoundry(
 )
 
 client.agents.create_or_update(
-    manifest=TrueFoundryAgentManifest(
-        type="truefoundry-agent",
+    manifest=RemoteAgentV2(
+        type="agent/remote",
         name="name",
         description="description",
-        model=TrueFoundryAgentModel(
-            name="name",
+        proxy_via_gateway=RemoteAgentProxyViaGatewayConfig(
+            enabled=True,
         ),
     ),
 )
@@ -7449,7 +8610,7 @@ client.agents.create_or_update(
 <dl>
 <dd>
 
-**manifest:** `AgentManifest` — Agent Manifest
+**manifest:** `AgentManifestV2` — Agent Manifest
     
 </dd>
 </dl>
@@ -7477,7 +8638,7 @@ client.agents.create_or_update(
 </dl>
 </details>
 
-<details><summary><code>client.agents.<a href="src/truefoundry_sdk/agents/client.py">get</a>(...) -> GetAgentResponse</code></summary>
+<details><summary><code>client.agents.<a href="src/truefoundry_sdk/agents/client.py#L167-L197">get</a>(...) -> GetAgentResponse</code></summary>
 <dl>
 <dd>
 
@@ -7549,7 +8710,7 @@ client.agents.get(
 </dl>
 </details>
 
-<details><summary><code>client.agents.<a href="src/truefoundry_sdk/agents/client.py">delete</a>(...)</code></summary>
+<details><summary><code>client.agents.<a href="src/truefoundry_sdk/agents/client.py#L199-L228">delete</a>(...)</code></summary>
 <dl>
 <dd>
 
@@ -7621,7 +8782,7 @@ client.agents.delete(
 </dl>
 </details>
 
-<details><summary><code>client.agents.<a href="src/truefoundry_sdk/agents/client.py">get_token</a>(...) -> GetAgentIdentityTokenResponse</code></summary>
+<details><summary><code>client.agents.<a href="src/truefoundry_sdk/agents/client.py#L230-L262">get_token</a>(...) -> GetAgentIdentityTokenResponse</code></summary>
 <dl>
 <dd>
 
@@ -7633,7 +8794,7 @@ client.agents.delete(
 <dl>
 <dd>
 
-Returns the stored TrueFoundry-backed token for the agent's linked identity. Only valid for agents whose identity is TrueFoundry-backed. Requires manage access on the agent since the token authenticates as it. Use the create-token endpoint to issue one.
+Returns the stored TrueFoundry-backed token for the agent's linked identity. Only valid for agents whose identity is TrueFoundry-backed. Refuses when the agent is blocked. Requires manage access on the agent since the token authenticates as it. Use the create-token endpoint to issue one.
 </dd>
 </dl>
 </dd>
@@ -7693,7 +8854,7 @@ client.agents.get_token(
 </dl>
 </details>
 
-<details><summary><code>client.agents.<a href="src/truefoundry_sdk/agents/client.py">create_token</a>(...) -> GetAgentIdentityTokenResponse</code></summary>
+<details><summary><code>client.agents.<a href="src/truefoundry_sdk/agents/client.py#L264-L303">create_token</a>(...) -> GetAgentIdentityTokenResponse</code></summary>
 <dl>
 <dd>
 
@@ -7705,7 +8866,7 @@ client.agents.get_token(
 <dl>
 <dd>
 
-Issues a new TrueFoundry-backed token for the agent's linked identity. Fails with 409 when a valid token already exists — use the get-token endpoint to retrieve it. An expired token is replaced by a new one. An optional expirationDate (yyyy-mm-dd) sets the token's expiry; the identity manifest is not modified. Requires manage access on the agent since the token authenticates as it.
+Issues a new TrueFoundry-backed token for the agent's linked identity. Fails with 409 when a valid token already exists — use the get-token endpoint to retrieve it. An expired token is replaced by a new one. An optional expirationDate (yyyy-mm-dd) sets the token's expiry; the identity manifest is not modified. Refuses when the agent is blocked. Requires manage access on the agent since the token authenticates as it.
 </dd>
 </dl>
 </dd>
@@ -7773,7 +8934,7 @@ client.agents.create_token(
 </dl>
 </details>
 
-<details><summary><code>client.agents.<a href="src/truefoundry_sdk/agents/client.py">regenerate_token</a>(...) -> GetAgentIdentityTokenResponse</code></summary>
+<details><summary><code>client.agents.<a href="src/truefoundry_sdk/agents/client.py#L305-L354">regenerate_token</a>(...) -> GetAgentIdentityTokenResponse</code></summary>
 <dl>
 <dd>
 
@@ -7785,7 +8946,7 @@ client.agents.create_token(
 <dl>
 <dd>
 
-Regenerates the TrueFoundry-backed token for the agent's linked identity. The old token remains valid for the specified grace period. Fails when a previous token is still in its grace window. An optional expirationDate (yyyy-mm-dd) sets the new token's expiry; the identity manifest is not modified. Requires manage access on the agent since the token authenticates as it.
+Regenerates the TrueFoundry-backed token for the agent's linked identity. The old token remains valid for the specified grace period. Fails when a previous token is still in its grace window. An optional expirationDate (yyyy-mm-dd) sets the new token's expiry; the identity manifest is not modified. Refuses when the agent is blocked. Requires manage access on the agent since the token authenticates as it.
 </dd>
 </dl>
 </dd>
@@ -7862,8 +9023,89 @@ client.agents.regenerate_token(
 </dl>
 </details>
 
+<details><summary><code>client.agents.<a href="src/truefoundry_sdk/agents/client.py#L356-L392">update_state</a>(...) -> GetAgentEntityResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update `state` for an agent (`state`: active or blocked).
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from truefoundry_sdk import TrueFoundry, AgentState
+
+client = TrueFoundry(
+    api_key="<token>",
+    base_url="https://yourhost.com/path/to/api",
+)
+
+client.agents.update_state(
+    id="jqfwg345gi25n5ju2yz5iz6m",
+    state=AgentState.ACTIVE,
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**id:** `str` — System-generated agent ID.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**state:** `AgentState` — Lifecycle state of the agent.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## AgentVersions
-<details><summary><code>client.agent_versions.<a href="src/truefoundry_sdk/agent_versions/client.py">list</a>(...) -> ListAgentVersionsResponse</code></summary>
+<details><summary><code>client.agent_versions.<a href="src/truefoundry_sdk/agent_versions/client.py#L28-L76">list</a>(...) -> ListAgentVersionsResponse</code></summary>
 <dl>
 <dd>
 
@@ -7953,7 +9195,7 @@ client.agent_versions.list(
 </details>
 
 ## Prompts
-<details><summary><code>client.prompts.<a href="src/truefoundry_sdk/prompts/client.py">get</a>(...) -> GetPromptResponse</code></summary>
+<details><summary><code>client.prompts.<a href="src/truefoundry_sdk/prompts/client.py#L35-L65">get</a>(...) -> GetPromptResponse</code></summary>
 <dl>
 <dd>
 
@@ -8025,7 +9267,7 @@ client.prompts.get(
 </dl>
 </details>
 
-<details><summary><code>client.prompts.<a href="src/truefoundry_sdk/prompts/client.py">delete</a>(...) -> EmptyResponse</code></summary>
+<details><summary><code>client.prompts.<a href="src/truefoundry_sdk/prompts/client.py#L67-L97">delete</a>(...) -> EmptyResponse</code></summary>
 <dl>
 <dd>
 
@@ -8097,7 +9339,7 @@ client.prompts.delete(
 </dl>
 </details>
 
-<details><summary><code>client.prompts.<a href="src/truefoundry_sdk/prompts/client.py">list</a>(...) -> ListPromptsResponse</code></summary>
+<details><summary><code>client.prompts.<a href="src/truefoundry_sdk/prompts/client.py#L99-L167">list</a>(...) -> ListPromptsResponse</code></summary>
 <dl>
 <dd>
 
@@ -8210,7 +9452,7 @@ client.prompts.list(
 </dl>
 </details>
 
-<details><summary><code>client.prompts.<a href="src/truefoundry_sdk/prompts/client.py">create_or_update</a>(...) -> GetPromptVersionResponse</code></summary>
+<details><summary><code>client.prompts.<a href="src/truefoundry_sdk/prompts/client.py#L169-L208">create_or_update</a>(...) -> GetPromptVersionResponse</code></summary>
 <dl>
 <dd>
 
@@ -8294,7 +9536,7 @@ client.prompts.create_or_update(
 </details>
 
 ## PromptVersions
-<details><summary><code>client.prompt_versions.<a href="src/truefoundry_sdk/prompt_versions/client.py">list</a>(...) -> ListPromptVersionsResponse</code></summary>
+<details><summary><code>client.prompt_versions.<a href="src/truefoundry_sdk/prompt_versions/client.py#L33-L111">list</a>(...) -> ListPromptVersionsResponse</code></summary>
 <dl>
 <dd>
 
@@ -8423,7 +9665,7 @@ client.prompt_versions.list(
 </dl>
 </details>
 
-<details><summary><code>client.prompt_versions.<a href="src/truefoundry_sdk/prompt_versions/client.py">apply_tags</a>(...) -> EmptyResponse</code></summary>
+<details><summary><code>client.prompt_versions.<a href="src/truefoundry_sdk/prompt_versions/client.py#L113-L159">apply_tags</a>(...) -> EmptyResponse</code></summary>
 <dl>
 <dd>
 
@@ -8514,7 +9756,7 @@ client.prompt_versions.apply_tags(
 </dl>
 </details>
 
-<details><summary><code>client.prompt_versions.<a href="src/truefoundry_sdk/prompt_versions/client.py">get</a>(...) -> GetPromptVersionResponse</code></summary>
+<details><summary><code>client.prompt_versions.<a href="src/truefoundry_sdk/prompt_versions/client.py#L161-L191">get</a>(...) -> GetPromptVersionResponse</code></summary>
 <dl>
 <dd>
 
@@ -8586,7 +9828,7 @@ client.prompt_versions.get(
 </dl>
 </details>
 
-<details><summary><code>client.prompt_versions.<a href="src/truefoundry_sdk/prompt_versions/client.py">delete</a>(...) -> EmptyResponse</code></summary>
+<details><summary><code>client.prompt_versions.<a href="src/truefoundry_sdk/prompt_versions/client.py#L193-L223">delete</a>(...) -> EmptyResponse</code></summary>
 <dl>
 <dd>
 
@@ -8659,7 +9901,7 @@ client.prompt_versions.delete(
 </details>
 
 ## Artifacts
-<details><summary><code>client.artifacts.<a href="src/truefoundry_sdk/artifacts/client.py">get</a>(...) -> GetArtifactResponse</code></summary>
+<details><summary><code>client.artifacts.<a href="src/truefoundry_sdk/artifacts/client.py#L35-L65">get</a>(...) -> GetArtifactResponse</code></summary>
 <dl>
 <dd>
 
@@ -8731,7 +9973,7 @@ client.artifacts.get(
 </dl>
 </details>
 
-<details><summary><code>client.artifacts.<a href="src/truefoundry_sdk/artifacts/client.py">delete</a>(...) -> EmptyResponse</code></summary>
+<details><summary><code>client.artifacts.<a href="src/truefoundry_sdk/artifacts/client.py#L67-L97">delete</a>(...) -> EmptyResponse</code></summary>
 <dl>
 <dd>
 
@@ -8803,7 +10045,7 @@ client.artifacts.delete(
 </dl>
 </details>
 
-<details><summary><code>client.artifacts.<a href="src/truefoundry_sdk/artifacts/client.py">list</a>(...) -> ListArtifactsResponse</code></summary>
+<details><summary><code>client.artifacts.<a href="src/truefoundry_sdk/artifacts/client.py#L99-L172">list</a>(...) -> ListArtifactsResponse</code></summary>
 <dl>
 <dd>
 
@@ -8924,7 +10166,7 @@ client.artifacts.list(
 </dl>
 </details>
 
-<details><summary><code>client.artifacts.<a href="src/truefoundry_sdk/artifacts/client.py">create_or_update</a>(...) -> GetArtifactVersionResponse</code></summary>
+<details><summary><code>client.artifacts.<a href="src/truefoundry_sdk/artifacts/client.py#L174-L214">create_or_update</a>(...) -> GetArtifactVersionResponse</code></summary>
 <dl>
 <dd>
 
@@ -9006,7 +10248,7 @@ client.artifacts.create_or_update(
 </details>
 
 ## ArtifactVersions
-<details><summary><code>client.artifact_versions.<a href="src/truefoundry_sdk/artifact_versions/client.py">list</a>(...) -> ListArtifactVersionsResponse</code></summary>
+<details><summary><code>client.artifact_versions.<a href="src/truefoundry_sdk/artifact_versions/client.py#L40-L133">list</a>(...) -> ListArtifactVersionsResponse</code></summary>
 <dl>
 <dd>
 
@@ -9159,7 +10401,7 @@ client.artifact_versions.list(
 </dl>
 </details>
 
-<details><summary><code>client.artifact_versions.<a href="src/truefoundry_sdk/artifact_versions/client.py">apply_tags</a>(...) -> EmptyResponse</code></summary>
+<details><summary><code>client.artifact_versions.<a href="src/truefoundry_sdk/artifact_versions/client.py#L135-L181">apply_tags</a>(...) -> EmptyResponse</code></summary>
 <dl>
 <dd>
 
@@ -9250,7 +10492,7 @@ client.artifact_versions.apply_tags(
 </dl>
 </details>
 
-<details><summary><code>client.artifact_versions.<a href="src/truefoundry_sdk/artifact_versions/client.py">get_signed_urls</a>(...) -> GetSignedUrLsResponse</code></summary>
+<details><summary><code>client.artifact_versions.<a href="src/truefoundry_sdk/artifact_versions/client.py#L183-L230">get_signed_urls</a>(...) -> GetSignedUrLsResponse</code></summary>
 <dl>
 <dd>
 
@@ -9326,7 +10568,7 @@ client.artifact_versions.get_signed_urls(
 </dl>
 </details>
 
-<details><summary><code>client.artifact_versions.<a href="src/truefoundry_sdk/artifact_versions/client.py">create_multi_part_upload</a>(...) -> MultiPartUploadResponse</code></summary>
+<details><summary><code>client.artifact_versions.<a href="src/truefoundry_sdk/artifact_versions/client.py#L232-L274">create_multi_part_upload</a>(...) -> MultiPartUploadResponse</code></summary>
 <dl>
 <dd>
 
@@ -9400,7 +10642,7 @@ client.artifact_versions.create_multi_part_upload(
 </dl>
 </details>
 
-<details><summary><code>client.artifact_versions.<a href="src/truefoundry_sdk/artifact_versions/client.py">list_files</a>(...) -> ListFilesResponse</code></summary>
+<details><summary><code>client.artifact_versions.<a href="src/truefoundry_sdk/artifact_versions/client.py#L276-L329">list_files</a>(...) -> ListFilesResponse</code></summary>
 <dl>
 <dd>
 
@@ -9472,7 +10714,7 @@ client.artifact_versions.list_files(
 </dl>
 </details>
 
-<details><summary><code>client.artifact_versions.<a href="src/truefoundry_sdk/artifact_versions/client.py">stage</a>(...) -> StageArtifactResponse</code></summary>
+<details><summary><code>client.artifact_versions.<a href="src/truefoundry_sdk/artifact_versions/client.py#L331-L371">stage</a>(...) -> StageArtifactResponse</code></summary>
 <dl>
 <dd>
 
@@ -9553,7 +10795,7 @@ client.artifact_versions.stage(
 </dl>
 </details>
 
-<details><summary><code>client.artifact_versions.<a href="src/truefoundry_sdk/artifact_versions/client.py">mark_stage_failure</a>(...) -> EmptyResponse</code></summary>
+<details><summary><code>client.artifact_versions.<a href="src/truefoundry_sdk/artifact_versions/client.py#L373-L403">mark_stage_failure</a>(...) -> EmptyResponse</code></summary>
 <dl>
 <dd>
 
@@ -9625,7 +10867,7 @@ client.artifact_versions.mark_stage_failure(
 </dl>
 </details>
 
-<details><summary><code>client.artifact_versions.<a href="src/truefoundry_sdk/artifact_versions/client.py">get</a>(...) -> GetArtifactVersionResponse</code></summary>
+<details><summary><code>client.artifact_versions.<a href="src/truefoundry_sdk/artifact_versions/client.py#L405-L435">get</a>(...) -> GetArtifactVersionResponse</code></summary>
 <dl>
 <dd>
 
@@ -9697,7 +10939,7 @@ client.artifact_versions.get(
 </dl>
 </details>
 
-<details><summary><code>client.artifact_versions.<a href="src/truefoundry_sdk/artifact_versions/client.py">delete</a>(...) -> EmptyResponse</code></summary>
+<details><summary><code>client.artifact_versions.<a href="src/truefoundry_sdk/artifact_versions/client.py#L437-L467">delete</a>(...) -> EmptyResponse</code></summary>
 <dl>
 <dd>
 
@@ -9770,7 +11012,7 @@ client.artifact_versions.delete(
 </details>
 
 ## MlRepos
-<details><summary><code>client.ml_repos.<a href="src/truefoundry_sdk/ml_repos/client.py">get</a>(...) -> GetMlRepoResponse</code></summary>
+<details><summary><code>client.ml_repos.<a href="src/truefoundry_sdk/ml_repos/client.py#L35-L65">get</a>(...) -> GetMlRepoResponse</code></summary>
 <dl>
 <dd>
 
@@ -9842,7 +11084,7 @@ client.ml_repos.get(
 </dl>
 </details>
 
-<details><summary><code>client.ml_repos.<a href="src/truefoundry_sdk/ml_repos/client.py">delete</a>(...) -> EmptyResponse</code></summary>
+<details><summary><code>client.ml_repos.<a href="src/truefoundry_sdk/ml_repos/client.py#L67-L97">delete</a>(...) -> EmptyResponse</code></summary>
 <dl>
 <dd>
 
@@ -9914,7 +11156,7 @@ client.ml_repos.delete(
 </dl>
 </details>
 
-<details><summary><code>client.ml_repos.<a href="src/truefoundry_sdk/ml_repos/client.py">list</a>(...) -> ListMlReposResponse</code></summary>
+<details><summary><code>client.ml_repos.<a href="src/truefoundry_sdk/ml_repos/client.py#L99-L172">list</a>(...) -> ListMlReposResponse</code></summary>
 <dl>
 <dd>
 
@@ -9999,6 +11241,30 @@ client.ml_repos.list(
 <dl>
 <dd>
 
+**search:** `typing.Optional[str]` — Case-insensitive match on the ML Repo name, or an asset name or description.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**asset_type:** `typing.Optional[ListMlReposRequestAssetType]` — Only return ML Repos that contain at least one asset of this type.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**include_asset_counts:** `typing.Optional[bool]` — Include `asset_counts`: asset totals per type across all ML Repos matching `name`.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
     
 </dd>
@@ -10011,7 +11277,7 @@ client.ml_repos.list(
 </dl>
 </details>
 
-<details><summary><code>client.ml_repos.<a href="src/truefoundry_sdk/ml_repos/client.py">create_or_update</a>(...) -> GetMlRepoResponse</code></summary>
+<details><summary><code>client.ml_repos.<a href="src/truefoundry_sdk/ml_repos/client.py#L174-L218">create_or_update</a>(...) -> GetMlRepoResponse</code></summary>
 <dl>
 <dd>
 
@@ -10096,7 +11362,7 @@ client.ml_repos.create_or_update(
 </details>
 
 ## DataDirectories
-<details><summary><code>client.data_directories.<a href="src/truefoundry_sdk/data_directories/client.py">list</a>(...) -> ListDataDirectoriesResponse</code></summary>
+<details><summary><code>client.data_directories.<a href="src/truefoundry_sdk/data_directories/client.py#L39-L97">list</a>(...) -> ListDataDirectoriesResponse</code></summary>
 <dl>
 <dd>
 
@@ -10201,7 +11467,7 @@ client.data_directories.list(
 </dl>
 </details>
 
-<details><summary><code>client.data_directories.<a href="src/truefoundry_sdk/data_directories/client.py">create_or_update</a>(...) -> GetDataDirectoryResponse</code></summary>
+<details><summary><code>client.data_directories.<a href="src/truefoundry_sdk/data_directories/client.py#L99-L140">create_or_update</a>(...) -> GetDataDirectoryResponse</code></summary>
 <dl>
 <dd>
 
@@ -10283,7 +11549,7 @@ client.data_directories.create_or_update(
 </dl>
 </details>
 
-<details><summary><code>client.data_directories.<a href="src/truefoundry_sdk/data_directories/client.py">list_files</a>(...) -> ListFilesResponse</code></summary>
+<details><summary><code>client.data_directories.<a href="src/truefoundry_sdk/data_directories/client.py#L142-L195">list_files</a>(...) -> ListFilesResponse</code></summary>
 <dl>
 <dd>
 
@@ -10355,7 +11621,7 @@ client.data_directories.list_files(
 </dl>
 </details>
 
-<details><summary><code>client.data_directories.<a href="src/truefoundry_sdk/data_directories/client.py">delete_files</a>(...) -> EmptyResponse</code></summary>
+<details><summary><code>client.data_directories.<a href="src/truefoundry_sdk/data_directories/client.py#L197-L233">delete_files</a>(...) -> EmptyResponse</code></summary>
 <dl>
 <dd>
 
@@ -10438,7 +11704,7 @@ client.data_directories.delete_files(
 </dl>
 </details>
 
-<details><summary><code>client.data_directories.<a href="src/truefoundry_sdk/data_directories/client.py">create_multipart_upload</a>(...) -> MultiPartUploadResponse</code></summary>
+<details><summary><code>client.data_directories.<a href="src/truefoundry_sdk/data_directories/client.py#L235-L277">create_multipart_upload</a>(...) -> MultiPartUploadResponse</code></summary>
 <dl>
 <dd>
 
@@ -10512,7 +11778,7 @@ client.data_directories.create_multipart_upload(
 </dl>
 </details>
 
-<details><summary><code>client.data_directories.<a href="src/truefoundry_sdk/data_directories/client.py">get_signed_urls</a>(...) -> GetSignedUrLsResponse</code></summary>
+<details><summary><code>client.data_directories.<a href="src/truefoundry_sdk/data_directories/client.py#L279-L326">get_signed_urls</a>(...) -> GetSignedUrLsResponse</code></summary>
 <dl>
 <dd>
 
@@ -10588,7 +11854,7 @@ client.data_directories.get_signed_urls(
 </dl>
 </details>
 
-<details><summary><code>client.data_directories.<a href="src/truefoundry_sdk/data_directories/client.py">get</a>(...) -> GetDataDirectoryResponse</code></summary>
+<details><summary><code>client.data_directories.<a href="src/truefoundry_sdk/data_directories/client.py#L328-L358">get</a>(...) -> GetDataDirectoryResponse</code></summary>
 <dl>
 <dd>
 
@@ -10660,7 +11926,7 @@ client.data_directories.get(
 </dl>
 </details>
 
-<details><summary><code>client.data_directories.<a href="src/truefoundry_sdk/data_directories/client.py">delete</a>(...) -> EmptyResponse</code></summary>
+<details><summary><code>client.data_directories.<a href="src/truefoundry_sdk/data_directories/client.py#L360-L399">delete</a>(...) -> EmptyResponse</code></summary>
 <dl>
 <dd>
 
@@ -10740,8 +12006,222 @@ client.data_directories.delete(
 </dl>
 </details>
 
+## Events
+<details><summary><code>client.events.<a href="src/truefoundry_sdk/events/client.py#L26-L87">get</a>(...) -> GetEventsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get events for an application, filtered by pod names, job run, or time range.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from truefoundry_sdk import TrueFoundry
+
+client = TrueFoundry(
+    api_key="<token>",
+    base_url="https://yourhost.com/path/to/api",
+)
+
+client.events.get()
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**start_ts:** `typing.Optional[str]` — Start timestamp for filtering events (ISO 8601 format, UTC). Defaults to 24 hours before endTs. Must be less than or equal to endTs.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**end_ts:** `typing.Optional[str]` — End timestamp for filtering events (ISO 8601 format, UTC). Defaults to current time. Must be greater than or equal to startTs.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**application_id:** `typing.Optional[str]` — Unique identifier of the application. Either applicationId or applicationFqn must be provided.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**application_fqn:** `typing.Optional[str]` — Fully qualified name of the application. Either applicationId or applicationFqn must be provided.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**pod_names:** `typing.Optional[typing.List[str]]` — List of Kubernetes pod names to filter events. Cannot be provided together with jobRunName.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**job_run_name:** `typing.Optional[str]` — Name of the TrueFoundry job run. Cannot be provided together with podNames.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Alerts
+<details><summary><code>client.alerts.<a href="src/truefoundry_sdk/alerts/client.py#L27-L83">list</a>(...) -> GetAlertsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get autopilot alerts for a given application or cluster filtered by start and end timestamp. Use as an early signal while debugging a deployment; corroborate with pods, events, logs and metrics.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from truefoundry_sdk import TrueFoundry
+
+client = TrueFoundry(
+    api_key="<token>",
+    base_url="https://yourhost.com/path/to/api",
+)
+
+client.alerts.list()
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**start_ts:** `typing.Optional[str]` — Start timestamp for filtering alerts (ISO 8601 format, UTC). Must be before endTs.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**end_ts:** `typing.Optional[str]` — End timestamp for filtering alerts (ISO 8601 format, UTC). Must be after startTs.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**cluster_id:** `typing.Optional[str]` — Unique identifier of the cluster.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**application_id:** `typing.Optional[str]` — Unique identifier of the application.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**alert_status:** `typing.Optional[AlertStatus]` — Filter by alert status.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## Runs
-<details><summary><code>client.runs.<a href="src/truefoundry_sdk/runs/client.py">create</a>(...) -> CreateRunResponse</code></summary>
+<details><summary><code>client.runs.<a href="src/truefoundry_sdk/runs/client.py#L41-L100">create</a>(...) -> CreateRunResponse</code></summary>
 <dl>
 <dd>
 
@@ -10846,7 +12326,7 @@ client.runs.create(
 </dl>
 </details>
 
-<details><summary><code>client.runs.<a href="src/truefoundry_sdk/runs/client.py">get</a>(...) -> GetRunResponse</code></summary>
+<details><summary><code>client.runs.<a href="src/truefoundry_sdk/runs/client.py#L102-L132">get</a>(...) -> GetRunResponse</code></summary>
 <dl>
 <dd>
 
@@ -10918,7 +12398,7 @@ client.runs.get(
 </dl>
 </details>
 
-<details><summary><code>client.runs.<a href="src/truefoundry_sdk/runs/client.py">update</a>(...) -> UpdateRunResponse</code></summary>
+<details><summary><code>client.runs.<a href="src/truefoundry_sdk/runs/client.py#L134-L183">update</a>(...) -> UpdateRunResponse</code></summary>
 <dl>
 <dd>
 
@@ -11014,7 +12494,7 @@ client.runs.update(
 </dl>
 </details>
 
-<details><summary><code>client.runs.<a href="src/truefoundry_sdk/runs/client.py">delete</a>(...) -> EmptyResponse</code></summary>
+<details><summary><code>client.runs.<a href="src/truefoundry_sdk/runs/client.py#L185-L215">delete</a>(...) -> EmptyResponse</code></summary>
 <dl>
 <dd>
 
@@ -11086,7 +12566,7 @@ client.runs.delete(
 </dl>
 </details>
 
-<details><summary><code>client.runs.<a href="src/truefoundry_sdk/runs/client.py">search</a>(...) -> SearchRunsResponse</code></summary>
+<details><summary><code>client.runs.<a href="src/truefoundry_sdk/runs/client.py#L217-L307">search</a>(...) -> SearchRunsResponse</code></summary>
 <dl>
 <dd>
 
@@ -11236,7 +12716,7 @@ client.runs.search()
 </dl>
 </details>
 
-<details><summary><code>client.runs.<a href="src/truefoundry_sdk/runs/client.py">get_metric_history</a>(...) -> GetMetricHistoryResponse</code></summary>
+<details><summary><code>client.runs.<a href="src/truefoundry_sdk/runs/client.py#L309-L345">get_metric_history</a>(...) -> GetMetricHistoryResponse</code></summary>
 <dl>
 <dd>
 
@@ -11317,7 +12797,7 @@ client.runs.get_metric_history(
 </dl>
 </details>
 
-<details><summary><code>client.runs.<a href="src/truefoundry_sdk/runs/client.py">list_metric_history</a>(...) -> ListMetricHistoryResponse</code></summary>
+<details><summary><code>client.runs.<a href="src/truefoundry_sdk/runs/client.py#L347-L392">list_metric_history</a>(...) -> ListMetricHistoryResponse</code></summary>
 <dl>
 <dd>
 
@@ -11405,7 +12885,7 @@ client.runs.list_metric_history(
 </dl>
 </details>
 
-<details><summary><code>client.runs.<a href="src/truefoundry_sdk/runs/client.py">log_metric</a>(...) -> EmptyResponse</code></summary>
+<details><summary><code>client.runs.<a href="src/truefoundry_sdk/runs/client.py#L394-L450">log_metric</a>(...) -> EmptyResponse</code></summary>
 <dl>
 <dd>
 
@@ -11512,7 +12992,7 @@ client.runs.log_metric(
 </dl>
 </details>
 
-<details><summary><code>client.runs.<a href="src/truefoundry_sdk/runs/client.py">log_parameter</a>(...) -> EmptyResponse</code></summary>
+<details><summary><code>client.runs.<a href="src/truefoundry_sdk/runs/client.py#L452-L492">log_parameter</a>(...) -> EmptyResponse</code></summary>
 <dl>
 <dd>
 
@@ -11602,7 +13082,7 @@ client.runs.log_parameter(
 </dl>
 </details>
 
-<details><summary><code>client.runs.<a href="src/truefoundry_sdk/runs/client.py">set_tag</a>(...) -> EmptyResponse</code></summary>
+<details><summary><code>client.runs.<a href="src/truefoundry_sdk/runs/client.py#L494-L534">set_tag</a>(...) -> EmptyResponse</code></summary>
 <dl>
 <dd>
 
@@ -11692,7 +13172,7 @@ client.runs.set_tag(
 </dl>
 </details>
 
-<details><summary><code>client.runs.<a href="src/truefoundry_sdk/runs/client.py">delete_tag</a>(...) -> EmptyResponse</code></summary>
+<details><summary><code>client.runs.<a href="src/truefoundry_sdk/runs/client.py#L536-L572">delete_tag</a>(...) -> EmptyResponse</code></summary>
 <dl>
 <dd>
 
@@ -11773,7 +13253,7 @@ client.runs.delete_tag(
 </dl>
 </details>
 
-<details><summary><code>client.runs.<a href="src/truefoundry_sdk/runs/client.py">log_batch</a>(...) -> EmptyResponse</code></summary>
+<details><summary><code>client.runs.<a href="src/truefoundry_sdk/runs/client.py#L574-L623">log_batch</a>(...) -> EmptyResponse</code></summary>
 <dl>
 <dd>
 
@@ -11870,7 +13350,7 @@ client.runs.log_batch(
 </details>
 
 ## Models
-<details><summary><code>client.models.<a href="src/truefoundry_sdk/models/client.py">get</a>(...) -> GetModelResponse</code></summary>
+<details><summary><code>client.models.<a href="src/truefoundry_sdk/models/client.py#L35-L65">get</a>(...) -> GetModelResponse</code></summary>
 <dl>
 <dd>
 
@@ -11942,7 +13422,7 @@ client.models.get(
 </dl>
 </details>
 
-<details><summary><code>client.models.<a href="src/truefoundry_sdk/models/client.py">delete</a>(...) -> EmptyResponse</code></summary>
+<details><summary><code>client.models.<a href="src/truefoundry_sdk/models/client.py#L67-L97">delete</a>(...) -> EmptyResponse</code></summary>
 <dl>
 <dd>
 
@@ -12014,7 +13494,7 @@ client.models.delete(
 </dl>
 </details>
 
-<details><summary><code>client.models.<a href="src/truefoundry_sdk/models/client.py">list</a>(...) -> ListModelsResponse</code></summary>
+<details><summary><code>client.models.<a href="src/truefoundry_sdk/models/client.py#L99-L172">list</a>(...) -> ListModelsResponse</code></summary>
 <dl>
 <dd>
 
@@ -12135,7 +13615,7 @@ client.models.list(
 </dl>
 </details>
 
-<details><summary><code>client.models.<a href="src/truefoundry_sdk/models/client.py">create_or_update</a>(...) -> GetModelVersionResponse</code></summary>
+<details><summary><code>client.models.<a href="src/truefoundry_sdk/models/client.py#L174-L210">create_or_update</a>(...) -> GetModelVersionResponse</code></summary>
 <dl>
 <dd>
 
@@ -12217,7 +13697,7 @@ client.models.create_or_update(
 </details>
 
 ## ModelVersions
-<details><summary><code>client.model_versions.<a href="src/truefoundry_sdk/model_versions/client.py">list</a>(...) -> ListModelVersionsResponse</code></summary>
+<details><summary><code>client.model_versions.<a href="src/truefoundry_sdk/model_versions/client.py#L33-L126">list</a>(...) -> ListModelVersionsResponse</code></summary>
 <dl>
 <dd>
 
@@ -12370,7 +13850,7 @@ client.model_versions.list(
 </dl>
 </details>
 
-<details><summary><code>client.model_versions.<a href="src/truefoundry_sdk/model_versions/client.py">apply_tags</a>(...) -> EmptyResponse</code></summary>
+<details><summary><code>client.model_versions.<a href="src/truefoundry_sdk/model_versions/client.py#L128-L174">apply_tags</a>(...) -> EmptyResponse</code></summary>
 <dl>
 <dd>
 
@@ -12461,7 +13941,7 @@ client.model_versions.apply_tags(
 </dl>
 </details>
 
-<details><summary><code>client.model_versions.<a href="src/truefoundry_sdk/model_versions/client.py">get</a>(...) -> GetModelVersionResponse</code></summary>
+<details><summary><code>client.model_versions.<a href="src/truefoundry_sdk/model_versions/client.py#L176-L206">get</a>(...) -> GetModelVersionResponse</code></summary>
 <dl>
 <dd>
 
@@ -12533,7 +14013,7 @@ client.model_versions.get(
 </dl>
 </details>
 
-<details><summary><code>client.model_versions.<a href="src/truefoundry_sdk/model_versions/client.py">delete</a>(...) -> EmptyResponse</code></summary>
+<details><summary><code>client.model_versions.<a href="src/truefoundry_sdk/model_versions/client.py#L208-L238">delete</a>(...) -> EmptyResponse</code></summary>
 <dl>
 <dd>
 
@@ -12606,7 +14086,7 @@ client.model_versions.delete(
 </details>
 
 ## Logs
-<details><summary><code>client.logs.<a href="src/truefoundry_sdk/logs/client.py">get</a>(...) -> GetLogsResponse</code></summary>
+<details><summary><code>client.logs.<a href="src/truefoundry_sdk/logs/client.py#L29-L149">get</a>(...) -> GetLogsResponse</code></summary>
 <dl>
 <dd>
 
@@ -12748,7 +14228,7 @@ client.logs.get(
 <dl>
 <dd>
 
-**pod_names:** `typing.Optional[typing.List[str]]` — List of pod names whose logs to fetch. Cannot be used together with podName or podNamesRegex.
+**pod_names:** `typing.Optional[typing.List[str]]` — List of pod names or regex patterns whose logs to fetch. Cannot be used together with podName or podNamesRegex.
     
 </dd>
 </dl>
@@ -12809,7 +14289,7 @@ client.logs.get(
 </details>
 
 ## AgentSkills
-<details><summary><code>client.agent_skills.<a href="src/truefoundry_sdk/agent_skills/client.py">get</a>(...) -> GetAgentSkillResponse</code></summary>
+<details><summary><code>client.agent_skills.<a href="src/truefoundry_sdk/agent_skills/client.py#L35-L67">get</a>(...) -> GetAgentSkillResponse</code></summary>
 <dl>
 <dd>
 
@@ -12881,7 +14361,7 @@ client.agent_skills.get(
 </dl>
 </details>
 
-<details><summary><code>client.agent_skills.<a href="src/truefoundry_sdk/agent_skills/client.py">delete</a>(...) -> EmptyResponse</code></summary>
+<details><summary><code>client.agent_skills.<a href="src/truefoundry_sdk/agent_skills/client.py#L69-L99">delete</a>(...) -> EmptyResponse</code></summary>
 <dl>
 <dd>
 
@@ -12953,7 +14433,7 @@ client.agent_skills.delete(
 </dl>
 </details>
 
-<details><summary><code>client.agent_skills.<a href="src/truefoundry_sdk/agent_skills/client.py">list</a>(...) -> ListAgentSkillsResponse</code></summary>
+<details><summary><code>client.agent_skills.<a href="src/truefoundry_sdk/agent_skills/client.py#L101-L180">list</a>(...) -> ListAgentSkillsResponse</code></summary>
 <dl>
 <dd>
 
@@ -12965,7 +14445,7 @@ client.agent_skills.delete(
 <dl>
 <dd>
 
-List agent skills with optional filtering by FQN, ML Repo, or name.
+List agent skills with optional filtering by FQN, ML Repo, name, latest-version status (state and transition pairs), or downloadable-only.
 </dd>
 </dl>
 </dd>
@@ -12990,6 +14470,7 @@ client = TrueFoundry(
 client.agent_skills.list(
     limit=10,
     offset=0,
+    version_statuses="[{\"state\":\"CERTIFIED\",\"transition\":null},{\"state\":\"SCAN_COMPLETED\",\"transition\":null}]",
 )
 
 ```
@@ -13054,6 +14535,22 @@ client.agent_skills.list(
 <dl>
 <dd>
 
+**version_statuses:** `typing.Optional[str]` — JSON-encoded array of `{ state, transition }` pairs; `transition` is required and may be null. Keeps skills whose absolute latest committed version current status equals at least one pair. Omit to skip this filter.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**downloadable_only:** `typing.Optional[bool]` — When true (default) and `version_statuses` is omitted, and the tenant disallows uncertified downloads, only skills whose latest version is CERTIFIED are returned. Ignored when `version_statuses` is provided (registry status filtering).
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
     
 </dd>
@@ -13066,7 +14563,7 @@ client.agent_skills.list(
 </dl>
 </details>
 
-<details><summary><code>client.agent_skills.<a href="src/truefoundry_sdk/agent_skills/client.py">create_or_update</a>(...) -> GetAgentSkillVersionResponse</code></summary>
+<details><summary><code>client.agent_skills.<a href="src/truefoundry_sdk/agent_skills/client.py#L182-L225">create_or_update</a>(...) -> GetAgentSkillVersionResponse</code></summary>
 <dl>
 <dd>
 
@@ -13102,16 +14599,16 @@ client = TrueFoundry(
 
 client.agent_skills.create_or_update(
     manifest=AgentSkillManifest(
-        name="name",
-        metadata={
-            "key": "value"
-        },
-        ml_repo="ml_repo",
         type="agent-skill",
+        name="name",
         source=AgentSkillSourceInline(
             type="inline",
             skill_md="skill_md",
         ),
+        ml_repo="ml_repo",
+        metadata={
+            "key": "value"
+        },
     ),
 )
 
@@ -13150,7 +14647,7 @@ client.agent_skills.create_or_update(
 </details>
 
 ## AgentSkillVersions
-<details><summary><code>client.agent_skill_versions.<a href="src/truefoundry_sdk/agent_skill_versions/client.py">list</a>(...) -> ListAgentSkillVersionsResponse</code></summary>
+<details><summary><code>client.agent_skill_versions.<a href="src/truefoundry_sdk/agent_skill_versions/client.py#L36-L109">list</a>(...) -> ListAgentSkillVersionsResponse</code></summary>
 <dl>
 <dd>
 
@@ -13271,7 +14768,7 @@ client.agent_skill_versions.list(
 </dl>
 </details>
 
-<details><summary><code>client.agent_skill_versions.<a href="src/truefoundry_sdk/agent_skill_versions/client.py">get</a>(...) -> GetAgentSkillVersionResponse</code></summary>
+<details><summary><code>client.agent_skill_versions.<a href="src/truefoundry_sdk/agent_skill_versions/client.py#L111-L143">get</a>(...) -> GetAgentSkillVersionResponse</code></summary>
 <dl>
 <dd>
 
@@ -13343,7 +14840,7 @@ client.agent_skill_versions.get(
 </dl>
 </details>
 
-<details><summary><code>client.agent_skill_versions.<a href="src/truefoundry_sdk/agent_skill_versions/client.py">delete</a>(...) -> EmptyResponse</code></summary>
+<details><summary><code>client.agent_skill_versions.<a href="src/truefoundry_sdk/agent_skill_versions/client.py#L145-L177">delete</a>(...) -> EmptyResponse</code></summary>
 <dl>
 <dd>
 
@@ -13415,8 +14912,384 @@ client.agent_skill_versions.delete(
 </dl>
 </details>
 
+<details><summary><code>client.agent_skill_versions.<a href="src/truefoundry_sdk/agent_skill_versions/client.py#L179-L211">get_status</a>(...) -> ListAgentSkillVersionStatusesResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get the lifecycle status history of an agent skill version by its ID, oldest first. The last entry is the current status.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from truefoundry_sdk import TrueFoundry
+
+client = TrueFoundry(
+    api_key="<token>",
+    base_url="https://yourhost.com/path/to/api",
+)
+
+client.agent_skill_versions.get_status(
+    agent_skill_version_id="agent_skill_version_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**agent_skill_version_id:** `str` — Agent skill version ID
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.agent_skill_versions.<a href="src/truefoundry_sdk/agent_skill_versions/client.py#L213-L245">get_scan_report</a>(...) -> GetAgentSkillVersionScanReportResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get the SARIF 2.1.0 report of the latest security scan of an agent skill version by its ID.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from truefoundry_sdk import TrueFoundry
+
+client = TrueFoundry(
+    api_key="<token>",
+    base_url="https://yourhost.com/path/to/api",
+)
+
+client.agent_skill_versions.get_scan_report(
+    agent_skill_version_id="agent_skill_version_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**agent_skill_version_id:** `str` — Agent skill version ID
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.agent_skill_versions.<a href="src/truefoundry_sdk/agent_skill_versions/client.py#L247-L286">certify</a>(...) -> AgentSkillVersionStatus</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Certify an agent skill version that is waiting for review. Permissions: tenant admins only.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from truefoundry_sdk import TrueFoundry
+
+client = TrueFoundry(
+    api_key="<token>",
+    base_url="https://yourhost.com/path/to/api",
+)
+
+client.agent_skill_versions.certify(
+    agent_skill_version_id="agent_skill_version_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**agent_skill_version_id:** `str` — Agent skill version ID
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `ReviewAgentSkillVersionRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.agent_skill_versions.<a href="src/truefoundry_sdk/agent_skill_versions/client.py#L288-L327">reject</a>(...) -> AgentSkillVersionStatus</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Reject an agent skill version that is waiting for review. Permissions: tenant admins only.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from truefoundry_sdk import TrueFoundry
+
+client = TrueFoundry(
+    api_key="<token>",
+    base_url="https://yourhost.com/path/to/api",
+)
+
+client.agent_skill_versions.reject(
+    agent_skill_version_id="agent_skill_version_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**agent_skill_version_id:** `str` — Agent skill version ID
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `ReviewAgentSkillVersionRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.agent_skill_versions.<a href="src/truefoundry_sdk/agent_skill_versions/client.py#L329-L361">scan</a>(...) -> AgentSkillVersionStatus</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Queue a security scan of an agent skill version from any status, even when tenant scanning is off. A version waiting for review on published clears that transition on the same status row so the normal scan loop can run; otherwise it appends RESCAN until the new scan is decided, so a certified version is uncertified until then. A version with a rescan already queued or running cannot be scanned again. Permissions: tenant admins only.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from truefoundry_sdk import TrueFoundry
+
+client = TrueFoundry(
+    api_key="<token>",
+    base_url="https://yourhost.com/path/to/api",
+)
+
+client.agent_skill_versions.scan(
+    agent_skill_version_id="agent_skill_version_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**agent_skill_version_id:** `str` — Agent skill version ID
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## Traces
-<details><summary><code>client.traces.<a href="src/truefoundry_sdk/traces/client.py">query_spans</a>(...) -> QuerySpansResponse</code></summary>
+<details><summary><code>client.traces.<a href="src/truefoundry_sdk/traces/client.py#L34-L154">query_spans</a>(...) -> QuerySpansResponse</code></summary>
 <dl>
 <dd>
 
@@ -13455,6 +15328,14 @@ client.traces.query_spans(
 <dd>
 
 **start_time:** `str` — Start time in ISO 8601 format (e.g., 2025-03-12T00:00:09.872Z)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**include_input_and_output:** `typing.Optional[bool]` — When false, gateway input and output are omitted from the response so those columns are not read. Defaults to true.
     
 </dd>
 </dl>
@@ -13518,7 +15399,7 @@ client.traces.query_spans(
 <dl>
 <dd>
 
-**limit:** `typing.Optional[int]` — The maximum number of spans to return per page. Defaults to 200 if not provided.
+**limit:** `typing.Optional[int]` — The maximum number of spans to return per page. Defaults to 200 if not provided. Values above the server-configured maximum (default 200) are capped to it, and the applied value comes back in `pagination.limit`.
     
 </dd>
 </dl>
@@ -13574,6 +15455,14 @@ client.traces.query_spans(
 <dl>
 <dd>
 
+**show_verbose:** `typing.Optional[bool]` — When false, spans whose TfyLogLevel is debug are hidden. Omit or set true to include them.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
     
 </dd>
@@ -13587,7 +15476,7 @@ client.traces.query_spans(
 </details>
 
 ## Internal Users
-<details><summary><code>client.internal.users.<a href="src/truefoundry_sdk/internal/users/client.py">get_info</a>() -> Session</code></summary>
+<details><summary><code>client.internal.users.<a href="src/truefoundry_sdk/internal/users/client.py#L26-L51">get_info</a>() -> Session</code></summary>
 <dl>
 <dd>
 
@@ -13650,7 +15539,7 @@ client.internal.users.get_info()
 </details>
 
 ## Internal AiGateway
-<details><summary><code>client.internal.ai_gateway.<a href="src/truefoundry_sdk/internal/ai_gateway/client.py">get_gateway_config</a>(...) -> GatewayConfiguration</code></summary>
+<details><summary><code>client.internal.ai_gateway.<a href="src/truefoundry_sdk/internal/ai_gateway/client.py#L27-L62">get_gateway_config</a>(...) -> GatewayConfiguration</code></summary>
 <dl>
 <dd>
 
@@ -13723,7 +15612,7 @@ client.internal.ai_gateway.get_gateway_config(
 </dl>
 </details>
 
-<details><summary><code>client.internal.ai_gateway.<a href="src/truefoundry_sdk/internal/ai_gateway/client.py">get_budget_usage</a>()</code></summary>
+<details><summary><code>client.internal.ai_gateway.<a href="src/truefoundry_sdk/internal/ai_gateway/client.py#L64-L88">get_budget_usage</a>()</code></summary>
 <dl>
 <dd>
 
@@ -13786,7 +15675,7 @@ client.internal.ai_gateway.get_budget_usage()
 </details>
 
 ## Internal Clusters
-<details><summary><code>client.internal.clusters.<a href="src/truefoundry_sdk/internal/clusters/client.py">get_autoprovisioning_state</a>(...) -> GetAutoProvisioningStateResponse</code></summary>
+<details><summary><code>client.internal.clusters.<a href="src/truefoundry_sdk/internal/clusters/client.py#L26-L58">get_autoprovisioning_state</a>(...) -> GetAutoProvisioningStateResponse</code></summary>
 <dl>
 <dd>
 
@@ -13859,7 +15748,7 @@ client.internal.clusters.get_autoprovisioning_state(
 </details>
 
 ## Internal Deployments
-<details><summary><code>client.internal.deployments.<a href="src/truefoundry_sdk/internal/deployments/client.py">get_deployment_statuses</a>(...) -> typing.List[DeploymentStatus]</code></summary>
+<details><summary><code>client.internal.deployments.<a href="src/truefoundry_sdk/internal/deployments/client.py#L33-L69">get_deployment_statuses</a>(...) -> typing.List[DeploymentStatus]</code></summary>
 <dl>
 <dd>
 
@@ -13940,7 +15829,7 @@ client.internal.deployments.get_deployment_statuses(
 </dl>
 </details>
 
-<details><summary><code>client.internal.deployments.<a href="src/truefoundry_sdk/internal/deployments/client.py">get_builds</a>(...) -> typing.List[DeploymentBuild]</code></summary>
+<details><summary><code>client.internal.deployments.<a href="src/truefoundry_sdk/internal/deployments/client.py#L71-L107">get_builds</a>(...) -> typing.List[DeploymentBuild]</code></summary>
 <dl>
 <dd>
 
@@ -14021,7 +15910,7 @@ client.internal.deployments.get_builds(
 </dl>
 </details>
 
-<details><summary><code>client.internal.deployments.<a href="src/truefoundry_sdk/internal/deployments/client.py">get_code_upload_url</a>(...) -> PresignedUrlObject</code></summary>
+<details><summary><code>client.internal.deployments.<a href="src/truefoundry_sdk/internal/deployments/client.py#L109-L147">get_code_upload_url</a>(...) -> PresignedUrlObject</code></summary>
 <dl>
 <dd>
 
@@ -14102,7 +15991,7 @@ client.internal.deployments.get_code_upload_url(
 </dl>
 </details>
 
-<details><summary><code>client.internal.deployments.<a href="src/truefoundry_sdk/internal/deployments/client.py">get_suggested_endpoint</a>(...) -> GetSuggestedDeploymentEndpointResponse</code></summary>
+<details><summary><code>client.internal.deployments.<a href="src/truefoundry_sdk/internal/deployments/client.py#L149-L214">get_suggested_endpoint</a>(...) -> GetSuggestedDeploymentEndpointResponse</code></summary>
 <dl>
 <dd>
 
@@ -14217,7 +16106,7 @@ client.internal.deployments.get_suggested_endpoint(
 </details>
 
 ## Internal Applications
-<details><summary><code>client.internal.applications.<a href="src/truefoundry_sdk/internal/applications/client.py">promote_rollout</a>(...)</code></summary>
+<details><summary><code>client.internal.applications.<a href="src/truefoundry_sdk/internal/applications/client.py#L25-L59">promote_rollout</a>(...)</code></summary>
 <dl>
 <dd>
 
@@ -14297,7 +16186,7 @@ client.internal.applications.promote_rollout(
 </dl>
 </details>
 
-<details><summary><code>client.internal.applications.<a href="src/truefoundry_sdk/internal/applications/client.py">get_pod_template_hash_to_deployment_version</a>(...) -> typing.Dict[str, float]</code></summary>
+<details><summary><code>client.internal.applications.<a href="src/truefoundry_sdk/internal/applications/client.py#L61-L102">get_pod_template_hash_to_deployment_version</a>(...) -> typing.Dict[str, float]</code></summary>
 <dl>
 <dd>
 
@@ -14377,250 +16266,8 @@ client.internal.applications.get_pod_template_hash_to_deployment_version(
 </dl>
 </details>
 
-## Internal Metrics
-<details><summary><code>client.internal.metrics.<a href="src/truefoundry_sdk/internal/metrics/client.py">get_charts</a>(...) -> GetChartsResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-List metric charts available for an application.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```python
-from truefoundry_sdk import TrueFoundry
-from truefoundry_sdk.internal.metrics import GetChartsMetricsRequestFilterEntity
-
-client = TrueFoundry(
-    api_key="<token>",
-    base_url="https://yourhost.com/path/to/api",
-)
-
-client.internal.metrics.get_charts(
-    workspace_id="workspaceId",
-    application_id="applicationId",
-    filter_entity=GetChartsMetricsRequestFilterEntity.APPLICATION,
-    filter_query="{\"pod\":\"my-app-abc123-xyz\"}",
-)
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**workspace_id:** `str` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**application_id:** `str` — Unique identifier of the application.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**filter_entity:** `GetChartsMetricsRequestFilterEntity` — Scope of the chart bundle to return.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**start_ts:** `typing.Optional[str]` — Start timestamp in milliseconds since epoch. Defaults to the application's last deployment creation time.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**end_ts:** `typing.Optional[str]` — End timestamp in milliseconds since epoch. Defaults to the current time.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**filter_query:** `typing.Optional[str]` — JSON-encoded filter required by certain scopes.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-## Internal Vcs
-<details><summary><code>client.internal.vcs.<a href="src/truefoundry_sdk/internal/vcs/client.py">get_repository_details</a>(...) -> GitRepositoryExistsResponse</code></summary>
-<dl>
-<dd>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```python
-from truefoundry_sdk import TrueFoundry
-
-client = TrueFoundry(
-    api_key="<token>",
-    base_url="https://yourhost.com/path/to/api",
-)
-
-client.internal.vcs.get_repository_details(
-    repo_url="repoURL",
-)
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**repo_url:** `str` — The URL of the repository
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**id:** `typing.Optional[str]` — The integration id of the repository
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.internal.vcs.<a href="src/truefoundry_sdk/internal/vcs/client.py">get_authenticated_url</a>(...) -> GetAuthenticatedVcsurlResponse</code></summary>
-<dl>
-<dd>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```python
-from truefoundry_sdk import TrueFoundry
-
-client = TrueFoundry(
-    api_key="<token>",
-    base_url="https://yourhost.com/path/to/api",
-)
-
-client.internal.vcs.get_authenticated_url(
-    repo_url="repoURL",
-)
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**repo_url:** `str` — Repository URL (e.g., https://github.com/user/repo, https://bitbucket.org/user/repo)
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
 ## Internal ArtifactVersions
-<details><summary><code>client.internal.artifact_versions.<a href="src/truefoundry_sdk/internal/artifact_versions/client.py">list</a>(...) -> InternalListArtifactVersionsResponse</code></summary>
+<details><summary><code>client.internal.artifact_versions.<a href="src/truefoundry_sdk/internal/artifact_versions/client.py#L29-L132">list</a>(...) -> InternalListArtifactVersionsResponse</code></summary>
 <dl>
 <dd>
 
@@ -14789,8 +16436,250 @@ client.internal.artifact_versions.list(
 </dl>
 </details>
 
+## Internal Metrics
+<details><summary><code>client.internal.metrics.<a href="src/truefoundry_sdk/internal/metrics/client.py#L27-L93">get_charts</a>(...) -> GetChartsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List metric charts available for an application.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from truefoundry_sdk import TrueFoundry
+from truefoundry_sdk.internal.metrics import GetChartsMetricsRequestFilterEntity
+
+client = TrueFoundry(
+    api_key="<token>",
+    base_url="https://yourhost.com/path/to/api",
+)
+
+client.internal.metrics.get_charts(
+    workspace_id="workspaceId",
+    application_id="applicationId",
+    filter_entity=GetChartsMetricsRequestFilterEntity.APPLICATION,
+    filter_query="{\"pod\":\"my-app-abc123-xyz\"}",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**workspace_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**application_id:** `str` — Unique identifier of the application.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**filter_entity:** `GetChartsMetricsRequestFilterEntity` — Scope of the chart bundle to return.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**start_ts:** `typing.Optional[str]` — Start timestamp in milliseconds since epoch. Defaults to the application's last deployment creation time.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**end_ts:** `typing.Optional[str]` — End timestamp in milliseconds since epoch. Defaults to the current time.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**filter_query:** `typing.Optional[str]` — JSON-encoded filter required by certain scopes.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Internal Vcs
+<details><summary><code>client.internal.vcs.<a href="src/truefoundry_sdk/internal/vcs/client.py#L30-L63">get_repository_details</a>(...) -> GitRepositoryExistsResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from truefoundry_sdk import TrueFoundry
+
+client = TrueFoundry(
+    api_key="<token>",
+    base_url="https://yourhost.com/path/to/api",
+)
+
+client.internal.vcs.get_repository_details(
+    repo_url="repoURL",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**repo_url:** `str` — The URL of the repository
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**id:** `typing.Optional[str]` — The integration id of the repository
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.internal.vcs.<a href="src/truefoundry_sdk/internal/vcs/client.py#L65-L95">get_authenticated_url</a>(...) -> GetAuthenticatedVcsurlResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from truefoundry_sdk import TrueFoundry
+
+client = TrueFoundry(
+    api_key="<token>",
+    base_url="https://yourhost.com/path/to/api",
+)
+
+client.internal.vcs.get_authenticated_url(
+    repo_url="repoURL",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**repo_url:** `str` — Repository URL (e.g., https://github.com/user/repo, https://bitbucket.org/user/repo)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## Internal DockerRegistries
-<details><summary><code>client.internal.docker_registries.<a href="src/truefoundry_sdk/internal/docker_registries/client.py">create_repository</a>(...) -> CreateDockerRepositoryResponse</code></summary>
+<details><summary><code>client.internal.docker_registries.<a href="src/truefoundry_sdk/internal/docker_registries/client.py#L30-L77">create_repository</a>(...) -> CreateDockerRepositoryResponse</code></summary>
 <dl>
 <dd>
 
@@ -14880,7 +16769,7 @@ client.internal.docker_registries.create_repository(
 </dl>
 </details>
 
-<details><summary><code>client.internal.docker_registries.<a href="src/truefoundry_sdk/internal/docker_registries/client.py">get_credentials</a>(...) -> GetDockerRegistryCredentialsResponse</code></summary>
+<details><summary><code>client.internal.docker_registries.<a href="src/truefoundry_sdk/internal/docker_registries/client.py#L79-L116">get_credentials</a>(...) -> GetDockerRegistryCredentialsResponse</code></summary>
 <dl>
 <dd>
 
@@ -14959,7 +16848,7 @@ client.internal.docker_registries.get_credentials()
 </details>
 
 ## Internal Workflows
-<details><summary><code>client.internal.workflows.<a href="src/truefoundry_sdk/internal/workflows/client.py">execute_workflow</a>(...) -> ExecuteWorkflowWorkflowsResponse</code></summary>
+<details><summary><code>client.internal.workflows.<a href="src/truefoundry_sdk/internal/workflows/client.py#L29-L74">execute_workflow</a>(...) -> ExecuteWorkflowWorkflowsResponse</code></summary>
 <dl>
 <dd>
 
@@ -15048,7 +16937,7 @@ client.internal.workflows.execute_workflow(
 </details>
 
 ## Internal BuildLogs
-<details><summary><code>client.internal.build_logs.<a href="src/truefoundry_sdk/internal/build_logs/client.py">get</a>(...) -> LogsResponse</code></summary>
+<details><summary><code>client.internal.build_logs.<a href="src/truefoundry_sdk/internal/build_logs/client.py#L27-L98">get</a>(...) -> LogsResponse</code></summary>
 <dl>
 <dd>
 

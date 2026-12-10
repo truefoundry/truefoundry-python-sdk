@@ -4,7 +4,7 @@ import typing
 
 import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
-from .notification_target import NotificationTarget
+from .notification_target_for_budget import NotificationTargetForBudget
 
 
 class BudgetV2Alert(UniversalBaseModel):
@@ -17,7 +17,7 @@ class BudgetV2Alert(UniversalBaseModel):
     List of usage percentages (0-100) at which alerts should be triggered. Default thresholds are [75, 90, 95, 100].
     """
 
-    notification_target: typing.Optional[typing.List[NotificationTarget]] = pydantic.Field(default=None)
+    notification_target: typing.Optional[typing.List[NotificationTargetForBudget]] = pydantic.Field(default=None)
     """
     Select where to send budget alert notifications
     """

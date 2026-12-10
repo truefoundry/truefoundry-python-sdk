@@ -7,6 +7,7 @@ import pydantic
 import typing_extensions
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from ..core.serialization import FieldMetadata
+from .gateway_installation_manifest import GatewayInstallationManifest
 from .subject import Subject
 
 
@@ -19,8 +20,11 @@ class GatewayInstallation(UniversalBaseModel):
     service_account_id: typing_extensions.Annotated[
         typing.Optional[str], FieldMetadata(alias="serviceAccountId"), pydantic.Field(alias="serviceAccountId")
     ] = None
-    manifest: typing.Dict[str, typing.Any]
-    enabled: bool
+    manifest: GatewayInstallationManifest = pydantic.Field()
+    """
+    Gateway installation manifest
+    """
+
     tenant_name: typing_extensions.Annotated[str, FieldMetadata(alias="tenantName"), pydantic.Field(alias="tenantName")]
     created_by_subject: typing_extensions.Annotated[
         typing.Optional[Subject], FieldMetadata(alias="createdBySubject"), pydantic.Field(alias="createdBySubject")

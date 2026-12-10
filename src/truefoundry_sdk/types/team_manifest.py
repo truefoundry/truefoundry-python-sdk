@@ -40,12 +40,12 @@ class TeamManifest(UniversalBaseModel):
 
     managers: typing.Optional[typing.List[str]] = pydantic.Field(default=None)
     """
-    Emails of each of the user who can manage the members of the team. Any tenant admin is by default a team manager.
+    Emails of each of the user who can manage the members of the team. Any tenant admin is by default a team manager. Still applied from YAML/manifests when present; omit to leave managers unchanged. Dedicated manager endpoints are also available.
     """
 
-    members: typing.List[str] = pydantic.Field()
+    members: typing.Optional[typing.List[str]] = pydantic.Field(default=None)
     """
-    Enter email of each user to add to the team. Use an empty list for a team with no members yet.
+    Enter email of each user to add to the team. Use an empty list for a team with no members yet. Still applied from YAML/manifests when present; omit to leave membership unchanged. Dedicated member endpoints are also available.
     """
 
     owned_by: typing_extensions.Annotated[

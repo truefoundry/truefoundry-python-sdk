@@ -29,14 +29,14 @@ class MicrosoftFoundryProviderAccount(UniversalBaseModel):
     The name of the Microsoft Foundry model account
     """
 
-    openai_endpoint: typing.Optional[str] = pydantic.Field(default=None)
+    openai_endpoint: str = pydantic.Field()
     """
-    The classic Azure OpenAI endpoint, e.g. https://{resource-name}.openai.azure.com (the /openai or /openai/v1 suffix is optional and stripped automatically). Provide this, the project endpoint below, or both.
+    The classic Azure OpenAI endpoint, e.g. https://{resource-name}.openai.azure.com (the /openai or /openai/v1 suffix is optional and stripped automatically).
     """
 
-    project_endpoint: typing.Optional[str] = pydantic.Field(default=None)
+    project_endpoint: str = pydantic.Field()
     """
-    The Microsoft Foundry project endpoint, e.g. https://{resource-name}.services.ai.azure.com/api/projects/{project-name}. Provide this, the Azure OpenAI endpoint above, or both.
+    The Microsoft Foundry project endpoint, e.g. https://{resource-name}.services.ai.azure.com/api/projects/{project-name}.
     """
 
     auth_data: MicrosoftFoundryProviderAccountAuthData = pydantic.Field()
