@@ -4,7 +4,7 @@ import typing
 
 import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
-from .notification_target import NotificationTarget
+from .notification_target_for_alert_rule import NotificationTargetForAlertRule
 
 
 class WorkflowAlert(UniversalBaseModel):
@@ -12,15 +12,15 @@ class WorkflowAlert(UniversalBaseModel):
     Describes the configuration for the workflow alerts
     """
 
-    notification_target: typing.Optional[NotificationTarget] = None
+    notification_target: typing.Optional[NotificationTargetForAlertRule] = None
     on_completion: typing.Optional[bool] = pydantic.Field(default=False)
     """
-    Send an alert when the job completes
+    Send an alert when the workflow completes successfully
     """
 
     on_failure: typing.Optional[bool] = pydantic.Field(default=True)
     """
-    Send an alert when the job fails
+    Send an alert when the workflow fails, is aborted, or times out
     """
 
     if IS_PYDANTIC_V2:

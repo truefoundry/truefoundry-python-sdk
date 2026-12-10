@@ -4,5 +4,6 @@ import typing
 
 from ...types.team_budget_config import TeamBudgetConfig
 from ...types.tenant_budget_config import TenantBudgetConfig
+from ...types.user_budget_config import UserBudgetConfig
 
-CreateOrUpdateBudgetRequestManifest = typing.Union[TenantBudgetConfig, TeamBudgetConfig]
+CreateOrUpdateBudgetRequestManifest = typing.Union[TenantBudgetConfig, TeamBudgetConfig, UserBudgetConfig]

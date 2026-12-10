@@ -41,6 +41,11 @@ class CrowdStrikeAidrGuardrailConfig(UniversalBaseModel):
     The operation type to use for the Guardrail. Validate guardrails check for blocked content. Mutate guardrails additionally redact sensitive content (PII) and support unredaction on output.
     """
 
+    enforce_on_detection: typing.Optional[bool] = pydantic.Field(default=True)
+    """
+    When enabled, the gateway treats any detector firing as a violation even when AIDR returns blocked=false. Set to false to follow AIDR's policy verdict.
+    """
+
     priority: typing.Optional[int] = pydantic.Field(default=1)
     """
     Execution order for mutate guardrails. Lower values run first. Only applicable when operation is mutate.

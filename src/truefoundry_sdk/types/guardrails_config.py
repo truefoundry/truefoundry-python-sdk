@@ -4,7 +4,7 @@ import typing
 
 import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
-from .guardrails_rule import GuardrailsRule
+from .guardrails_when import GuardrailsWhen
 
 
 class GuardrailsConfig(UniversalBaseModel):
@@ -15,12 +15,38 @@ class GuardrailsConfig(UniversalBaseModel):
     type: typing.Literal["gateway-guardrails-config"] = pydantic.Field(default="gateway-guardrails-config")
     """
     +value=gateway-guardrails-config
-    +sort=2
+    +sort=1
     """
 
-    rules: typing.List[GuardrailsRule] = pydantic.Field()
+    name: str = pydantic.Field()
     """
-    List of guardrail rules
+    Unique name for this guardrails configuration
+    """
+
+    when: GuardrailsWhen
+    llm_input_guardrails: typing.List[str] = pydantic.Field()
+    """
+    Guardrail selectors of the guardrails to apply to the input (format: groupName/guardrailName)
+    """
+
+    llm_output_guardrails: typing.List[str] = pydantic.Field()
+    """
+    Guardrail selectors of the guardrails to apply to the output (format: groupName/guardrailName)
+    """
+
+    mcp_tool_pre_invoke_guardrails: typing.List[str] = pydantic.Field()
+    """
+    Guardrail selectors of the guardrails to apply to the MCP tool pre invoke (format: groupName/guardrailName)
+    """
+
+    mcp_tool_post_invoke_guardrails: typing.List[str] = pydantic.Field()
+    """
+    Guardrail selectors of the guardrails to apply to the MCP tool post invoke (format: groupName/guardrailName)
+    """
+
+    custom_error_message: typing.Optional[str] = pydantic.Field(default=None)
+    """
+    Optional message returned to the client when a guardrail in this config blocks a request. Supported placeholders: {{guardrail_message}} (default guardrail failure detail), {{failed_guardrails}} (comma-separated list of the guardrails that failed).
     """
 
     if IS_PYDANTIC_V2:

@@ -53,8 +53,12 @@ class ProviderAccountProvider(enum.StrEnum):
     AWS_SAGEMAKER = "aws-sagemaker"
     CEREBRAS = "cerebras"
     WAFER = "wafer"
+    ALIBABA_CLOUD = "alibaba-cloud"
+    FIREWORKS_AI = "fireworks-ai"
+    TYPESAFE = "typesafe"
     HASHICORP = "hashicorp"
     SNOWFLAKE_CORTEX = "snowflake-cortex"
+    SNOWFLAKE = "snowflake"
     CLOUDERA = "cloudera"
     XAI = "xai"
     BASETEN = "baseten"
@@ -66,6 +70,7 @@ class ProviderAccountProvider(enum.StrEnum):
     SMALLEST_AI = "smallest-ai"
     AWS_CLAUDE_PLATFORM = "aws-claude-platform"
     AWS_BEDROCK_MANTLE = "aws-bedrock-mantle"
+    TRUEFOUNDRY_MANAGED = "truefoundry-managed"
     _UNKNOWN = "__PROVIDERACCOUNTPROVIDER_UNKNOWN__"
     """
     This member is used for forward compatibility. If the value is not recognized by the enum, it will be stored here, and the raw value is accessible through `.value`.
@@ -124,8 +129,12 @@ class ProviderAccountProvider(enum.StrEnum):
         aws_sagemaker: typing.Callable[[], T_Result],
         cerebras: typing.Callable[[], T_Result],
         wafer: typing.Callable[[], T_Result],
+        alibaba_cloud: typing.Callable[[], T_Result],
+        fireworks_ai: typing.Callable[[], T_Result],
+        typesafe: typing.Callable[[], T_Result],
         hashicorp: typing.Callable[[], T_Result],
         snowflake_cortex: typing.Callable[[], T_Result],
+        snowflake: typing.Callable[[], T_Result],
         cloudera: typing.Callable[[], T_Result],
         xai: typing.Callable[[], T_Result],
         baseten: typing.Callable[[], T_Result],
@@ -137,6 +146,7 @@ class ProviderAccountProvider(enum.StrEnum):
         smallest_ai: typing.Callable[[], T_Result],
         aws_claude_platform: typing.Callable[[], T_Result],
         aws_bedrock_mantle: typing.Callable[[], T_Result],
+        truefoundry_managed: typing.Callable[[], T_Result],
         _unknown_member: typing.Callable[[str], T_Result],
     ) -> T_Result:
         if self is ProviderAccountProvider.AWS:
@@ -229,10 +239,18 @@ class ProviderAccountProvider(enum.StrEnum):
             return cerebras()
         if self is ProviderAccountProvider.WAFER:
             return wafer()
+        if self is ProviderAccountProvider.ALIBABA_CLOUD:
+            return alibaba_cloud()
+        if self is ProviderAccountProvider.FIREWORKS_AI:
+            return fireworks_ai()
+        if self is ProviderAccountProvider.TYPESAFE:
+            return typesafe()
         if self is ProviderAccountProvider.HASHICORP:
             return hashicorp()
         if self is ProviderAccountProvider.SNOWFLAKE_CORTEX:
             return snowflake_cortex()
+        if self is ProviderAccountProvider.SNOWFLAKE:
+            return snowflake()
         if self is ProviderAccountProvider.CLOUDERA:
             return cloudera()
         if self is ProviderAccountProvider.XAI:
@@ -255,4 +273,6 @@ class ProviderAccountProvider(enum.StrEnum):
             return aws_claude_platform()
         if self is ProviderAccountProvider.AWS_BEDROCK_MANTLE:
             return aws_bedrock_mantle()
+        if self is ProviderAccountProvider.TRUEFOUNDRY_MANAGED:
+            return truefoundry_managed()
         return _unknown_member(self._value_)

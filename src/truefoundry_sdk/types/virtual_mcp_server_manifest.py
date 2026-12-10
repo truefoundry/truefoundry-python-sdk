@@ -9,6 +9,7 @@ from ..core.serialization import FieldMetadata
 from .collaborator import Collaborator
 from .mcp_server_source import McpServerSource
 from .owned_by import OwnedBy
+from .virtual_mcp_tool_access_policy import VirtualMcpToolAccessPolicy
 
 
 class VirtualMcpServerManifest(UniversalBaseModel):
@@ -46,6 +47,7 @@ class VirtualMcpServerManifest(UniversalBaseModel):
     List of source MCP servers to include in this virtual server.
     """
 
+    tool_access_policy: typing.Optional[VirtualMcpToolAccessPolicy] = None
     collaborators: typing.Optional[typing.List[Collaborator]] = pydantic.Field(default=None)
     """
     Users and Teams that have access to this Virtual MCP Server

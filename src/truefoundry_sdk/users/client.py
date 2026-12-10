@@ -16,6 +16,7 @@ from ..types.get_user_teams_response import GetUserTeamsResponse
 from ..types.invite_user_response import InviteUserResponse
 from ..types.list_users_response import ListUsersResponse
 from ..types.register_users_response import RegisterUsersResponse
+from ..types.revoke_user_sessions_response import RevokeUserSessionsResponse
 from ..types.update_user_roles_response import UpdateUserRolesResponse
 from ..types.user import User
 from .raw_client import AsyncRawUsersClient, RawUsersClient
@@ -88,10 +89,10 @@ class UsersClient:
             query="john@example.com",
         )
         for item in response:
-            yield item
+            print(item)
         # alternatively, you can paginate page-by-page
         for page in response.iter_pages():
-            yield page
+            print(page)
         """
         return self._raw_client.list(
             limit=limit,
@@ -112,7 +113,7 @@ class UsersClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> RegisterUsersResponse:
         """
-        Pre-register a user in the current tenant. Optionally sends an invite email if the auth provider is managed by TrueFoundry.
+        Add a user to the current tenant by email. The user gets the Member role and joins the "everyone" team; grant other roles afterwards. Set sendInviteEmail to email them a link to set a password (only when TrueFoundry manages login); leave it false for users who sign in through SSO. Fails if the email is already in the tenant, unless skipIfUserExists is set.
 
         Parameters
         ----------
@@ -129,7 +130,7 @@ class UsersClient:
             When true, validates the request without persisting changes.
 
         accept_invite_client_url : typing.Optional[str]
-            URL the user is redirected to when they accept the invite. Required when sendInviteEmail is true.
+            URL the user is redirected to when they accept the invite. Required when sendInviteEmail is true: pass the control plane URL followed by /invite-accept.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -211,7 +212,7 @@ class UsersClient:
 
     def get(self, id: str, *, request_options: typing.Optional[RequestOptions] = None) -> GetUserResponse:
         """
-        Get a single user by their ID.
+        Get a single user by their ID within the current tenant. Callers without tenant-admin or account admin receive a limited member view.
 
         Parameters
         ----------
@@ -336,7 +337,7 @@ class UsersClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> DeactivateUserResponse:
         """
-        Deactivate a user by email in the current tenant. The user will no longer be able to log in.
+        Deactivate a user by email in the current tenant. The user can no longer log in or use their tokens. Their roles, grants and team memberships are kept, so activating the user restores access. Users managed by SCIM cannot be deactivated here.
 
         Parameters
         ----------
@@ -367,6 +368,40 @@ class UsersClient:
         )
         """
         _response = self._raw_client.deactivate(email=email, tenant_name=tenant_name, request_options=request_options)
+        return _response.data
+
+    def revoke_sessions(
+        self, *, email: str, request_options: typing.Optional[RequestOptions] = None
+    ) -> RevokeUserSessionsResponse:
+        """
+        Revoke all active sessions of a user by email in the current tenant. The user will have to log in again.
+
+        Parameters
+        ----------
+        email : str
+            Email of the user whose sessions should be revoked.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        RevokeUserSessionsResponse
+            All sessions of the user have been revoked.
+
+        Examples
+        --------
+        from truefoundry_sdk import TrueFoundry
+
+        client = TrueFoundry(
+            api_key="YOUR_API_KEY",
+            base_url="https://yourhost.com/path/to/api",
+        )
+        client.users.revoke_sessions(
+            email="user@example.com",
+        )
+        """
+        _response = self._raw_client.revoke_sessions(email=email, request_options=request_options)
         return _response.data
 
     def activate(
@@ -628,11 +663,10 @@ class AsyncUsersClient:
                 query="john@example.com",
             )
             async for item in response:
-                yield item
-
+                print(item)
             # alternatively, you can paginate page-by-page
             async for page in response.iter_pages():
-                yield page
+                print(page)
 
 
         asyncio.run(main())
@@ -656,7 +690,7 @@ class AsyncUsersClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> RegisterUsersResponse:
         """
-        Pre-register a user in the current tenant. Optionally sends an invite email if the auth provider is managed by TrueFoundry.
+        Add a user to the current tenant by email. The user gets the Member role and joins the "everyone" team; grant other roles afterwards. Set sendInviteEmail to email them a link to set a password (only when TrueFoundry manages login); leave it false for users who sign in through SSO. Fails if the email is already in the tenant, unless skipIfUserExists is set.
 
         Parameters
         ----------
@@ -673,7 +707,7 @@ class AsyncUsersClient:
             When true, validates the request without persisting changes.
 
         accept_invite_client_url : typing.Optional[str]
-            URL the user is redirected to when they accept the invite. Required when sendInviteEmail is true.
+            URL the user is redirected to when they accept the invite. Required when sendInviteEmail is true: pass the control plane URL followed by /invite-accept.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -771,7 +805,7 @@ class AsyncUsersClient:
 
     async def get(self, id: str, *, request_options: typing.Optional[RequestOptions] = None) -> GetUserResponse:
         """
-        Get a single user by their ID.
+        Get a single user by their ID within the current tenant. Callers without tenant-admin or account admin receive a limited member view.
 
         Parameters
         ----------
@@ -920,7 +954,7 @@ class AsyncUsersClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> DeactivateUserResponse:
         """
-        Deactivate a user by email in the current tenant. The user will no longer be able to log in.
+        Deactivate a user by email in the current tenant. The user can no longer log in or use their tokens. Their roles, grants and team memberships are kept, so activating the user restores access. Users managed by SCIM cannot be deactivated here.
 
         Parameters
         ----------
@@ -961,6 +995,48 @@ class AsyncUsersClient:
         _response = await self._raw_client.deactivate(
             email=email, tenant_name=tenant_name, request_options=request_options
         )
+        return _response.data
+
+    async def revoke_sessions(
+        self, *, email: str, request_options: typing.Optional[RequestOptions] = None
+    ) -> RevokeUserSessionsResponse:
+        """
+        Revoke all active sessions of a user by email in the current tenant. The user will have to log in again.
+
+        Parameters
+        ----------
+        email : str
+            Email of the user whose sessions should be revoked.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        RevokeUserSessionsResponse
+            All sessions of the user have been revoked.
+
+        Examples
+        --------
+        import asyncio
+
+        from truefoundry_sdk import AsyncTrueFoundry
+
+        client = AsyncTrueFoundry(
+            api_key="YOUR_API_KEY",
+            base_url="https://yourhost.com/path/to/api",
+        )
+
+
+        async def main() -> None:
+            await client.users.revoke_sessions(
+                email="user@example.com",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.revoke_sessions(email=email, request_options=request_options)
         return _response.data
 
     async def activate(

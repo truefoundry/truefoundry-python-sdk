@@ -19,6 +19,8 @@ class ProviderIntegrationType(enum.StrEnum):
     JWT_AUTH = "jwt-auth"
     MCP_SERVER = "mcp-server"
     GUARDRAIL_CONFIG = "guardrail-config"
+    AGENT_REGISTRY = "agent-registry"
+    TFY_OTEL_COLLECTOR = "tfy-otel-collector"
     _UNKNOWN = "__PROVIDERINTEGRATIONTYPE_UNKNOWN__"
     """
     This member is used for forward compatibility. If the value is not recognized by the enum, it will be stored here, and the raw value is accessible through `.value`.
@@ -43,6 +45,8 @@ class ProviderIntegrationType(enum.StrEnum):
         jwt_auth: typing.Callable[[], T_Result],
         mcp_server: typing.Callable[[], T_Result],
         guardrail_config: typing.Callable[[], T_Result],
+        agent_registry: typing.Callable[[], T_Result],
+        tfy_otel_collector: typing.Callable[[], T_Result],
         _unknown_member: typing.Callable[[str], T_Result],
     ) -> T_Result:
         if self is ProviderIntegrationType.BLOB_STORAGE:
@@ -67,4 +71,8 @@ class ProviderIntegrationType(enum.StrEnum):
             return mcp_server()
         if self is ProviderIntegrationType.GUARDRAIL_CONFIG:
             return guardrail_config()
+        if self is ProviderIntegrationType.AGENT_REGISTRY:
+            return agent_registry()
+        if self is ProviderIntegrationType.TFY_OTEL_COLLECTOR:
+            return tfy_otel_collector()
         return _unknown_member(self._value_)

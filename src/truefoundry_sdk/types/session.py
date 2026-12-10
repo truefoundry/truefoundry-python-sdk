@@ -8,6 +8,7 @@ import typing_extensions
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from ..core.serialization import FieldMetadata
 from .account import Account
+from .identity_v2 import IdentityV2
 from .session_account import SessionAccount
 from .session_actor import SessionActor
 from .session_team import SessionTeam
@@ -57,6 +58,9 @@ class Session(UniversalBaseModel):
     is_billing_enabled: typing_extensions.Annotated[
         typing.Optional[bool], FieldMetadata(alias="isBillingEnabled"), pydantic.Field(alias="isBillingEnabled")
     ] = None
+    is_enterprise_tier: typing_extensions.Annotated[
+        typing.Optional[bool], FieldMetadata(alias="isEnterpriseTier"), pydantic.Field(alias="isEnterpriseTier")
+    ] = None
     actor: typing.Optional[SessionActor] = None
     service_account_metadata: typing_extensions.Annotated[
         typing.Optional[typing.Dict[str, typing.Any]],
@@ -67,6 +71,7 @@ class Session(UniversalBaseModel):
     root_account: typing_extensions.Annotated[
         typing.Optional[Account], FieldMetadata(alias="rootAccount"), pydantic.Field(alias="rootAccount")
     ] = None
+    identity: typing.Optional[IdentityV2] = None
     effective_user_id: typing_extensions.Annotated[
         str, FieldMetadata(alias="effectiveUserId"), pydantic.Field(alias="effectiveUserId")
     ]

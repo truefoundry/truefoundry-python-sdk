@@ -47,6 +47,17 @@ class User(UniversalBaseModel):
     Timestamp when the user last accessed the platform.
     """
 
+    sessions_revoked_at: typing_extensions.Annotated[
+        typing.Optional[dt.datetime],
+        FieldMetadata(alias="sessionsRevokedAt"),
+        pydantic.Field(
+            alias="sessionsRevokedAt", description="Timestamp when all sessions of the user were last revoked."
+        ),
+    ] = None
+    """
+    Timestamp when all sessions of the user were last revoked.
+    """
+
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow")  # type: ignore # Pydantic v2
     else:

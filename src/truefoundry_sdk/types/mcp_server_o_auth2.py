@@ -5,16 +5,23 @@ import typing
 import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2
 from .mcp_server_o_auth2client_authentication import McpServerOAuth2ClientAuthentication
+from .mcp_server_o_auth2client_registration_type import McpServerOAuth2ClientRegistrationType
 from .mcp_server_o_auth2grant_type import McpServerOAuth2GrantType
 from .mcp_server_o_auth2jwt_source import McpServerOAuth2JwtSource
 from .mcp_server_o_auth2provider import McpServerOAuth2Provider
 from .mcp_server_o_auth2provider_auth0settings import McpServerOAuth2ProviderAuth0Settings
+from .mcp_server_o_auth2provider_custom_token_exchange_settings import (
+    McpServerOAuth2ProviderCustomTokenExchangeSettings,
+)
 from .mcp_server_o_auth2provider_okta_id_jag_settings import McpServerOAuth2ProviderOktaIdJagSettings
 from .mcp_server_o_auth2provider_okta_settings import McpServerOAuth2ProviderOktaSettings
 
 
 class McpServerOAuth2(
-    McpServerOAuth2ProviderAuth0Settings, McpServerOAuth2ProviderOktaSettings, McpServerOAuth2ProviderOktaIdJagSettings
+    McpServerOAuth2ProviderAuth0Settings,
+    McpServerOAuth2ProviderOktaSettings,
+    McpServerOAuth2ProviderOktaIdJagSettings,
+    McpServerOAuth2ProviderCustomTokenExchangeSettings,
 ):
     """
     OAuth2
@@ -30,6 +37,11 @@ class McpServerOAuth2(
     The OAuth2 grant type to use for authentication.
     """
 
+    identity_provider_name: typing.Optional[str] = pydantic.Field(default=None)
+    """
+    Only for token_exchange and jwt_bearer. When a request carries a TrueFoundry token, the user's stored sign-in to this identity provider supplies the subject token.
+    """
+
     authorization_url: typing.Optional[str] = pydantic.Field(default=None)
     """
     URL for the authorization request
@@ -38,6 +50,11 @@ class McpServerOAuth2(
     token_url: typing.Optional[str] = pydantic.Field(default=None)
     """
     The endpoint to exchange auth code for tokens.
+    """
+
+    client_registration_type: typing.Optional[McpServerOAuth2ClientRegistrationType] = pydantic.Field(default=None)
+    """
+    How TrueFoundry gets its OAuth client ID. Static: the client ID you enter. DCR: registered at the registration URL. CIMD: TrueFoundry's hosted Client ID Metadata Document URL.
     """
 
     client_id: typing.Optional[str] = pydantic.Field(default=None)

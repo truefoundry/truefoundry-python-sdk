@@ -21,7 +21,7 @@ class LocalSource(UniversalBaseModel):
     Local project root path.
     """
 
-    local_build: bool = pydantic.Field(default=True)
+    local_build: bool = pydantic.Field(default=False)
     """
     run docker build locally
     """

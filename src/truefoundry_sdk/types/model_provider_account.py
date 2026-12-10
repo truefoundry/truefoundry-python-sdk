@@ -3,6 +3,7 @@
 import typing
 
 from .ai21provider_account import Ai21ProviderAccount
+from .alibaba_cloud_provider_account import AlibabaCloudProviderAccount
 from .anthropic_provider_account import AnthropicProviderAccount
 from .aws_bedrock_mantle_provider_account import AwsBedrockMantleProviderAccount
 from .aws_bedrock_provider_account import AwsBedrockProviderAccount
@@ -20,6 +21,7 @@ from .databricks_provider_account import DatabricksProviderAccount
 from .deepgram_provider_account import DeepgramProviderAccount
 from .deepinfra_provider_account import DeepinfraProviderAccount
 from .eleven_labs_provider_account import ElevenLabsProviderAccount
+from .fireworks_ai_provider_account import FireworksAiProviderAccount
 from .google_gemini_provider_account import GoogleGeminiProviderAccount
 from .google_vertex_provider_account import GoogleVertexProviderAccount
 from .groq_provider_account import GroqProviderAccount
@@ -36,6 +38,8 @@ from .self_hosted_model_provider_account import SelfHostedModelProviderAccount
 from .smallest_ai_provider_account import SmallestAiProviderAccount
 from .snowflake_cortex_provider_account import SnowflakeCortexProviderAccount
 from .together_ai_provider_account import TogetherAiProviderAccount
+from .true_foundry_managed_provider_account import TrueFoundryManagedProviderAccount
+from .type_safe_provider_account import TypeSafeProviderAccount
 from .virtual_model_provider_account import VirtualModelProviderAccount
 from .wafer_provider_account import WaferProviderAccount
 from .xai_provider_account import XaiProviderAccount
@@ -69,6 +73,9 @@ ModelProviderAccount = typing.Union[
     AwsSagemakerProviderAccount,
     CerebrasProviderAccount,
     WaferProviderAccount,
+    AlibabaCloudProviderAccount,
+    FireworksAiProviderAccount,
+    TypeSafeProviderAccount,
     SnowflakeCortexProviderAccount,
     ElevenLabsProviderAccount,
     DeepgramProviderAccount,
@@ -78,4 +85,5 @@ ModelProviderAccount = typing.Union[
     AwsBedrockMantleProviderAccount,
     VirtualModelProviderAccount,
     CustomEndpointProviderAccount,
+    TrueFoundryManagedProviderAccount,
 ]

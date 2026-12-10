@@ -16,13 +16,18 @@ from ..errors.conflict_error import ConflictError
 from ..errors.forbidden_error import ForbiddenError
 from ..errors.not_found_error import NotFoundError
 from ..errors.unprocessable_entity_error import UnprocessableEntityError
+from ..types.add_team_managers_response import AddTeamManagersResponse
+from ..types.add_team_members_response import AddTeamMembersResponse
 from ..types.delete_team_response import DeleteTeamResponse
+from ..types.generate_team_manifest_response import GenerateTeamManifestResponse
 from ..types.get_team_permissions_response import GetTeamPermissionsResponse
 from ..types.get_team_response import GetTeamResponse
 from ..types.http_error import HttpError
 from ..types.list_team_managers_response import ListTeamManagersResponse
 from ..types.list_team_members_response import ListTeamMembersResponse
 from ..types.list_teams_response import ListTeamsResponse
+from ..types.remove_team_managers_response import RemoveTeamManagersResponse
+from ..types.remove_team_members_response import RemoveTeamMembersResponse
 from ..types.team import Team
 from ..types.team_manifest import TeamManifest
 from ..types.team_subject_row import TeamSubjectRow
@@ -125,7 +130,7 @@ class RawTeamsClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[GetTeamResponse]:
         """
-        Create a new team or update an existing one using the provided TeamManifest. Matching is by name — if the name matches an existing team it is updated, otherwise a new one is created.
+        Create a new team or update an existing one using the provided TeamManifest. Matching is by name — if the name matches an existing team it is updated, otherwise a new one is created. For SCIM-managed teams, members cannot be changed via apply; other manifest fields can.
 
         Parameters
         ----------
@@ -223,7 +228,7 @@ class RawTeamsClient:
             Number of items per page
 
         filter : typing.Optional[str]
-            JSON string: structured filter tree (AND/OR groups, column leaves on `email` and `userId`).
+            JSON string. Group: {"op":"and"|"or","values":[...]} (lowercase op). Field leaf: {"field":"<field>","op":"<OPERATOR>","value":...} with operators such as EQUAL, IN or STRING_CONTAINS. json_map leaf: {"kind":"json_map","column":"manifest","path":[...],"key":"<key>","op":"EQUAL","value":...}. Fields: `email`, `userId`.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -295,6 +300,156 @@ class RawTeamsClient:
             )
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
+    def add_members(
+        self, id: str, *, emails: typing.Sequence[str], request_options: typing.Optional[RequestOptions] = None
+    ) -> HttpResponse[AddTeamMembersResponse]:
+        """
+        Add users to a team by email. Existing members are preserved.
+
+        Parameters
+        ----------
+        id : str
+            System-generated team ID.
+
+        emails : typing.Sequence[str]
+            Email addresses of the users to add to the team. Existing members are preserved.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[AddTeamMembersResponse]
+            Team members added successfully.
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            f"api/svc/v1/teams/{encode_path_param(id)}/members",
+            method="PUT",
+            json={
+                "emails": emails,
+            },
+            headers={
+                "content-type": "application/json",
+            },
+            request_options=request_options,
+            omit=OMIT,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    AddTeamMembersResponse,
+                    parse_obj_as(
+                        type_=AddTeamMembersResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpError,
+                        parse_obj_as(
+                            type_=HttpError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    def remove_members(
+        self, id: str, *, emails: typing.Sequence[str], request_options: typing.Optional[RequestOptions] = None
+    ) -> HttpResponse[RemoveTeamMembersResponse]:
+        """
+        Remove users from a team by email.
+
+        Parameters
+        ----------
+        id : str
+            System-generated team ID.
+
+        emails : typing.Sequence[str]
+            Email addresses of the users to remove from the team.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[RemoveTeamMembersResponse]
+            Members removed successfully.
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            f"api/svc/v1/teams/{encode_path_param(id)}/members",
+            method="DELETE",
+            json={
+                "emails": emails,
+            },
+            headers={
+                "content-type": "application/json",
+            },
+            request_options=request_options,
+            omit=OMIT,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    RemoveTeamMembersResponse,
+                    parse_obj_as(
+                        type_=RemoveTeamMembersResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpError,
+                        parse_obj_as(
+                            type_=HttpError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
     def list_managers(
         self,
         id: str,
@@ -319,7 +474,7 @@ class RawTeamsClient:
             Number of items per page
 
         filter : typing.Optional[str]
-            JSON string: structured filter tree (AND/OR groups, column leaves on `email` and `userId`).
+            JSON string. Group: {"op":"and"|"or","values":[...]} (lowercase op). Field leaf: {"field":"<field>","op":"<OPERATOR>","value":...} with operators such as EQUAL, IN or STRING_CONTAINS. json_map leaf: {"kind":"json_map","column":"manifest","path":[...],"key":"<key>","op":"EQUAL","value":...}. Fields: `email`, `userId`.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -391,14 +546,242 @@ class RawTeamsClient:
             )
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
-    def get(self, id: str, *, request_options: typing.Optional[RequestOptions] = None) -> HttpResponse[GetTeamResponse]:
+    def add_managers(
+        self, id: str, *, emails: typing.Sequence[str], request_options: typing.Optional[RequestOptions] = None
+    ) -> HttpResponse[AddTeamManagersResponse]:
         """
-        Get a single team by its ID.
+        Add users as team managers by email. Existing managers are preserved. Allowed even when the team is SCIM-managed.
 
         Parameters
         ----------
         id : str
             System-generated team ID.
+
+        emails : typing.Sequence[str]
+            Email addresses of the users to add as team managers. Existing managers are preserved.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[AddTeamManagersResponse]
+            Team managers added successfully.
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            f"api/svc/v1/teams/{encode_path_param(id)}/managers",
+            method="PUT",
+            json={
+                "emails": emails,
+            },
+            headers={
+                "content-type": "application/json",
+            },
+            request_options=request_options,
+            omit=OMIT,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    AddTeamManagersResponse,
+                    parse_obj_as(
+                        type_=AddTeamManagersResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpError,
+                        parse_obj_as(
+                            type_=HttpError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpError,
+                        parse_obj_as(
+                            type_=HttpError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    def remove_managers(
+        self, id: str, *, emails: typing.Sequence[str], request_options: typing.Optional[RequestOptions] = None
+    ) -> HttpResponse[RemoveTeamManagersResponse]:
+        """
+        Remove users as team managers by email. Allowed even when the team is SCIM-managed.
+
+        Parameters
+        ----------
+        id : str
+            System-generated team ID.
+
+        emails : typing.Sequence[str]
+            Email addresses of the users to remove as team managers.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[RemoveTeamManagersResponse]
+            Team managers removed successfully.
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            f"api/svc/v1/teams/{encode_path_param(id)}/managers",
+            method="DELETE",
+            json={
+                "emails": emails,
+            },
+            headers={
+                "content-type": "application/json",
+            },
+            request_options=request_options,
+            omit=OMIT,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    RemoveTeamManagersResponse,
+                    parse_obj_as(
+                        type_=RemoveTeamManagersResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpError,
+                        parse_obj_as(
+                            type_=HttpError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    def generate_manifest(
+        self, id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> HttpResponse[GenerateTeamManifestResponse]:
+        """
+        Generate a TeamManifest for YAML export from the stored team manifest plus live members (teams_users) and managers (auth grants). For SCIM-managed teams, members are omitted so re-applying the YAML does not fail. Read-only; does not persist membership.
+
+        Parameters
+        ----------
+        id : str
+            System-generated team ID.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[GenerateTeamManifestResponse]
+            Team manifest with live members (omitted for SCIM-managed teams) and managers.
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            f"api/svc/v1/teams/{encode_path_param(id)}/generate-manifest",
+            method="GET",
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    GenerateTeamManifestResponse,
+                    parse_obj_as(
+                        type_=GenerateTeamManifestResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    def get(
+        self,
+        id: str,
+        *,
+        include_members: typing.Optional[bool] = True,
+        include_managers: typing.Optional[bool] = True,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> HttpResponse[GetTeamResponse]:
+        """
+        Get a single team by its ID. Set includeMembers=false to omit live members, or includeManagers=false to omit live managers.
+
+        Parameters
+        ----------
+        id : str
+            System-generated team ID.
+
+        include_members : typing.Optional[bool]
+            Whether to include live team members in the response. Defaults to true when omitted. Set to false to omit members.
+
+        include_managers : typing.Optional[bool]
+            Whether to include live team managers in the response. Defaults to true when omitted. Set to false to omit managers.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -411,6 +794,10 @@ class RawTeamsClient:
         _response = self._client_wrapper.httpx_client.request(
             f"api/svc/v1/teams/{encode_path_param(id)}",
             method="GET",
+            params={
+                "includeMembers": include_members,
+                "includeManagers": include_managers,
+            },
             request_options=request_options,
         )
         try:
@@ -670,7 +1057,7 @@ class AsyncRawTeamsClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[GetTeamResponse]:
         """
-        Create a new team or update an existing one using the provided TeamManifest. Matching is by name — if the name matches an existing team it is updated, otherwise a new one is created.
+        Create a new team or update an existing one using the provided TeamManifest. Matching is by name — if the name matches an existing team it is updated, otherwise a new one is created. For SCIM-managed teams, members cannot be changed via apply; other manifest fields can.
 
         Parameters
         ----------
@@ -768,7 +1155,7 @@ class AsyncRawTeamsClient:
             Number of items per page
 
         filter : typing.Optional[str]
-            JSON string: structured filter tree (AND/OR groups, column leaves on `email` and `userId`).
+            JSON string. Group: {"op":"and"|"or","values":[...]} (lowercase op). Field leaf: {"field":"<field>","op":"<OPERATOR>","value":...} with operators such as EQUAL, IN or STRING_CONTAINS. json_map leaf: {"kind":"json_map","column":"manifest","path":[...],"key":"<key>","op":"EQUAL","value":...}. Fields: `email`, `userId`.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -843,6 +1230,156 @@ class AsyncRawTeamsClient:
             )
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
+    async def add_members(
+        self, id: str, *, emails: typing.Sequence[str], request_options: typing.Optional[RequestOptions] = None
+    ) -> AsyncHttpResponse[AddTeamMembersResponse]:
+        """
+        Add users to a team by email. Existing members are preserved.
+
+        Parameters
+        ----------
+        id : str
+            System-generated team ID.
+
+        emails : typing.Sequence[str]
+            Email addresses of the users to add to the team. Existing members are preserved.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[AddTeamMembersResponse]
+            Team members added successfully.
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            f"api/svc/v1/teams/{encode_path_param(id)}/members",
+            method="PUT",
+            json={
+                "emails": emails,
+            },
+            headers={
+                "content-type": "application/json",
+            },
+            request_options=request_options,
+            omit=OMIT,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    AddTeamMembersResponse,
+                    parse_obj_as(
+                        type_=AddTeamMembersResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpError,
+                        parse_obj_as(
+                            type_=HttpError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    async def remove_members(
+        self, id: str, *, emails: typing.Sequence[str], request_options: typing.Optional[RequestOptions] = None
+    ) -> AsyncHttpResponse[RemoveTeamMembersResponse]:
+        """
+        Remove users from a team by email.
+
+        Parameters
+        ----------
+        id : str
+            System-generated team ID.
+
+        emails : typing.Sequence[str]
+            Email addresses of the users to remove from the team.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[RemoveTeamMembersResponse]
+            Members removed successfully.
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            f"api/svc/v1/teams/{encode_path_param(id)}/members",
+            method="DELETE",
+            json={
+                "emails": emails,
+            },
+            headers={
+                "content-type": "application/json",
+            },
+            request_options=request_options,
+            omit=OMIT,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    RemoveTeamMembersResponse,
+                    parse_obj_as(
+                        type_=RemoveTeamMembersResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpError,
+                        parse_obj_as(
+                            type_=HttpError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
     async def list_managers(
         self,
         id: str,
@@ -867,7 +1404,7 @@ class AsyncRawTeamsClient:
             Number of items per page
 
         filter : typing.Optional[str]
-            JSON string: structured filter tree (AND/OR groups, column leaves on `email` and `userId`).
+            JSON string. Group: {"op":"and"|"or","values":[...]} (lowercase op). Field leaf: {"field":"<field>","op":"<OPERATOR>","value":...} with operators such as EQUAL, IN or STRING_CONTAINS. json_map leaf: {"kind":"json_map","column":"manifest","path":[...],"key":"<key>","op":"EQUAL","value":...}. Fields: `email`, `userId`.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -942,16 +1479,242 @@ class AsyncRawTeamsClient:
             )
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
-    async def get(
-        self, id: str, *, request_options: typing.Optional[RequestOptions] = None
-    ) -> AsyncHttpResponse[GetTeamResponse]:
+    async def add_managers(
+        self, id: str, *, emails: typing.Sequence[str], request_options: typing.Optional[RequestOptions] = None
+    ) -> AsyncHttpResponse[AddTeamManagersResponse]:
         """
-        Get a single team by its ID.
+        Add users as team managers by email. Existing managers are preserved. Allowed even when the team is SCIM-managed.
 
         Parameters
         ----------
         id : str
             System-generated team ID.
+
+        emails : typing.Sequence[str]
+            Email addresses of the users to add as team managers. Existing managers are preserved.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[AddTeamManagersResponse]
+            Team managers added successfully.
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            f"api/svc/v1/teams/{encode_path_param(id)}/managers",
+            method="PUT",
+            json={
+                "emails": emails,
+            },
+            headers={
+                "content-type": "application/json",
+            },
+            request_options=request_options,
+            omit=OMIT,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    AddTeamManagersResponse,
+                    parse_obj_as(
+                        type_=AddTeamManagersResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpError,
+                        parse_obj_as(
+                            type_=HttpError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpError,
+                        parse_obj_as(
+                            type_=HttpError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    async def remove_managers(
+        self, id: str, *, emails: typing.Sequence[str], request_options: typing.Optional[RequestOptions] = None
+    ) -> AsyncHttpResponse[RemoveTeamManagersResponse]:
+        """
+        Remove users as team managers by email. Allowed even when the team is SCIM-managed.
+
+        Parameters
+        ----------
+        id : str
+            System-generated team ID.
+
+        emails : typing.Sequence[str]
+            Email addresses of the users to remove as team managers.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[RemoveTeamManagersResponse]
+            Team managers removed successfully.
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            f"api/svc/v1/teams/{encode_path_param(id)}/managers",
+            method="DELETE",
+            json={
+                "emails": emails,
+            },
+            headers={
+                "content-type": "application/json",
+            },
+            request_options=request_options,
+            omit=OMIT,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    RemoveTeamManagersResponse,
+                    parse_obj_as(
+                        type_=RemoveTeamManagersResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpError,
+                        parse_obj_as(
+                            type_=HttpError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    async def generate_manifest(
+        self, id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> AsyncHttpResponse[GenerateTeamManifestResponse]:
+        """
+        Generate a TeamManifest for YAML export from the stored team manifest plus live members (teams_users) and managers (auth grants). For SCIM-managed teams, members are omitted so re-applying the YAML does not fail. Read-only; does not persist membership.
+
+        Parameters
+        ----------
+        id : str
+            System-generated team ID.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[GenerateTeamManifestResponse]
+            Team manifest with live members (omitted for SCIM-managed teams) and managers.
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            f"api/svc/v1/teams/{encode_path_param(id)}/generate-manifest",
+            method="GET",
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    GenerateTeamManifestResponse,
+                    parse_obj_as(
+                        type_=GenerateTeamManifestResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    async def get(
+        self,
+        id: str,
+        *,
+        include_members: typing.Optional[bool] = True,
+        include_managers: typing.Optional[bool] = True,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> AsyncHttpResponse[GetTeamResponse]:
+        """
+        Get a single team by its ID. Set includeMembers=false to omit live members, or includeManagers=false to omit live managers.
+
+        Parameters
+        ----------
+        id : str
+            System-generated team ID.
+
+        include_members : typing.Optional[bool]
+            Whether to include live team members in the response. Defaults to true when omitted. Set to false to omit members.
+
+        include_managers : typing.Optional[bool]
+            Whether to include live team managers in the response. Defaults to true when omitted. Set to false to omit managers.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -964,6 +1727,10 @@ class AsyncRawTeamsClient:
         _response = await self._client_wrapper.httpx_client.request(
             f"api/svc/v1/teams/{encode_path_param(id)}",
             method="GET",
+            params={
+                "includeMembers": include_members,
+                "includeManagers": include_managers,
+            },
             request_options=request_options,
         )
         try:

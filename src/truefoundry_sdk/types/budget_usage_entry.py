@@ -22,7 +22,7 @@ class BudgetUsageEntry(UniversalBaseModel):
 
     team_name: typing.Optional[str] = pydantic.Field(default=None)
     """
-    Team that owns the budget; null for tenant-budget-config.
+    Team that owns the budget; null for tenant-budget-config and user-budget-config.
     """
 
     applies_to: str = pydantic.Field()

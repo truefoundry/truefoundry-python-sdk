@@ -4,5 +4,6 @@ import typing
 
 from .team_budget_config import TeamBudgetConfig
 from .tenant_budget_config import TenantBudgetConfig
+from .user_budget_config import UserBudgetConfig
 
-GatewayBudgetManifest = typing.Union[TenantBudgetConfig, TeamBudgetConfig]
+GatewayBudgetManifest = typing.Union[TenantBudgetConfig, TeamBudgetConfig, UserBudgetConfig]

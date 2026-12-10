@@ -16,8 +16,10 @@ class NvidiaMiggpuProfile(enum.StrEnum):
     A100 80 GB / H100 80 GB - [1g.10gb, 1g.20gb, 2g.20gb, 3g.40gb, 4g.40gb, 7g.80gb]
     H100 94 GB - [1g.12gb, 1g.24gb, 2g.24gb, 3g.47gb, 4g.47gb, 7g.94gb]
     H100 96 GB - [1g.12gb, 1g.24gb, 2g.24gb, 3g.48gb, 4g.48gb, 7g.96gb]
-    H200 141 GB - [1g.18gb, 1g.35gb, 2g.35gb, 3g.71gb, 4g.71gb]
+    H200 141 GB - [1g.18gb, 1g.35gb, 2g.35gb, 3g.71gb, 4g.71gb, 7g.141gb]
     B200 180 GB - [1g.23gb, 1g.45gb, 2g.45gb, 3g.90gb, 4g.90gb, 7g.180gb]
+    RTX PRO 6000 96 GB - [1g.24gb, 2g.48gb, 4g.96gb]
+    RTX PRO 4500 32 GB - [1g.16gb, 2g.32gb]
     """
 
     ONE_G6GB = "1g.6gb"
@@ -38,6 +40,10 @@ class NvidiaMiggpuProfile(enum.StrEnum):
     FOUR_G47GB = "4g.47gb"
     THREE_G48GB = "3g.48gb"
     FOUR_G48GB = "4g.48gb"
+    TWO_G48GB = "2g.48gb"
+    FOUR_G96GB = "4g.96gb"
+    ONE_G16GB = "1g.16gb"
+    TWO_G32GB = "2g.32gb"
     ONE_G18GB = "1g.18gb"
     ONE_G35GB = "1g.35gb"
     TWO_G35GB = "2g.35gb"
@@ -53,6 +59,7 @@ class NvidiaMiggpuProfile(enum.StrEnum):
     SEVEN_G80GB = "7g.80gb"
     SEVEN_G94GB = "7g.94gb"
     SEVEN_G96GB = "7g.96gb"
+    SEVEN_G141GB = "7g.141gb"
     SEVEN_G180GB = "7g.180gb"
     _UNKNOWN = "__NVIDIAMIGGPUPROFILE_UNKNOWN__"
     """
@@ -85,6 +92,10 @@ class NvidiaMiggpuProfile(enum.StrEnum):
         four_g47gb: typing.Callable[[], T_Result],
         three_g48gb: typing.Callable[[], T_Result],
         four_g48gb: typing.Callable[[], T_Result],
+        two_g48gb: typing.Callable[[], T_Result],
+        four_g96gb: typing.Callable[[], T_Result],
+        one_g16gb: typing.Callable[[], T_Result],
+        two_g32gb: typing.Callable[[], T_Result],
         one_g18gb: typing.Callable[[], T_Result],
         one_g35gb: typing.Callable[[], T_Result],
         two_g35gb: typing.Callable[[], T_Result],
@@ -100,6 +111,7 @@ class NvidiaMiggpuProfile(enum.StrEnum):
         seven_g80gb: typing.Callable[[], T_Result],
         seven_g94gb: typing.Callable[[], T_Result],
         seven_g96gb: typing.Callable[[], T_Result],
+        seven_g141gb: typing.Callable[[], T_Result],
         seven_g180gb: typing.Callable[[], T_Result],
         _unknown_member: typing.Callable[[str], T_Result],
     ) -> T_Result:
@@ -139,6 +151,14 @@ class NvidiaMiggpuProfile(enum.StrEnum):
             return three_g48gb()
         if self is NvidiaMiggpuProfile.FOUR_G48GB:
             return four_g48gb()
+        if self is NvidiaMiggpuProfile.TWO_G48GB:
+            return two_g48gb()
+        if self is NvidiaMiggpuProfile.FOUR_G96GB:
+            return four_g96gb()
+        if self is NvidiaMiggpuProfile.ONE_G16GB:
+            return one_g16gb()
+        if self is NvidiaMiggpuProfile.TWO_G32GB:
+            return two_g32gb()
         if self is NvidiaMiggpuProfile.ONE_G18GB:
             return one_g18gb()
         if self is NvidiaMiggpuProfile.ONE_G35GB:
@@ -169,6 +189,8 @@ class NvidiaMiggpuProfile(enum.StrEnum):
             return seven_g94gb()
         if self is NvidiaMiggpuProfile.SEVEN_G96GB:
             return seven_g96gb()
+        if self is NvidiaMiggpuProfile.SEVEN_G141GB:
+            return seven_g141gb()
         if self is NvidiaMiggpuProfile.SEVEN_G180GB:
             return seven_g180gb()
         return _unknown_member(self._value_)

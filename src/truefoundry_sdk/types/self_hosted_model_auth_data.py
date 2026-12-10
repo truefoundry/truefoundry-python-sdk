@@ -4,5 +4,6 @@ import typing
 
 from .custom_basic_auth import CustomBasicAuth
 from .custom_bearer_auth import CustomBearerAuth
+from .custom_client_authorization_passthrough import CustomClientAuthorizationPassthrough
 
-SelfHostedModelAuthData = typing.Union[CustomBasicAuth, CustomBearerAuth]
+SelfHostedModelAuthData = typing.Union[CustomBasicAuth, CustomBearerAuth, CustomClientAuthorizationPassthrough]

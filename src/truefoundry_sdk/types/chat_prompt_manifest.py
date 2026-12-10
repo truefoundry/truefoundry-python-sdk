@@ -7,12 +7,10 @@ from ..core.pydantic_utilities import IS_PYDANTIC_V2
 from .base_artifact_version import BaseArtifactVersion
 from .chat_message_turn import ChatMessageTurn
 from .chat_prompt_manifest_cache_config import ChatPromptManifestCacheConfig
-from .chat_prompt_manifest_mcp_servers_item import ChatPromptManifestMcpServersItem
 from .chat_prompt_manifest_response_format import ChatPromptManifestResponseFormat
 from .chat_prompt_manifest_routing_config import ChatPromptManifestRoutingConfig
 from .guardrails import Guardrails
 from .logging_config import LoggingConfig
-from .mcp_server_tool_details import McpServerToolDetails
 from .model_configuration import ModelConfiguration
 from .sub_agent import SubAgent
 from .tool_schema import ToolSchema
@@ -54,11 +52,6 @@ class ChatPromptManifest(BaseArtifactVersion):
     List of tools to be used in the chat prompt
     """
 
-    mcp_servers: typing.Optional[typing.List[ChatPromptManifestMcpServersItem]] = pydantic.Field(default=None)
-    """
-    A list of MCP servers FQNs or URLs and their tools
-    """
-
     guardrails: typing.Optional[Guardrails] = None
     response_format: typing.Optional[ChatPromptManifestResponseFormat] = pydantic.Field(default=None)
     """
@@ -73,11 +66,6 @@ class ChatPromptManifest(BaseArtifactVersion):
     cache_config: typing.Optional[ChatPromptManifestCacheConfig] = pydantic.Field(default=None)
     """
     Cache configuration for the chat prompt
-    """
-
-    tool_call_to_mcp_mapping: typing.Optional[typing.Dict[str, McpServerToolDetails]] = pydantic.Field(default=None)
-    """
-    Mapping of tool calls to MCP server integration IDs and tool names
     """
 
     logging_config: typing.Optional[LoggingConfig] = None

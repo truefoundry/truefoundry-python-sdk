@@ -32,7 +32,7 @@ class RawAlertsClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[GetAlertsResponse]:
         """
-        Get alerts for a given application or cluster filtered by start and end timestamp
+        Get autopilot alerts for a given application or cluster filtered by start and end timestamp. Use as an early signal while debugging a deployment; corroborate with pods, events, logs and metrics.
 
         Parameters
         ----------
@@ -128,7 +128,7 @@ class AsyncRawAlertsClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[GetAlertsResponse]:
         """
-        Get alerts for a given application or cluster filtered by start and end timestamp
+        Get autopilot alerts for a given application or cluster filtered by start and end timestamp. Use as an early signal while debugging a deployment; corroborate with pods, events, logs and metrics.
 
         Parameters
         ----------

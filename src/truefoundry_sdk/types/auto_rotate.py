@@ -13,7 +13,7 @@ class AutoRotate(UniversalBaseModel):
 
     auto_rotate_interval: int = pydantic.Field(default=360)
     """
-    Rotation Interval in days after which the token will be rotated. Minimum value is 30.
+    Rotation Interval in days after which the token will be rotated. Minimum value is 2.
     """
 
     grace_period: int = pydantic.Field(default=30)

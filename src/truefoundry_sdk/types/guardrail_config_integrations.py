@@ -8,6 +8,7 @@ from .azure_content_safety_guardrail_config import AzureContentSafetyGuardrailCo
 from .azure_pii_guardrail_config import AzurePiiGuardrailConfig
 from .azure_prompt_shield_guardrail_config import AzurePromptShieldGuardrailConfig
 from .calypso_ai_guardrail_config import CalypsoAiGuardrailConfig
+from .cato_networks_guardrail_config import CatoNetworksGuardrailConfig
 from .cedar_guardrail_config import CedarGuardrailConfig
 from .cisco_ai_defense_guardrail_config import CiscoAiDefenseGuardrailConfig
 from .code_safety_linter_guardrail_config import CodeSafetyLinterGuardrailConfig
@@ -15,8 +16,10 @@ from .crowd_strike_aidr_guardrail_config import CrowdStrikeAidrGuardrailConfig
 from .custom_guardrail_config import CustomGuardrailConfig
 from .enkrypt_ai_guardrail_config import EnkryptAiGuardrailConfig
 from .fiddler_guardrail_config import FiddlerGuardrailConfig
+from .fireworks_guardrail_config import FireworksGuardrailConfig
 from .google_model_armor_guardrail_config import GoogleModelArmorGuardrailConfig
 from .gray_swan_cygnal_guardrail_config import GraySwanCygnalGuardrailConfig
+from .hidden_layer_guardrail_config import HiddenLayerGuardrailConfig
 from .noma_security_guardrail_config import NomaSecurityGuardrailConfig
 from .opa_guardrail_config import OpaGuardrailConfig
 from .open_ai_moderations_guardrail_config import OpenAiModerationsGuardrailConfig
@@ -26,10 +29,14 @@ from .regex_guardrail_config import RegexGuardrailConfig
 from .secret_detection_guardrail_config import SecretDetectionGuardrailConfig
 from .sql_sanitizer_guardrail_config import SqlSanitizerGuardrailConfig
 from .tfy_content_moderation_guardrail_config import TfyContentModerationGuardrailConfig
+from .tfy_content_moderation_paid_guardrail_config import TfyContentModerationPaidGuardrailConfig
 from .tfy_metadata_guardrail_config import TfyMetadataGuardrailConfig
 from .tfy_pii_guardrail_config import TfyPiiGuardrailConfig
+from .tfy_pii_paid_guardrail_config import TfyPiiPaidGuardrailConfig
 from .tfy_prompt_injection_guardrail_config import TfyPromptInjectionGuardrailConfig
+from .tfy_prompt_injection_paid_guardrail_config import TfyPromptInjectionPaidGuardrailConfig
 from .troj_ai_guardrail_config import TrojAiGuardrailConfig
+from .zscaler_ai_guard_guardrail_config import ZscalerAiGuardGuardrailConfig
 
 GuardrailConfigIntegrations = typing.Union[
     OpenAiModerationsGuardrailConfig,
@@ -51,13 +58,20 @@ GuardrailConfigIntegrations = typing.Union[
     TfyContentModerationGuardrailConfig,
     TfyPiiGuardrailConfig,
     TfyPromptInjectionGuardrailConfig,
+    TfyContentModerationPaidGuardrailConfig,
+    TfyPiiPaidGuardrailConfig,
+    TfyPromptInjectionPaidGuardrailConfig,
     TfyMetadataGuardrailConfig,
     CedarGuardrailConfig,
     OpaGuardrailConfig,
     GoogleModelArmorGuardrailConfig,
     GraySwanCygnalGuardrailConfig,
+    CatoNetworksGuardrailConfig,
     NomaSecurityGuardrailConfig,
     CalypsoAiGuardrailConfig,
     AktoGuardrailConfig,
     TrojAiGuardrailConfig,
+    HiddenLayerGuardrailConfig,
+    FireworksGuardrailConfig,
+    ZscalerAiGuardGuardrailConfig,
 ]

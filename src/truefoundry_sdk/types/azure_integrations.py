@@ -7,7 +7,15 @@ from .azure_blob_storage import AzureBlobStorage
 from .azure_container_registry import AzureContainerRegistry
 from .azure_repos_integration import AzureReposIntegration
 from .azure_vault import AzureVault
+from .microsoft_copilot_studio import MicrosoftCopilotStudio
+from .microsoft_foundry import MicrosoftFoundry
 
 AzureIntegrations = typing.Union[
-    AzureAksIntegration, AzureContainerRegistry, AzureBlobStorage, AzureVault, AzureReposIntegration
+    AzureAksIntegration,
+    AzureContainerRegistry,
+    AzureBlobStorage,
+    AzureVault,
+    AzureReposIntegration,
+    MicrosoftCopilotStudio,
+    MicrosoftFoundry,
 ]

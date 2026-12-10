@@ -10,6 +10,7 @@ T_Result = typing.TypeVar("T_Result")
 class ListGatewayBudgetsRequestType(enum.StrEnum):
     TENANT_BUDGET_CONFIG = "tenant-budget-config"
     TEAM_BUDGET_CONFIG = "team-budget-config"
+    USER_BUDGET_CONFIG = "user-budget-config"
     _UNKNOWN = "__LISTGATEWAYBUDGETSREQUESTTYPE_UNKNOWN__"
     """
     This member is used for forward compatibility. If the value is not recognized by the enum, it will be stored here, and the raw value is accessible through `.value`.
@@ -25,10 +26,13 @@ class ListGatewayBudgetsRequestType(enum.StrEnum):
         self,
         tenant_budget_config: typing.Callable[[], T_Result],
         team_budget_config: typing.Callable[[], T_Result],
+        user_budget_config: typing.Callable[[], T_Result],
         _unknown_member: typing.Callable[[str], T_Result],
     ) -> T_Result:
         if self is ListGatewayBudgetsRequestType.TENANT_BUDGET_CONFIG:
             return tenant_budget_config()
         if self is ListGatewayBudgetsRequestType.TEAM_BUDGET_CONFIG:
             return team_budget_config()
+        if self is ListGatewayBudgetsRequestType.USER_BUDGET_CONFIG:
+            return user_budget_config()
         return _unknown_member(self._value_)

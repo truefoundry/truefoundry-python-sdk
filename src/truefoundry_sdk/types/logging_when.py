@@ -14,6 +14,7 @@ class LoggingWhen(UniversalBaseModel):
 
     subjects: typing.Optional[InNotIn] = None
     models: typing.Optional[InNotIn] = None
+    mcp_servers: typing.Optional[InNotIn] = None
     metadata: typing.Optional[typing.Dict[str, str]] = pydantic.Field(default=None)
     """
     Metadata key-value pairs this config applies to (exact match)

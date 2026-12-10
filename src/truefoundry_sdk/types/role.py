@@ -9,6 +9,7 @@ from ..core.serialization import FieldMetadata
 from .permission_set_v2 import PermissionSetV2
 from .role_manifest import RoleManifest
 from .role_resource_type import RoleResourceType
+from .role_role_type import RoleRoleType
 
 
 class Role(UniversalBaseModel):
@@ -67,6 +68,15 @@ class Role(UniversalBaseModel):
     ] = None
     """
     Permission sets defining the actions this role grants.
+    """
+
+    role_type: typing_extensions.Annotated[
+        RoleRoleType,
+        FieldMetadata(alias="roleType"),
+        pydantic.Field(alias="roleType", description="Whether this role is a platform DEFAULT role or a CUSTOM role."),
+    ]
+    """
+    Whether this role is a platform DEFAULT role or a CUSTOM role.
     """
 
     is_editable: typing_extensions.Annotated[

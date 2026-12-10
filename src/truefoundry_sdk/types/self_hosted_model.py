@@ -5,10 +5,11 @@ import typing
 import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from .custom_tls_settings import CustomTlsSettings
-from .model_cost_metric import ModelCostMetric
 from .model_type import ModelType
 from .self_hosted_model_auth_data import SelfHostedModelAuthData
+from .self_hosted_model_cost_metric import SelfHostedModelCostMetric
 from .self_hosted_model_model_server import SelfHostedModelModelServer
+from .self_hosted_model_reasoning_effort import SelfHostedModelReasoningEffort
 
 
 class SelfHostedModel(UniversalBaseModel):
@@ -53,6 +54,18 @@ class SelfHostedModel(UniversalBaseModel):
     Specify the type of the model
     """
 
+    supported_reasoning_efforts: typing.Optional[typing.List[SelfHostedModelReasoningEffort]] = pydantic.Field(
+        default=None
+    )
+    """
+    Reasoning effort values the model accepts. A requested value outside this list is mapped to the nearest supported value. Leave empty to forward the requested value as is.
+    """
+
+    context_window: typing.Optional[int] = pydantic.Field(default=None)
+    """
+    Maximum number of tokens the model can hold in its context at once
+    """
+
     tls_settings: typing.Optional[CustomTlsSettings] = None
     auth_data: typing.Optional[SelfHostedModelAuthData] = pydantic.Field(default=None)
     """
@@ -64,7 +77,7 @@ class SelfHostedModel(UniversalBaseModel):
     Self Hosted Model headers for the integration. Forwarded to the provider as is. For example: `{"Authorization": "APIKey <token>"}`
     """
 
-    cost: typing.Optional[ModelCostMetric] = None
+    cost: typing.Optional[SelfHostedModelCostMetric] = None
     authorized_subjects: typing.Optional[typing.List[str]] = pydantic.Field(default=None)
     """
     List of subjects that are authorized to access this integration. List of user fqn in format <user_type>:<username>.

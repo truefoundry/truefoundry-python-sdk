@@ -16,6 +16,7 @@ class PortAppProtocol(enum.StrEnum):
     """
 
     HTTP = "http"
+    HTTPS = "https"
     GRPC = "grpc"
     TCP = "tcp"
     _UNKNOWN = "__PORTAPPPROTOCOL_UNKNOWN__"
@@ -32,12 +33,15 @@ class PortAppProtocol(enum.StrEnum):
     def visit(
         self,
         http: typing.Callable[[], T_Result],
+        https: typing.Callable[[], T_Result],
         grpc: typing.Callable[[], T_Result],
         tcp: typing.Callable[[], T_Result],
         _unknown_member: typing.Callable[[str], T_Result],
     ) -> T_Result:
         if self is PortAppProtocol.HTTP:
             return http()
+        if self is PortAppProtocol.HTTPS:
+            return https()
         if self is PortAppProtocol.GRPC:
             return grpc()
         if self is PortAppProtocol.TCP:

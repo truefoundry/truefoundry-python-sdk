@@ -27,6 +27,17 @@ class Jwt(UniversalBaseModel):
     updated_at: typing_extensions.Annotated[
         dt.datetime, FieldMetadata(alias="updatedAt"), pydantic.Field(alias="updatedAt")
     ]
+    last_accessed_at: typing_extensions.Annotated[
+        typing.Optional[dt.datetime],
+        FieldMetadata(alias="lastAccessedAt"),
+        pydantic.Field(
+            alias="lastAccessedAt",
+            description="Last authentication time for this specific token. Null until the first access event lands.",
+        ),
+    ] = None
+    """
+    Last authentication time for this specific token. Null until the first access event lands.
+    """
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow")  # type: ignore # Pydantic v2

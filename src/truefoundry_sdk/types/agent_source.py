@@ -2,7 +2,57 @@
 
 import typing
 
-from .hosted_a2a_agent import HostedA2AAgent
-from .prompt_source import PromptSource
+from ..core import enum
 
-AgentSource = typing.Union[PromptSource, HostedA2AAgent]
+T_Result = typing.TypeVar("T_Result")
+
+
+class AgentSource(enum.StrEnum):
+    """
+    Where the agent originated from. Distinct from the legacy manifest `source` object.
+    """
+
+    TRUEFOUNDRY = "truefoundry"
+    TRUEFORGE = "trueforge"
+    AWS_AGENTCORE_RUNTIME = "aws-agentcore-runtime"
+    AWS_AGENTCORE_HARNESS = "aws-agentcore-harness"
+    MICROSOFT_COPILOT_STUDIO = "microsoft-copilot-studio"
+    MICROSOFT_FOUNDRY = "microsoft-foundry"
+    SNOWFLAKE_CORTEX_AGENT = "snowflake-cortex-agent"
+    _UNKNOWN = "__AGENTSOURCE_UNKNOWN__"
+    """
+    This member is used for forward compatibility. If the value is not recognized by the enum, it will be stored here, and the raw value is accessible through `.value`.
+    """
+
+    @classmethod
+    def _missing_(cls, value: typing.Any) -> "AgentSource":
+        unknown = cls._UNKNOWN
+        unknown._value_ = value
+        return unknown
+
+    def visit(
+        self,
+        truefoundry: typing.Callable[[], T_Result],
+        trueforge: typing.Callable[[], T_Result],
+        aws_agentcore_runtime: typing.Callable[[], T_Result],
+        aws_agentcore_harness: typing.Callable[[], T_Result],
+        microsoft_copilot_studio: typing.Callable[[], T_Result],
+        microsoft_foundry: typing.Callable[[], T_Result],
+        snowflake_cortex_agent: typing.Callable[[], T_Result],
+        _unknown_member: typing.Callable[[str], T_Result],
+    ) -> T_Result:
+        if self is AgentSource.TRUEFOUNDRY:
+            return truefoundry()
+        if self is AgentSource.TRUEFORGE:
+            return trueforge()
+        if self is AgentSource.AWS_AGENTCORE_RUNTIME:
+            return aws_agentcore_runtime()
+        if self is AgentSource.AWS_AGENTCORE_HARNESS:
+            return aws_agentcore_harness()
+        if self is AgentSource.MICROSOFT_COPILOT_STUDIO:
+            return microsoft_copilot_studio()
+        if self is AgentSource.MICROSOFT_FOUNDRY:
+            return microsoft_foundry()
+        if self is AgentSource.SNOWFLAKE_CORTEX_AGENT:
+            return snowflake_cortex_agent()
+        return _unknown_member(self._value_)

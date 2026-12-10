@@ -6,7 +6,9 @@ from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.pagination import AsyncPager, SyncPager
 from ..core.request_options import RequestOptions
 from ..types.agent import Agent
-from ..types.agent_manifest import AgentManifest
+from ..types.agent_manifest_v2 import AgentManifestV2
+from ..types.agent_state import AgentState
+from ..types.get_agent_entity_response import GetAgentEntityResponse
 from ..types.get_agent_identity_token_response import GetAgentIdentityTokenResponse
 from ..types.get_agent_response import GetAgentResponse
 from ..types.get_agent_version_response import GetAgentVersionResponse
@@ -41,6 +43,7 @@ class AgentsClient:
         name: typing.Optional[str] = None,
         name_prefix: typing.Optional[str] = None,
         type: typing.Optional[ListAgentsRequestType] = None,
+        filter: typing.Optional[str] = None,
         attributes: typing.Optional[typing.Sequence[str]] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> SyncPager[Agent, ListAgentsResponse]:
@@ -64,6 +67,9 @@ class AgentsClient:
         type : typing.Optional[ListAgentsRequestType]
             Filter by latest manifest discriminator (`remote-agent`, `truefoundry-agent`, or `agent`). NOTE: `agent` is a legacy type and will be removed in the future.
 
+        filter : typing.Optional[str]
+            JSON string. Group: {"op":"and"|"or","values":[...]} (lowercase op). Field leaf: {"field":"<field>","op":"<OPERATOR>","value":...} with operators such as EQUAL, IN or STRING_CONTAINS. json_map leaf: {"kind":"json_map","column":"manifest","path":[...],"key":"<key>","op":"EQUAL","value":...}. Fields: `name`, `source`, `controlMode`, `state`. json_map: `manifest` key `display_name`, `manifest.tags`, `manifest.source` key `type`.
+
         attributes : typing.Optional[typing.Sequence[str]]
             Comma-separated list of attributes to return (e.g. id,name). When provided, only the specified fields are fetched. `id` is always included.
 
@@ -86,12 +92,13 @@ class AgentsClient:
         response = client.agents.list(
             limit=10,
             offset=0,
+            filter='{"op":"and","values":[{"field":"source","op":"EQUAL","value":"truefoundry"}]}',
         )
         for item in response:
-            yield item
+            print(item)
         # alternatively, you can paginate page-by-page
         for page in response.iter_pages():
-            yield page
+            print(page)
         """
         return self._raw_client.list(
             limit=limit,
@@ -99,6 +106,7 @@ class AgentsClient:
             name=name,
             name_prefix=name_prefix,
             type=type,
+            filter=filter,
             attributes=attributes,
             request_options=request_options,
         )
@@ -106,7 +114,7 @@ class AgentsClient:
     def create_or_update(
         self,
         *,
-        manifest: AgentManifest,
+        manifest: AgentManifestV2,
         dry_run: typing.Optional[bool] = False,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> GetAgentVersionResponse:
@@ -115,7 +123,7 @@ class AgentsClient:
 
         Parameters
         ----------
-        manifest : AgentManifest
+        manifest : AgentManifestV2
             Agent Manifest
 
         dry_run : typing.Optional[bool]
@@ -132,9 +140,9 @@ class AgentsClient:
         Examples
         --------
         from truefoundry_sdk import (
+            RemoteAgentProxyViaGatewayConfig,
+            RemoteAgentV2,
             TrueFoundry,
-            TrueFoundryAgentManifest,
-            TrueFoundryAgentModel,
         )
 
         client = TrueFoundry(
@@ -142,11 +150,11 @@ class AgentsClient:
             base_url="https://yourhost.com/path/to/api",
         )
         client.agents.create_or_update(
-            manifest=TrueFoundryAgentManifest(
+            manifest=RemoteAgentV2(
                 name="name",
                 description="description",
-                model=TrueFoundryAgentModel(
-                    name="name",
+                proxy_via_gateway=RemoteAgentProxyViaGatewayConfig(
+                    enabled=True,
                 ),
             ),
         )
@@ -223,7 +231,7 @@ class AgentsClient:
         self, id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> GetAgentIdentityTokenResponse:
         """
-        Returns the stored TrueFoundry-backed token for the agent's linked identity. Only valid for agents whose identity is TrueFoundry-backed. Requires manage access on the agent since the token authenticates as it. Use the create-token endpoint to issue one.
+        Returns the stored TrueFoundry-backed token for the agent's linked identity. Only valid for agents whose identity is TrueFoundry-backed. Refuses when the agent is blocked. Requires manage access on the agent since the token authenticates as it. Use the create-token endpoint to issue one.
 
         Parameters
         ----------
@@ -261,7 +269,7 @@ class AgentsClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> GetAgentIdentityTokenResponse:
         """
-        Issues a new TrueFoundry-backed token for the agent's linked identity. Fails with 409 when a valid token already exists — use the get-token endpoint to retrieve it. An expired token is replaced by a new one. An optional expirationDate (yyyy-mm-dd) sets the token's expiry; the identity manifest is not modified. Requires manage access on the agent since the token authenticates as it.
+        Issues a new TrueFoundry-backed token for the agent's linked identity. Fails with 409 when a valid token already exists — use the get-token endpoint to retrieve it. An expired token is replaced by a new one. An optional expirationDate (yyyy-mm-dd) sets the token's expiry; the identity manifest is not modified. Refuses when the agent is blocked. Requires manage access on the agent since the token authenticates as it.
 
         Parameters
         ----------
@@ -303,7 +311,7 @@ class AgentsClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> GetAgentIdentityTokenResponse:
         """
-        Regenerates the TrueFoundry-backed token for the agent's linked identity. The old token remains valid for the specified grace period. Fails when a previous token is still in its grace window. An optional expirationDate (yyyy-mm-dd) sets the new token's expiry; the identity manifest is not modified. Requires manage access on the agent since the token authenticates as it.
+        Regenerates the TrueFoundry-backed token for the agent's linked identity. The old token remains valid for the specified grace period. Fails when a previous token is still in its grace window. An optional expirationDate (yyyy-mm-dd) sets the new token's expiry; the identity manifest is not modified. Refuses when the agent is blocked. Requires manage access on the agent since the token authenticates as it.
 
         Parameters
         ----------
@@ -345,6 +353,44 @@ class AgentsClient:
         )
         return _response.data
 
+    def update_state(
+        self, id: str, *, state: AgentState, request_options: typing.Optional[RequestOptions] = None
+    ) -> GetAgentEntityResponse:
+        """
+        Update `state` for an agent (`state`: active or blocked).
+
+        Parameters
+        ----------
+        id : str
+            System-generated agent ID.
+
+        state : AgentState
+            Lifecycle state of the agent.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        GetAgentEntityResponse
+            Agent updated successfully
+
+        Examples
+        --------
+        from truefoundry_sdk import AgentState, TrueFoundry
+
+        client = TrueFoundry(
+            api_key="YOUR_API_KEY",
+            base_url="https://yourhost.com/path/to/api",
+        )
+        client.agents.update_state(
+            id="jqfwg345gi25n5ju2yz5iz6m",
+            state=AgentState.ACTIVE,
+        )
+        """
+        _response = self._raw_client.update_state(id, state=state, request_options=request_options)
+        return _response.data
+
 
 class AsyncAgentsClient:
     def __init__(self, *, client_wrapper: AsyncClientWrapper):
@@ -369,6 +415,7 @@ class AsyncAgentsClient:
         name: typing.Optional[str] = None,
         name_prefix: typing.Optional[str] = None,
         type: typing.Optional[ListAgentsRequestType] = None,
+        filter: typing.Optional[str] = None,
         attributes: typing.Optional[typing.Sequence[str]] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncPager[Agent, ListAgentsResponse]:
@@ -391,6 +438,9 @@ class AsyncAgentsClient:
 
         type : typing.Optional[ListAgentsRequestType]
             Filter by latest manifest discriminator (`remote-agent`, `truefoundry-agent`, or `agent`). NOTE: `agent` is a legacy type and will be removed in the future.
+
+        filter : typing.Optional[str]
+            JSON string. Group: {"op":"and"|"or","values":[...]} (lowercase op). Field leaf: {"field":"<field>","op":"<OPERATOR>","value":...} with operators such as EQUAL, IN or STRING_CONTAINS. json_map leaf: {"kind":"json_map","column":"manifest","path":[...],"key":"<key>","op":"EQUAL","value":...}. Fields: `name`, `source`, `controlMode`, `state`. json_map: `manifest` key `display_name`, `manifest.tags`, `manifest.source` key `type`.
 
         attributes : typing.Optional[typing.Sequence[str]]
             Comma-separated list of attributes to return (e.g. id,name). When provided, only the specified fields are fetched. `id` is always included.
@@ -419,13 +469,13 @@ class AsyncAgentsClient:
             response = await client.agents.list(
                 limit=10,
                 offset=0,
+                filter='{"op":"and","values":[{"field":"source","op":"EQUAL","value":"truefoundry"}]}',
             )
             async for item in response:
-                yield item
-
+                print(item)
             # alternatively, you can paginate page-by-page
             async for page in response.iter_pages():
-                yield page
+                print(page)
 
 
         asyncio.run(main())
@@ -436,6 +486,7 @@ class AsyncAgentsClient:
             name=name,
             name_prefix=name_prefix,
             type=type,
+            filter=filter,
             attributes=attributes,
             request_options=request_options,
         )
@@ -443,7 +494,7 @@ class AsyncAgentsClient:
     async def create_or_update(
         self,
         *,
-        manifest: AgentManifest,
+        manifest: AgentManifestV2,
         dry_run: typing.Optional[bool] = False,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> GetAgentVersionResponse:
@@ -452,7 +503,7 @@ class AsyncAgentsClient:
 
         Parameters
         ----------
-        manifest : AgentManifest
+        manifest : AgentManifestV2
             Agent Manifest
 
         dry_run : typing.Optional[bool]
@@ -472,8 +523,8 @@ class AsyncAgentsClient:
 
         from truefoundry_sdk import (
             AsyncTrueFoundry,
-            TrueFoundryAgentManifest,
-            TrueFoundryAgentModel,
+            RemoteAgentProxyViaGatewayConfig,
+            RemoteAgentV2,
         )
 
         client = AsyncTrueFoundry(
@@ -484,11 +535,11 @@ class AsyncAgentsClient:
 
         async def main() -> None:
             await client.agents.create_or_update(
-                manifest=TrueFoundryAgentManifest(
+                manifest=RemoteAgentV2(
                     name="name",
                     description="description",
-                    model=TrueFoundryAgentModel(
-                        name="name",
+                    proxy_via_gateway=RemoteAgentProxyViaGatewayConfig(
+                        enabled=True,
                     ),
                 ),
             )
@@ -584,7 +635,7 @@ class AsyncAgentsClient:
         self, id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> GetAgentIdentityTokenResponse:
         """
-        Returns the stored TrueFoundry-backed token for the agent's linked identity. Only valid for agents whose identity is TrueFoundry-backed. Requires manage access on the agent since the token authenticates as it. Use the create-token endpoint to issue one.
+        Returns the stored TrueFoundry-backed token for the agent's linked identity. Only valid for agents whose identity is TrueFoundry-backed. Refuses when the agent is blocked. Requires manage access on the agent since the token authenticates as it. Use the create-token endpoint to issue one.
 
         Parameters
         ----------
@@ -630,7 +681,7 @@ class AsyncAgentsClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> GetAgentIdentityTokenResponse:
         """
-        Issues a new TrueFoundry-backed token for the agent's linked identity. Fails with 409 when a valid token already exists — use the get-token endpoint to retrieve it. An expired token is replaced by a new one. An optional expirationDate (yyyy-mm-dd) sets the token's expiry; the identity manifest is not modified. Requires manage access on the agent since the token authenticates as it.
+        Issues a new TrueFoundry-backed token for the agent's linked identity. Fails with 409 when a valid token already exists — use the get-token endpoint to retrieve it. An expired token is replaced by a new one. An optional expirationDate (yyyy-mm-dd) sets the token's expiry; the identity manifest is not modified. Refuses when the agent is blocked. Requires manage access on the agent since the token authenticates as it.
 
         Parameters
         ----------
@@ -682,7 +733,7 @@ class AsyncAgentsClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> GetAgentIdentityTokenResponse:
         """
-        Regenerates the TrueFoundry-backed token for the agent's linked identity. The old token remains valid for the specified grace period. Fails when a previous token is still in its grace window. An optional expirationDate (yyyy-mm-dd) sets the new token's expiry; the identity manifest is not modified. Requires manage access on the agent since the token authenticates as it.
+        Regenerates the TrueFoundry-backed token for the agent's linked identity. The old token remains valid for the specified grace period. Fails when a previous token is still in its grace window. An optional expirationDate (yyyy-mm-dd) sets the new token's expiry; the identity manifest is not modified. Refuses when the agent is blocked. Requires manage access on the agent since the token authenticates as it.
 
         Parameters
         ----------
@@ -730,4 +781,50 @@ class AsyncAgentsClient:
             expiration_date=expiration_date,
             request_options=request_options,
         )
+        return _response.data
+
+    async def update_state(
+        self, id: str, *, state: AgentState, request_options: typing.Optional[RequestOptions] = None
+    ) -> GetAgentEntityResponse:
+        """
+        Update `state` for an agent (`state`: active or blocked).
+
+        Parameters
+        ----------
+        id : str
+            System-generated agent ID.
+
+        state : AgentState
+            Lifecycle state of the agent.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        GetAgentEntityResponse
+            Agent updated successfully
+
+        Examples
+        --------
+        import asyncio
+
+        from truefoundry_sdk import AgentState, AsyncTrueFoundry
+
+        client = AsyncTrueFoundry(
+            api_key="YOUR_API_KEY",
+            base_url="https://yourhost.com/path/to/api",
+        )
+
+
+        async def main() -> None:
+            await client.agents.update_state(
+                id="jqfwg345gi25n5ju2yz5iz6m",
+                state=AgentState.ACTIVE,
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.update_state(id, state=state, request_options=request_options)
         return _response.data

@@ -17,6 +17,7 @@ from ..errors.forbidden_error import ForbiddenError
 from ..errors.not_found_error import NotFoundError
 from ..types.create_personal_access_token_response import CreatePersonalAccessTokenResponse
 from ..types.delete_personal_access_token_response import DeletePersonalAccessTokenResponse
+from ..types.get_token_for_personal_access_token_response import GetTokenForPersonalAccessTokenResponse
 from ..types.http_error import HttpError
 from ..types.list_personal_access_token_response import ListPersonalAccessTokenResponse
 from ..types.revoke_all_personal_access_token_response import RevokeAllPersonalAccessTokenResponse
@@ -120,7 +121,7 @@ class RawPersonalAccessTokensClient:
             Name for the personal access token. Must be 3-36 characters, start with a lowercase letter, end with a lowercase alphanumeric character, and contain only lowercase letters, numbers, and hyphens.
 
         expiration_date : typing.Optional[str]
-            Expiration date in ISO format. The token becomes invalid after this date.
+            Expiration date in ISO format. The token becomes invalid after this date. If omitted, the tenant's maximum personal access token expiry is used.
 
         account_name : typing.Optional[str]
             Account name that owns this personal access token.
@@ -196,6 +197,92 @@ class RawPersonalAccessTokensClient:
             )
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
+    def list_for_user(
+        self,
+        *,
+        user_email: str,
+        limit: typing.Optional[int] = 100,
+        offset: typing.Optional[int] = 0,
+        name_search_query: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> SyncPager[VirtualAccount, ListPersonalAccessTokenResponse]:
+        """
+        List the personal access tokens owned by the user with the given email. Requires tenant admin.
+
+        Parameters
+        ----------
+        user_email : str
+            Email of the user in the current tenant whose personal access tokens should be listed.
+
+        limit : typing.Optional[int]
+            Number of items per page
+
+        offset : typing.Optional[int]
+            Number of items to skip
+
+        name_search_query : typing.Optional[str]
+            Return personal access tokens whose name contains this substring.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        SyncPager[VirtualAccount, ListPersonalAccessTokenResponse]
+            Paginated list of personal access tokens owned by the user.
+        """
+        offset = offset if offset is not None else 0
+
+        _response = self._client_wrapper.httpx_client.request(
+            "api/svc/v1/personal-access-tokens/for-user",
+            method="GET",
+            params={
+                "limit": limit,
+                "offset": offset,
+                "nameSearchQuery": name_search_query,
+                "userEmail": user_email,
+            },
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _parsed_response = typing.cast(
+                    ListPersonalAccessTokenResponse,
+                    parse_obj_as(
+                        type_=ListPersonalAccessTokenResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                _items = _parsed_response.data
+                _has_next = len(_items or []) > 0
+                _get_next = lambda: self.list_for_user(
+                    user_email=user_email,
+                    limit=limit,
+                    offset=offset + len(_items or []),
+                    name_search_query=name_search_query,
+                    request_options=request_options,
+                )
+                return SyncPager(has_next=_has_next, items=_items, get_next=_get_next, response=_parsed_response)
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
     def create_for_user(
         self,
         *,
@@ -217,7 +304,7 @@ class RawPersonalAccessTokensClient:
             Email of the user in the current tenant who will own the personal access token.
 
         expiration_date : typing.Optional[str]
-            Expiration date in ISO format. The token becomes invalid after this date.
+            Expiration date in ISO format. The token becomes invalid after this date. If omitted, the tenant's maximum personal access token expiry is used.
 
         team_name : typing.Optional[str]
             Team to attribute this token cost to. The token owner must be a member of this team.
@@ -369,6 +456,71 @@ class RawPersonalAccessTokensClient:
             )
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
+    def delete_for_user(
+        self, id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> HttpResponse[DeletePersonalAccessTokenResponse]:
+        """
+        Permanently delete the personal access token with the given ID, whichever user in the current tenant owns it. Requires tenant admin. This action is irreversible.
+
+        Parameters
+        ----------
+        id : str
+            System-generated service account ID.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[DeletePersonalAccessTokenResponse]
+            Successfully deleted the personal access token.
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            f"api/svc/v1/personal-access-tokens/for-user/{encode_path_param(id)}",
+            method="DELETE",
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    DeletePersonalAccessTokenResponse,
+                    parse_obj_as(
+                        type_=DeletePersonalAccessTokenResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
     def delete(
         self, id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> HttpResponse[DeletePersonalAccessTokenResponse]:
@@ -403,6 +555,81 @@ class RawPersonalAccessTokensClient:
                     ),
                 )
                 return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    def get_token(
+        self, name: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> HttpResponse[GetTokenForPersonalAccessTokenResponse]:
+        """
+        Retrieve the token of a personal access token owned by the caller, by name. This API is enabled only when "Enable PAT Retrieval After Creation" is turned on in Security Settings; otherwise it returns 403.
+
+        Parameters
+        ----------
+        name : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[GetTokenForPersonalAccessTokenResponse]
+            The authentication token for the personal access token.
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            f"api/svc/v1/personal-access-tokens/{encode_path_param(name)}/token",
+            method="GET",
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    GetTokenForPersonalAccessTokenResponse,
+                    parse_obj_as(
+                        type_=GetTokenForPersonalAccessTokenResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpError,
+                        parse_obj_as(
+                            type_=HttpError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 404:
                 raise NotFoundError(
                     headers=dict(_response.headers),
@@ -519,7 +746,7 @@ class AsyncRawPersonalAccessTokensClient:
             Name for the personal access token. Must be 3-36 characters, start with a lowercase letter, end with a lowercase alphanumeric character, and contain only lowercase letters, numbers, and hyphens.
 
         expiration_date : typing.Optional[str]
-            Expiration date in ISO format. The token becomes invalid after this date.
+            Expiration date in ISO format. The token becomes invalid after this date. If omitted, the tenant's maximum personal access token expiry is used.
 
         account_name : typing.Optional[str]
             Account name that owns this personal access token.
@@ -595,6 +822,95 @@ class AsyncRawPersonalAccessTokensClient:
             )
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
+    async def list_for_user(
+        self,
+        *,
+        user_email: str,
+        limit: typing.Optional[int] = 100,
+        offset: typing.Optional[int] = 0,
+        name_search_query: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> AsyncPager[VirtualAccount, ListPersonalAccessTokenResponse]:
+        """
+        List the personal access tokens owned by the user with the given email. Requires tenant admin.
+
+        Parameters
+        ----------
+        user_email : str
+            Email of the user in the current tenant whose personal access tokens should be listed.
+
+        limit : typing.Optional[int]
+            Number of items per page
+
+        offset : typing.Optional[int]
+            Number of items to skip
+
+        name_search_query : typing.Optional[str]
+            Return personal access tokens whose name contains this substring.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncPager[VirtualAccount, ListPersonalAccessTokenResponse]
+            Paginated list of personal access tokens owned by the user.
+        """
+        offset = offset if offset is not None else 0
+
+        _response = await self._client_wrapper.httpx_client.request(
+            "api/svc/v1/personal-access-tokens/for-user",
+            method="GET",
+            params={
+                "limit": limit,
+                "offset": offset,
+                "nameSearchQuery": name_search_query,
+                "userEmail": user_email,
+            },
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _parsed_response = typing.cast(
+                    ListPersonalAccessTokenResponse,
+                    parse_obj_as(
+                        type_=ListPersonalAccessTokenResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                _items = _parsed_response.data
+                _has_next = len(_items or []) > 0
+
+                async def _get_next():
+                    return await self.list_for_user(
+                        user_email=user_email,
+                        limit=limit,
+                        offset=offset + len(_items or []),
+                        name_search_query=name_search_query,
+                        request_options=request_options,
+                    )
+
+                return AsyncPager(has_next=_has_next, items=_items, get_next=_get_next, response=_parsed_response)
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
     async def create_for_user(
         self,
         *,
@@ -616,7 +932,7 @@ class AsyncRawPersonalAccessTokensClient:
             Email of the user in the current tenant who will own the personal access token.
 
         expiration_date : typing.Optional[str]
-            Expiration date in ISO format. The token becomes invalid after this date.
+            Expiration date in ISO format. The token becomes invalid after this date. If omitted, the tenant's maximum personal access token expiry is used.
 
         team_name : typing.Optional[str]
             Team to attribute this token cost to. The token owner must be a member of this team.
@@ -768,6 +1084,71 @@ class AsyncRawPersonalAccessTokensClient:
             )
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
+    async def delete_for_user(
+        self, id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> AsyncHttpResponse[DeletePersonalAccessTokenResponse]:
+        """
+        Permanently delete the personal access token with the given ID, whichever user in the current tenant owns it. Requires tenant admin. This action is irreversible.
+
+        Parameters
+        ----------
+        id : str
+            System-generated service account ID.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[DeletePersonalAccessTokenResponse]
+            Successfully deleted the personal access token.
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            f"api/svc/v1/personal-access-tokens/for-user/{encode_path_param(id)}",
+            method="DELETE",
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    DeletePersonalAccessTokenResponse,
+                    parse_obj_as(
+                        type_=DeletePersonalAccessTokenResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
     async def delete(
         self, id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> AsyncHttpResponse[DeletePersonalAccessTokenResponse]:
@@ -802,6 +1183,81 @@ class AsyncRawPersonalAccessTokensClient:
                     ),
                 )
                 return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    async def get_token(
+        self, name: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> AsyncHttpResponse[GetTokenForPersonalAccessTokenResponse]:
+        """
+        Retrieve the token of a personal access token owned by the caller, by name. This API is enabled only when "Enable PAT Retrieval After Creation" is turned on in Security Settings; otherwise it returns 403.
+
+        Parameters
+        ----------
+        name : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[GetTokenForPersonalAccessTokenResponse]
+            The authentication token for the personal access token.
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            f"api/svc/v1/personal-access-tokens/{encode_path_param(name)}/token",
+            method="GET",
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    GetTokenForPersonalAccessTokenResponse,
+                    parse_obj_as(
+                        type_=GetTokenForPersonalAccessTokenResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpError,
+                        parse_obj_as(
+                            type_=HttpError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 404:
                 raise NotFoundError(
                     headers=dict(_response.headers),

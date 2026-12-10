@@ -11,6 +11,7 @@ from .jwt import Jwt
 from .role_with_resource import RoleWithResource
 from .subject import Subject
 from .virtual_account_manifest import VirtualAccountManifest
+from .virtual_account_permission_previews import VirtualAccountPermissionPreviews
 
 
 class VirtualAccount(UniversalBaseModel):
@@ -134,6 +135,11 @@ class VirtualAccount(UniversalBaseModel):
     Roles with their associated resources.
     """
 
+    permission_previews: typing_extensions.Annotated[
+        typing.Optional[VirtualAccountPermissionPreviews],
+        FieldMetadata(alias="permissionPreviews"),
+        pydantic.Field(alias="permissionPreviews"),
+    ] = None
     created_by: typing_extensions.Annotated[
         typing.Optional[str], FieldMetadata(alias="createdBy"), pydantic.Field(alias="createdBy")
     ] = None

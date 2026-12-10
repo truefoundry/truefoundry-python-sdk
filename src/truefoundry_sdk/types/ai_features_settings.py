@@ -4,6 +4,7 @@ import typing
 
 import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from .ai_features_settings_ai_provider import AiFeaturesSettingsAiProvider
 
 
 class AiFeaturesSettings(UniversalBaseModel):
@@ -18,14 +19,13 @@ class AiFeaturesSettings(UniversalBaseModel):
 
     enabled: bool = pydantic.Field()
     """
-    Enable/Disable AI features.
-    Other fields only apply when this is true
+    Enabled
     """
 
-    ai_provider: typing.Literal["truefoundry"] = pydantic.Field(default="truefoundry")
+    ai_provider: typing.Optional[AiFeaturesSettingsAiProvider] = pydantic.Field(default=None)
     """
-    AI provider to use for AI features
-    When TrueFoundry is selected, TrueFoundry will manage and provide the AI models for the features.
+    Choose the models that power AI features like Ask TFY on the platform. Let
+    TrueFoundry provide them, or bring your own from your Gateway.
     """
 
     if IS_PYDANTIC_V2:

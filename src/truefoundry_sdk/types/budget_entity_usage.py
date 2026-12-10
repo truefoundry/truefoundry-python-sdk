@@ -10,7 +10,7 @@ from .period_usage import PeriodUsage
 class BudgetEntityUsage(UniversalBaseModel):
     entity: typing.Optional[str] = pydantic.Field(default=None)
     """
-    Entity counter this usage maps to; null for aggregate budgets.
+    Entity counter this usage maps to (for example `{user:alice@co.com}` or `{virtual-account:my-virtual-account}`); null for aggregate budgets.
     """
 
     periods: typing.Dict[str, PeriodUsage] = pydantic.Field()

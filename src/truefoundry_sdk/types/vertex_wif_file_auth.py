@@ -9,7 +9,7 @@ from .vertex_wif_file_auth_key_file_content import VertexWifFileAuthKeyFileConte
 
 class VertexWifFileAuth(UniversalBaseModel):
     """
-    Workload Identity Federation file
+    Workload Identity Federation file (Kubernetes or AWS)
     """
 
     type: typing.Literal["workload-identity-federation-file"] = pydantic.Field(

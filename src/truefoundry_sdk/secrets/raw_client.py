@@ -66,7 +66,7 @@ class RawSecretsClient:
         SyncPager[Secret, ListSecretsResponse]
             Paginated list of secrets.
         """
-        offset = offset if offset is not None else 0
+        offset = offset if offset is not None and offset is not OMIT else 0
 
         _response = self._client_wrapper.httpx_client.request(
             "api/svc/v1/secrets",
@@ -139,7 +139,7 @@ class RawSecretsClient:
         self, id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> HttpResponse[GetSecretResponse]:
         """
-        Get the secret with the specified ID. The secret value is omitted if value viewing is disabled on the control plane.
+        Get the secret with the specified ID. The secret value is omitted if value viewing is disabled in tenant Security Settings.
 
         Parameters
         ----------
@@ -329,7 +329,7 @@ class AsyncRawSecretsClient:
         AsyncPager[Secret, ListSecretsResponse]
             Paginated list of secrets.
         """
-        offset = offset if offset is not None else 0
+        offset = offset if offset is not None and offset is not OMIT else 0
 
         _response = await self._client_wrapper.httpx_client.request(
             "api/svc/v1/secrets",
@@ -405,7 +405,7 @@ class AsyncRawSecretsClient:
         self, id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> AsyncHttpResponse[GetSecretResponse]:
         """
-        Get the secret with the specified ID. The secret value is omitted if value viewing is disabled on the control plane.
+        Get the secret with the specified ID. The secret value is omitted if value viewing is disabled in tenant Security Settings.
 
         Parameters
         ----------

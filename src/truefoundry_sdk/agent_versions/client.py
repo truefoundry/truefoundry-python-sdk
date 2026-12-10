@@ -68,10 +68,10 @@ class AgentVersionsClient:
             offset=0,
         )
         for item in response:
-            yield item
+            print(item)
         # alternatively, you can paginate page-by-page
         for page in response.iter_pages():
-            yield page
+            print(page)
         """
         return self._raw_client.list(limit=limit, offset=offset, id=id, request_options=request_options)
 
@@ -139,11 +139,10 @@ class AsyncAgentVersionsClient:
                 offset=0,
             )
             async for item in response:
-                yield item
-
+                print(item)
             # alternatively, you can paginate page-by-page
             async for page in response.iter_pages():
-                yield page
+                print(page)
 
 
         asyncio.run(main())

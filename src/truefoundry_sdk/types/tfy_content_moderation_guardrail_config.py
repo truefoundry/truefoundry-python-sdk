@@ -10,7 +10,7 @@ from .tfy_content_moderation_guardrail_config_config import TfyContentModeration
 
 class TfyContentModerationGuardrailConfig(UniversalBaseModel):
     """
-    Content Moderation
+    Content Moderation (Legacy)
     """
 
     name: str = pydantic.Field()

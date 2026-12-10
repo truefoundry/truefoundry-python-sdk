@@ -9,7 +9,7 @@ T_Result = typing.TypeVar("T_Result")
 
 class EnforcingStrategy(enum.StrEnum):
     """
-    Strategy for enforcing this guardrail: enforce (block on failure), enforce_but_ignore_on_error (continue on error but block on failure), or audit (only audit violations)
+    Strategy for enforcing this guardrail: fail closed (block on failure), fail open (continue on error but block on failure), or audit (only audit violations)
     """
 
     ENFORCE_BUT_IGNORE_ON_ERROR = "enforce_but_ignore_on_error"

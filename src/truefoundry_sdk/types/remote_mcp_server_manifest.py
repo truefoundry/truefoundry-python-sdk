@@ -71,6 +71,11 @@ class RemoteMcpServerManifest(UniversalBaseModel):
     Additional HTTP headers sent on each request to the MCP server. If the same header is set in both `additional_headers` and `auth_data`, the `auth_data` value wins.
     """
 
+    forwarded_headers: typing.Optional[typing.List[str]] = pydantic.Field(default=None)
+    """
+    Extra header names copied from the client request to the upstream MCP server. Content-Type, Accept, Last-Event-ID, and every header starting with mcp- (Mcp-Session-Id, Mcp-Protocol-Version, Mcp-Param-*) are already forwarded automatically.
+    """
+
     tags: typing.Optional[typing.Dict[str, typing.Any]] = pydantic.Field(default=None)
     """
     Key-value pairs to categorize this MCP Server (e.g., by owner or environment).

@@ -3,8 +3,7 @@
 import typing
 
 from .agent_channel_manifest import AgentChannelManifest
-from .agent_identity_manifest import AgentIdentityManifest
-from .agent_manifest import AgentManifest
+from .agent_manifest_v2 import AgentManifestV2
 from .ai_features_settings import AiFeaturesSettings
 from .alert_config import AlertConfig
 from .application_set import ApplicationSet
@@ -16,21 +15,28 @@ from .common_tools_settings import CommonToolsSettings
 from .data_directory_manifest import DataDirectoryManifest
 from .environment_manifest import EnvironmentManifest
 from .gateway_config import GatewayConfig
+from .gateway_installation_manifest import GatewayInstallationManifest
 from .helm import Helm
+from .identity_provider_manifest import IdentityProviderManifest
 from .job import Job
+from .mcp_gateway_settings import McpGatewaySettings
 from .mcp_server_manifest import McpServerManifest
 from .ml_repo_manifest import MlRepoManifest
 from .model_manifest import ModelManifest
 from .notebook import Notebook
+from .oidc_client_manifest import OidcClientManifest
 from .policy_manifest import PolicyManifest
 from .provider_accounts import ProviderAccounts
+from .provisioning_settings import ProvisioningSettings
 from .r_studio import RStudio
 from .role_binding_manifest import RoleBindingManifest
 from .role_manifest import RoleManifest
 from .secret_group_manifest import SecretGroupManifest
+from .security_settings import SecuritySettings
 from .service import Service
 from .spark_job import SparkJob
 from .ssh_server import SshServer
+from .sso_settings import SsoSettings
 from .team_manifest import TeamManifest
 from .tracing_project_manifest import TracingProjectManifest
 from .virtual_account_manifest import VirtualAccountManifest
@@ -65,13 +71,19 @@ TrueFoundryApplyRequestManifest = typing.Union[
     AlertConfig,
     VirtualAccountManifest,
     CommonToolsSettings,
+    McpGatewaySettings,
     AiFeaturesSettings,
+    SsoSettings,
+    SecuritySettings,
+    ProvisioningSettings,
     SecretGroupManifest,
-    AgentManifest,
+    AgentManifestV2,
     EnvironmentManifest,
     TracingProjectManifest,
     McpServerManifest,
     RoleBindingManifest,
-    AgentIdentityManifest,
     AgentChannelManifest,
+    OidcClientManifest,
+    IdentityProviderManifest,
+    GatewayInstallationManifest,
 ]

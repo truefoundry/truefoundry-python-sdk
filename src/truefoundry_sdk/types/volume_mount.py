@@ -24,7 +24,7 @@ class VolumeMount(UniversalBaseModel):
 
     volume_fqn: str = pydantic.Field()
     """
-    The TrueFoundry volume that needs to be mounted.
+    The TrueFoundry volume or namespace-scoped Kubernetes PVC that needs to be mounted.
     """
 
     if IS_PYDANTIC_V2:

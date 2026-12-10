@@ -82,7 +82,7 @@ class RawLogsClient:
             Name of the container whose logs to fetch.
 
         pod_names : typing.Optional[typing.Sequence[str]]
-            List of pod names whose logs to fetch. Cannot be used together with podName or podNamesRegex.
+            List of pod names or regex patterns whose logs to fetch. Cannot be used together with podName or podNamesRegex.
 
         pod_names_regex : typing.Optional[str]
             Regex pattern matching pod names whose logs to fetch. Cannot be used together with podName or podNames.
@@ -227,7 +227,7 @@ class AsyncRawLogsClient:
             Name of the container whose logs to fetch.
 
         pod_names : typing.Optional[typing.Sequence[str]]
-            List of pod names whose logs to fetch. Cannot be used together with podName or podNamesRegex.
+            List of pod names or regex patterns whose logs to fetch. Cannot be used together with podName or podNamesRegex.
 
         pod_names_regex : typing.Optional[str]
             Regex pattern matching pod names whose logs to fetch. Cannot be used together with podName or podNames.

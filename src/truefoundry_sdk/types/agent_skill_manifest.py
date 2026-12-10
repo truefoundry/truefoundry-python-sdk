@@ -3,12 +3,11 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from .agent_skill_manifest_source import AgentSkillManifestSource
-from .base_artifact_version import BaseArtifactVersion
 
 
-class AgentSkillManifest(BaseArtifactVersion):
+class AgentSkillManifest(UniversalBaseModel):
     """
     Agent skill version.
     """
@@ -18,9 +17,29 @@ class AgentSkillManifest(BaseArtifactVersion):
     Type
     """
 
+    name: str = pydantic.Field()
+    """
+    Name of the skill.
+    """
+
     source: AgentSkillManifestSource = pydantic.Field()
     """
     Source
+    """
+
+    ml_repo: str = pydantic.Field()
+    """
+    Name of the repository.
+    """
+
+    metadata: typing.Dict[str, typing.Any] = pydantic.Field()
+    """
+    Key value metadata. Should be valid JSON. For e.g. `{"business-unit": "sales", "quality": "good", "rating": 4.5}`
+    """
+
+    version: typing.Optional[int] = pydantic.Field(default=None)
+    """
+    Version of the entity
     """
 
     if IS_PYDANTIC_V2:

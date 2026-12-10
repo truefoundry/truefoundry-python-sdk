@@ -2,9 +2,14 @@
 
 import typing
 
+from .custom_classification_strategy import CustomClassificationStrategy
+from .decision_classification_strategy import DecisionClassificationStrategy
 from .heuristic_classification_strategy import HeuristicClassificationStrategy
 from .llm_classification_strategy import LlmClassificationStrategy
 
 ComplexityBasedLoadBalancingClassificationStrategy = typing.Union[
-    HeuristicClassificationStrategy, LlmClassificationStrategy
+    HeuristicClassificationStrategy,
+    LlmClassificationStrategy,
+    CustomClassificationStrategy,
+    DecisionClassificationStrategy,
 ]

@@ -8,7 +8,7 @@ from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from ..core.serialization import FieldMetadata
 from .collaborator import Collaborator
 from .open_ai_integrations import OpenAiIntegrations
-from .openai_api_key_auth import OpenaiApiKeyAuth
+from .openai_provider_account_auth_data import OpenaiProviderAccountAuthData
 from .owned_by import OwnedBy
 
 
@@ -27,10 +27,14 @@ class OpenaiProviderAccount(UniversalBaseModel):
     The name of the OpenAI model account
     """
 
-    auth_data: typing.Optional[OpenaiApiKeyAuth] = None
+    auth_data: typing.Optional[OpenaiProviderAccountAuthData] = pydantic.Field(default=None)
+    """
+    OpenAI authentication credentials
+    """
+
     base_url: typing.Optional[str] = pydantic.Field(default=None)
     """
-    Optional custom base URL for OpenAI API
+    Optional custom base URL for OpenAI API. With Workload Identity Federation only the official API host is accepted: https://api.openai.com/v1, or a regional endpoint such as https://eu.api.openai.com/v1.
     """
 
     integrations: typing.List[OpenAiIntegrations] = pydantic.Field()

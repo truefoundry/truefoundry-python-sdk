@@ -5,7 +5,6 @@ import typing
 import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from .microsoft_foundry_model_deployment_type import MicrosoftFoundryModelDeploymentType
-from .microsoft_foundry_model_publisher import MicrosoftFoundryModelPublisher
 from .model_cost_metric import ModelCostMetric
 from .model_type import ModelType
 
@@ -50,11 +49,6 @@ class MicrosoftFoundryModel(UniversalBaseModel):
     model_types: typing.List[ModelType] = pydantic.Field()
     """
     Specify the type of the Azure model
-    """
-
-    publisher: MicrosoftFoundryModelPublisher = pydantic.Field()
-    """
-    The model publisher. Deployments published by anyone other than OpenAI are not yet routable through this provider's OpenAI-compatible endpoint.
     """
 
     cost: typing.Optional[ModelCostMetric] = None

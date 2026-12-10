@@ -15,6 +15,8 @@ if typing.TYPE_CHECKING:
     from .account_info import AccountInfo
     from .activate_user_response import ActivateUserResponse
     from .add_on_component_source import AddOnComponentSource
+    from .add_team_managers_response import AddTeamManagersResponse
+    from .add_team_members_response import AddTeamMembersResponse
     from .addon_component import AddonComponent
     from .addon_component_name import AddonComponentName
     from .addon_component_status import AddonComponentStatus
@@ -26,30 +28,34 @@ if typing.TYPE_CHECKING:
     from .agent_channel_slack_auth import AgentChannelSlackAuth
     from .agent_channel_slack_bot_token_auth import AgentChannelSlackBotTokenAuth
     from .agent_channel_slack_config import AgentChannelSlackConfig
+    from .agent_control_mode import AgentControlMode
     from .agent_framework import AgentFramework
-    from .agent_identity import AgentIdentity
-    from .agent_identity_auto_rotate import AgentIdentityAutoRotate
-    from .agent_identity_config import AgentIdentityConfig
-    from .agent_identity_manifest import AgentIdentityManifest
-    from .agent_identity_owned_by import AgentIdentityOwnedBy
-    from .agent_identity_provider_mapping import AgentIdentityProviderMapping
-    from .agent_identity_secret_store_config import AgentIdentitySecretStoreConfig
     from .agent_manifest import AgentManifest
+    from .agent_manifest_v2 import AgentManifestV2
     from .agent_skill import AgentSkill
     from .agent_skill_manifest import AgentSkillManifest
     from .agent_skill_manifest_source import AgentSkillManifestSource
     from .agent_skill_source_blob_storage import AgentSkillSourceBlobStorage
     from .agent_skill_source_inline import AgentSkillSourceInline
     from .agent_skill_source_local import AgentSkillSourceLocal
+    from .agent_skill_status_filter_option import AgentSkillStatusFilterOption
+    from .agent_skill_status_pair import AgentSkillStatusPair
     from .agent_skill_version import AgentSkillVersion
+    from .agent_skill_version_scan_result import AgentSkillVersionScanResult
+    from .agent_skill_version_status import AgentSkillVersionStatus
     from .agent_source import AgentSource
+    from .agent_state import AgentState
     from .agent_version import AgentVersion
     from .agent_version_metadata import AgentVersionMetadata
     from .ai21integrations import Ai21Integrations
     from .ai21key_auth import Ai21KeyAuth
     from .ai21model import Ai21Model
     from .ai21provider_account import Ai21ProviderAccount
+    from .ai_features_bring_your_own_models_provider import AiFeaturesBringYourOwnModelsProvider
+    from .ai_features_models import AiFeaturesModels
     from .ai_features_settings import AiFeaturesSettings
+    from .ai_features_settings_ai_provider import AiFeaturesSettingsAiProvider
+    from .ai_features_true_foundry_provider import AiFeaturesTrueFoundryProvider
     from .akto_guardrail_config import AktoGuardrailConfig
     from .akto_guardrail_config_config import AktoGuardrailConfigConfig
     from .akto_token_auth import AktoTokenAuth
@@ -60,6 +66,10 @@ if typing.TYPE_CHECKING:
     from .alert_config_resource_type import AlertConfigResourceType
     from .alert_severity import AlertSeverity
     from .alert_status import AlertStatus
+    from .alibaba_cloud_api_key_auth import AlibabaCloudApiKeyAuth
+    from .alibaba_cloud_integrations import AlibabaCloudIntegrations
+    from .alibaba_cloud_model import AlibabaCloudModel
+    from .alibaba_cloud_provider_account import AlibabaCloudProviderAccount
     from .all_data_access_rule import AllDataAccessRule
     from .all_data_access_rule_filters_item import AllDataAccessRuleFiltersItem
     from .allowed_values_constraint import AllowedValuesConstraint
@@ -70,6 +80,8 @@ if typing.TYPE_CHECKING:
     from .anthropic_key_auth import AnthropicKeyAuth
     from .anthropic_model import AnthropicModel
     from .anthropic_provider_account import AnthropicProviderAccount
+    from .anthropic_provider_account_auth_data import AnthropicProviderAccountAuthData
+    from .anthropic_wif_auth import AnthropicWifAuth
     from .application import Application
     from .application_debug_info import ApplicationDebugInfo
     from .application_lifecycle_stage import ApplicationLifecycleStage
@@ -100,6 +112,8 @@ if typing.TYPE_CHECKING:
     from .autoshutdown import Autoshutdown
     from .aws_access_key_auth import AwsAccessKeyAuth
     from .aws_access_key_based_auth import AwsAccessKeyBasedAuth
+    from .aws_agent_core import AwsAgentCore
+    from .aws_agent_core_auth_data import AwsAgentCoreAuthData
     from .aws_assumed_role_based_auth import AwsAssumedRoleBasedAuth
     from .aws_bedrock_api_key_auth import AwsBedrockApiKeyAuth
     from .aws_bedrock_assumed_role_based_auth import AwsBedrockAssumedRoleBasedAuth
@@ -137,6 +151,7 @@ if typing.TYPE_CHECKING:
     from .aws_secrets_manager_auth_data import AwsSecretsManagerAuthData
     from .aws_sqs_access_key_based_auth import AwsSqsAccessKeyBasedAuth
     from .aws_sqs_assumed_role_based_auth import AwsSqsAssumedRoleBasedAuth
+    from .awsmcp_region import AwsmcpRegion
     from .azure_aks_integration import AzureAksIntegration
     from .azure_basic_auth import AzureBasicAuth
     from .azure_blob_storage import AzureBlobStorage
@@ -153,6 +168,8 @@ if typing.TYPE_CHECKING:
     from .azure_foundry_provider_account import AzureFoundryProviderAccount
     from .azure_integrations import AzureIntegrations
     from .azure_key_auth import AzureKeyAuth
+    from .azure_model_workload_identity_auth import AzureModelWorkloadIdentityAuth
+    from .azure_model_workload_identity_auth_token_issuer import AzureModelWorkloadIdentityAuthTokenIssuer
     from .azure_o_auth import AzureOAuth
     from .azure_open_ai_model import AzureOpenAiModel
     from .azure_open_ai_model_deployment_type import AzureOpenAiModelDeploymentType
@@ -171,6 +188,7 @@ if typing.TYPE_CHECKING:
     from .azure_repos_integration import AzureReposIntegration
     from .azure_repos_integration_auth_data import AzureReposIntegrationAuthData
     from .azure_vault import AzureVault
+    from .azure_vault_auth_data import AzureVaultAuthData
     from .azure_workload_identity_auth import AzureWorkloadIdentityAuth
     from .base_artifact_version import BaseArtifactVersion
     from .base_autoscaling import BaseAutoscaling
@@ -209,20 +227,26 @@ if typing.TYPE_CHECKING:
     from .budget_v2applies_to import BudgetV2AppliesTo
     from .budget_v2applies_to_aggregate import BudgetV2AppliesToAggregate
     from .budget_v2applies_to_metadata import BudgetV2AppliesToMetadata
+    from .budget_v2applies_to_per_agent import BudgetV2AppliesToPerAgent
     from .budget_v2applies_to_per_model import BudgetV2AppliesToPerModel
     from .budget_v2applies_to_per_user import BudgetV2AppliesToPerUser
     from .budget_v2applies_to_per_virtual_account import BudgetV2AppliesToPerVirtualAccount
+    from .budget_v2applies_to_user_scoped import BudgetV2AppliesToUserScoped
     from .budget_v2in_not_in_filter import BudgetV2InNotInFilter
     from .budget_v2limits import BudgetV2Limits
     from .budget_v2override_limits import BudgetV2OverrideLimits
+    from .budget_v2per_agent_override import BudgetV2PerAgentOverride
     from .budget_v2per_metadata_override import BudgetV2PerMetadataOverride
     from .budget_v2per_model_override import BudgetV2PerModelOverride
     from .budget_v2per_user_override import BudgetV2PerUserOverride
     from .budget_v2per_virtual_account_override import BudgetV2PerVirtualAccountOverride
     from .budget_v2subjects_team_scoped import BudgetV2SubjectsTeamScoped
     from .budget_v2subjects_tenant_scoped import BudgetV2SubjectsTenantScoped
+    from .budget_v2user_owner import BudgetV2UserOwner
+    from .budget_v2user_owner_subject_type import BudgetV2UserOwnerSubjectType
     from .budget_v2when_team_scoped import BudgetV2WhenTeamScoped
     from .budget_v2when_tenant_scoped import BudgetV2WhenTenantScoped
+    from .budget_v2when_user_scoped import BudgetV2WhenUserScoped
     from .budget_when import BudgetWhen
     from .build import Build
     from .build_build_source import BuildBuildSource
@@ -239,6 +263,10 @@ if typing.TYPE_CHECKING:
     from .cartesia_model import CartesiaModel
     from .cartesia_provider_account import CartesiaProviderAccount
     from .cartesia_provider_account_cartesia_version import CartesiaProviderAccountCartesiaVersion
+    from .cato_networks_api_key_auth import CatoNetworksApiKeyAuth
+    from .cato_networks_guardrail_config import CatoNetworksGuardrailConfig
+    from .cato_networks_guardrail_config_config import CatoNetworksGuardrailConfigConfig
+    from .cato_networks_guardrail_config_operation import CatoNetworksGuardrailConfigOperation
     from .cedar_guardrail_config import CedarGuardrailConfig
     from .cedar_guardrail_config_config import CedarGuardrailConfigConfig
     from .cerebras_integrations import CerebrasIntegrations
@@ -249,7 +277,6 @@ if typing.TYPE_CHECKING:
     from .chat_message_turn import ChatMessageTurn
     from .chat_prompt_manifest import ChatPromptManifest
     from .chat_prompt_manifest_cache_config import ChatPromptManifestCacheConfig
-    from .chat_prompt_manifest_mcp_servers_item import ChatPromptManifestMcpServersItem
     from .chat_prompt_manifest_response_format import ChatPromptManifestResponseFormat
     from .chat_prompt_manifest_routing_config import ChatPromptManifestRoutingConfig
     from .cisco_ai_defense_guardrail_config import CiscoAiDefenseGuardrailConfig
@@ -264,6 +291,7 @@ if typing.TYPE_CHECKING:
     from .cloudera_workload_auth_token import ClouderaWorkloadAuthToken
     from .cluster import Cluster
     from .cluster_gateway import ClusterGateway
+    from .cluster_identity_provider_mapping import ClusterIdentityProviderMapping
     from .cluster_manifest import ClusterManifest
     from .cluster_manifest_cluster_type import ClusterManifestClusterType
     from .cluster_manifest_monitoring import ClusterManifestMonitoring
@@ -295,6 +323,7 @@ if typing.TYPE_CHECKING:
     from .create_personal_access_token_response import CreatePersonalAccessTokenResponse
     from .create_run_response import CreateRunResponse
     from .cron_metric import CronMetric
+    from .cron_sync_schedule import CronSyncSchedule
     from .crowd_strike_aidr_guardrail_config import CrowdStrikeAidrGuardrailConfig
     from .crowd_strike_aidr_guardrail_config_config import CrowdStrikeAidrGuardrailConfigConfig
     from .crowd_strike_aidr_guardrail_config_operation import CrowdStrikeAidrGuardrailConfigOperation
@@ -303,6 +332,10 @@ if typing.TYPE_CHECKING:
     from .custom_basic_auth import CustomBasicAuth
     from .custom_bearer_auth import CustomBearerAuth
     from .custom_blob_storage import CustomBlobStorage
+    from .custom_classification_strategy import CustomClassificationStrategy
+    from .custom_classification_strategy_auth_data import CustomClassificationStrategyAuthData
+    from .custom_classification_strategy_fallback_strategy import CustomClassificationStrategyFallbackStrategy
+    from .custom_client_authorization_passthrough import CustomClientAuthorizationPassthrough
     from .custom_endpoint import CustomEndpoint
     from .custom_endpoint_integrations import CustomEndpointIntegrations
     from .custom_endpoint_provider_account import CustomEndpointProviderAccount
@@ -345,6 +378,8 @@ if typing.TYPE_CHECKING:
     from .databricks_provider_account_auth_data import DatabricksProviderAccountAuthData
     from .databricks_service_principal_auth import DatabricksServicePrincipalAuth
     from .deactivate_user_response import DeactivateUserResponse
+    from .decision_classification_strategy import DecisionClassificationStrategy
+    from .decision_classification_strategy_fallback_strategy import DecisionClassificationStrategyFallbackStrategy
     from .deepgram_api_key_auth import DeepgramApiKeyAuth
     from .deepgram_model import DeepgramModel
     from .deepgram_provider_account import DeepgramProviderAccount
@@ -354,6 +389,7 @@ if typing.TYPE_CHECKING:
     from .deepinfra_provider_account import DeepinfraProviderAccount
     from .delete_application_response import DeleteApplicationResponse
     from .delete_cluster_response import DeleteClusterResponse
+    from .delete_identity_provider_response import DeleteIdentityProviderResponse
     from .delete_job_run_response import DeleteJobRunResponse
     from .delete_personal_access_token_response import DeletePersonalAccessTokenResponse
     from .delete_secret_group_response import DeleteSecretGroupResponse
@@ -406,6 +442,14 @@ if typing.TYPE_CHECKING:
     from .fiddler_guardrail_config_config import FiddlerGuardrailConfigConfig
     from .fiddler_key_auth import FiddlerKeyAuth
     from .file_info import FileInfo
+    from .fireworks_ai_integrations import FireworksAiIntegrations
+    from .fireworks_ai_model import FireworksAiModel
+    from .fireworks_ai_provider_account import FireworksAiProviderAccount
+    from .fireworks_aiapi_key_auth import FireworksAiapiKeyAuth
+    from .fireworks_api_key_auth import FireworksApiKeyAuth
+    from .fireworks_guardrail_config import FireworksGuardrailConfig
+    from .fireworks_guardrail_config_config import FireworksGuardrailConfigConfig
+    from .fireworks_guardrail_config_config_model_type import FireworksGuardrailConfigConfigModelType
     from .flyte_launch_plan import FlyteLaunchPlan
     from .flyte_launch_plan_id import FlyteLaunchPlanId
     from .flyte_launch_plan_spec import FlyteLaunchPlanSpec
@@ -420,6 +464,7 @@ if typing.TYPE_CHECKING:
     from .forward_action import ForwardAction
     from .function import Function
     from .function_schema import FunctionSchema
+    from .gateway_api_config import GatewayApiConfig
     from .gateway_budget import GatewayBudget
     from .gateway_budget_manifest import GatewayBudgetManifest
     from .gateway_config import GatewayConfig
@@ -452,7 +497,9 @@ if typing.TYPE_CHECKING:
         GatewayDataRoutingConfigDestinationStorageStorage,
     )
     from .gateway_data_type import GatewayDataType
+    from .gateway_identity_provider_mapping import GatewayIdentityProviderMapping
     from .gateway_installation import GatewayInstallation
+    from .gateway_installation_manifest import GatewayInstallationManifest
     from .gateway_logging_config import GatewayLoggingConfig
     from .gateway_metadata_config import GatewayMetadataConfig
     from .gateway_metadata_rule import GatewayMetadataRule
@@ -476,11 +523,14 @@ if typing.TYPE_CHECKING:
     from .gcp_region import GcpRegion
     from .gcp_tpu import GcpTpu
     from .gemini_model import GeminiModel
+    from .generate_team_manifest_response import GenerateTeamManifestResponse
     from .generic_secret_store_integration import GenericSecretStoreIntegration
+    from .get_agent_entity_response import GetAgentEntityResponse
     from .get_agent_identity_token_response import GetAgentIdentityTokenResponse
     from .get_agent_response import GetAgentResponse
     from .get_agent_skill_response import GetAgentSkillResponse
     from .get_agent_skill_version_response import GetAgentSkillVersionResponse
+    from .get_agent_skill_version_scan_report_response import GetAgentSkillVersionScanReportResponse
     from .get_agent_version_response import GetAgentVersionResponse
     from .get_alerts_response import GetAlertsResponse
     from .get_application_deployment_response import GetApplicationDeploymentResponse
@@ -495,6 +545,8 @@ if typing.TYPE_CHECKING:
     from .get_docker_registry_credentials_response import GetDockerRegistryCredentialsResponse
     from .get_environment_response import GetEnvironmentResponse
     from .get_events_response import GetEventsResponse
+    from .get_gateway_installation_response import GetGatewayInstallationResponse
+    from .get_identity_provider_response import GetIdentityProviderResponse
     from .get_job_run_response import GetJobRunResponse
     from .get_logs_response import GetLogsResponse
     from .get_metric_history_response import GetMetricHistoryResponse
@@ -511,6 +563,7 @@ if typing.TYPE_CHECKING:
     from .get_suggested_deployment_endpoint_response import GetSuggestedDeploymentEndpointResponse
     from .get_team_permissions_response import GetTeamPermissionsResponse
     from .get_team_response import GetTeamResponse
+    from .get_token_for_personal_access_token_response import GetTokenForPersonalAccessTokenResponse
     from .get_token_for_virtual_account_response import GetTokenForVirtualAccountResponse
     from .get_user_permissions_response import GetUserPermissionsResponse
     from .get_user_resources_response import GetUserResourcesResponse
@@ -556,7 +609,6 @@ if typing.TYPE_CHECKING:
     from .guardrail_settings import GuardrailSettings
     from .guardrails import Guardrails
     from .guardrails_config import GuardrailsConfig
-    from .guardrails_rule import GuardrailsRule
     from .guardrails_when import GuardrailsWhen
     from .h2o_framework import H2OFramework
     from .hashicorp_app_role_auth import HashicorpAppRoleAuth
@@ -574,6 +626,11 @@ if typing.TYPE_CHECKING:
     from .helm_source import HelmSource
     from .heuristic_classification_strategy import HeuristicClassificationStrategy
     from .heuristic_fallback_strategy import HeuristicFallbackStrategy
+    from .hidden_layer_guardrail_config import HiddenLayerGuardrailConfig
+    from .hidden_layer_guardrail_config_config import HiddenLayerGuardrailConfigConfig
+    from .hidden_layer_guardrail_config_config_region import HiddenLayerGuardrailConfigConfigRegion
+    from .hidden_layer_guardrail_config_operation import HiddenLayerGuardrailConfigOperation
+    from .hidden_layer_o_auth2client_credentials_auth import HiddenLayerOAuth2ClientCredentialsAuth
     from .hosted_a2a_agent import HostedA2AAgent
     from .http_error import HttpError
     from .http_error_code import HttpErrorCode
@@ -581,8 +638,12 @@ if typing.TYPE_CHECKING:
     from .huggingface_artifact_source import HuggingfaceArtifactSource
     from .i_change import IChange
     from .i_change_type import IChangeType
-    from .identity_provider_backed_identity import IdentityProviderBackedIdentity
+    from .identity_provider_backed_agent_identity import IdentityProviderBackedAgentIdentity
+    from .identity_provider_manifest import IdentityProviderManifest
+    from .identity_provider_manifest_resolve_token_to import IdentityProviderManifestResolveTokenTo
     from .identity_provider_mapping import IdentityProviderMapping
+    from .identity_providers import IdentityProviders
+    from .identity_v2 import IdentityV2
     from .image import Image
     from .image_command import ImageCommand
     from .image_content_part import ImageContentPart
@@ -626,6 +687,7 @@ if typing.TYPE_CHECKING:
     from .jwt import Jwt
     from .jwt_auth_config import JwtAuthConfig
     from .jwt_auth_config_claims_item import JwtAuthConfigClaimsItem
+    from .jwt_based_validation_config import JwtBasedValidationConfig
     from .jwt_token_type import JwtTokenType
     from .kafka_input_config import KafkaInputConfig
     from .kafka_metric_config import KafkaMetricConfig
@@ -640,8 +702,10 @@ if typing.TYPE_CHECKING:
     from .latency_based_load_balancing import LatencyBasedLoadBalancing
     from .latency_based_load_balancing_rule import LatencyBasedLoadBalancingRule
     from .legacy_agent_manifest import LegacyAgentManifest
+    from .legacy_agent_source import LegacyAgentSource
     from .library_name import LibraryName
     from .light_gbm_framework import LightGbmFramework
+    from .list_agent_skill_version_statuses_response import ListAgentSkillVersionStatusesResponse
     from .list_agent_skill_versions_response import ListAgentSkillVersionsResponse
     from .list_agent_skills_response import ListAgentSkillsResponse
     from .list_agent_versions_response import ListAgentVersionsResponse
@@ -657,6 +721,8 @@ if typing.TYPE_CHECKING:
     from .list_environments_response import ListEnvironmentsResponse
     from .list_files_request import ListFilesRequest
     from .list_files_response import ListFilesResponse
+    from .list_gateway_installations_response import ListGatewayInstallationsResponse
+    from .list_identity_providers_response import ListIdentityProvidersResponse
     from .list_job_run_response import ListJobRunResponse
     from .list_metric_history_response import ListMetricHistoryResponse
     from .list_ml_repos_response import ListMlReposResponse
@@ -694,11 +760,16 @@ if typing.TYPE_CHECKING:
     from .logs_search_operator_type import LogsSearchOperatorType
     from .logs_sorting_direction import LogsSortingDirection
     from .manual import Manual
-    from .mcp_server import McpServer
+    from .mcp_gateway_settings import McpGatewaySettings
     from .mcp_server_auth import McpServerAuth
-    from .mcp_server_auth_status_info import McpServerAuthStatusInfo
-    from .mcp_server_auth_status_info_method import McpServerAuthStatusInfoMethod
-    from .mcp_server_auth_status_info_status import McpServerAuthStatusInfoStatus
+    from .mcp_server_auth_status_auth_not_required import McpServerAuthStatusAuthNotRequired
+    from .mcp_server_auth_status_auth_not_required_status import McpServerAuthStatusAuthNotRequiredStatus
+    from .mcp_server_auth_status_auth_required import McpServerAuthStatusAuthRequired
+    from .mcp_server_auth_status_auth_required_method import McpServerAuthStatusAuthRequiredMethod
+    from .mcp_server_auth_status_auth_required_status import McpServerAuthStatusAuthRequiredStatus
+    from .mcp_server_auth_status_authenticated import McpServerAuthStatusAuthenticated
+    from .mcp_server_auth_status_authenticated_method import McpServerAuthStatusAuthenticatedMethod
+    from .mcp_server_auth_status_authenticated_status import McpServerAuthStatusAuthenticatedStatus
     from .mcp_server_aws_access_key_auth import McpServerAwsAccessKeyAuth
     from .mcp_server_aws_assume_role_auth import McpServerAwsAssumeRoleAuth
     from .mcp_server_aws_sig_v4auth import McpServerAwsSigV4Auth
@@ -707,26 +778,27 @@ if typing.TYPE_CHECKING:
     from .mcp_server_env_auth_auth_level import McpServerEnvAuthAuthLevel
     from .mcp_server_header_auth import McpServerHeaderAuth
     from .mcp_server_header_auth_auth_level import McpServerHeaderAuthAuthLevel
-    from .mcp_server_header_override_auth import McpServerHeaderOverrideAuth
     from .mcp_server_integration import McpServerIntegration
     from .mcp_server_integration_transport import McpServerIntegrationTransport
     from .mcp_server_integrations import McpServerIntegrations
     from .mcp_server_manifest import McpServerManifest
     from .mcp_server_o_auth2 import McpServerOAuth2
     from .mcp_server_o_auth2client_authentication import McpServerOAuth2ClientAuthentication
+    from .mcp_server_o_auth2client_registration_type import McpServerOAuth2ClientRegistrationType
     from .mcp_server_o_auth2grant_type import McpServerOAuth2GrantType
     from .mcp_server_o_auth2jwt_source import McpServerOAuth2JwtSource
     from .mcp_server_o_auth2provider import McpServerOAuth2Provider
     from .mcp_server_o_auth2provider_auth0settings import McpServerOAuth2ProviderAuth0Settings
+    from .mcp_server_o_auth2provider_custom_token_exchange_settings import (
+        McpServerOAuth2ProviderCustomTokenExchangeSettings,
+    )
     from .mcp_server_o_auth2provider_okta_id_jag_settings import McpServerOAuth2ProviderOktaIdJagSettings
     from .mcp_server_o_auth2provider_okta_settings import McpServerOAuth2ProviderOktaSettings
     from .mcp_server_passthrough import McpServerPassthrough
     from .mcp_server_provider_account import McpServerProviderAccount
     from .mcp_server_source import McpServerSource
-    from .mcp_server_tool_details import McpServerToolDetails
-    from .mcp_server_with_fqn import McpServerWithFqn
-    from .mcp_server_with_url import McpServerWithUrl
-    from .mcp_tool import McpTool
+    from .mcp_server_v2 import McpServerV2
+    from .mcp_server_v2auth_status import McpServerV2AuthStatus
     from .mcp_tool_annotations import McpToolAnnotations
     from .mcp_tool_metadata import McpToolMetadata
     from .mcp_tool_policy import McpToolPolicy
@@ -737,9 +809,12 @@ if typing.TYPE_CHECKING:
     from .metadata import Metadata
     from .metric import Metric
     from .metric_collection import MetricCollection
+    from .microsoft_copilot_studio import MicrosoftCopilotStudio
+    from .microsoft_copilot_studio_auth_data import MicrosoftCopilotStudioAuthData
+    from .microsoft_foundry import MicrosoftFoundry
+    from .microsoft_foundry_auth_data import MicrosoftFoundryAuthData
     from .microsoft_foundry_model import MicrosoftFoundryModel
     from .microsoft_foundry_model_deployment_type import MicrosoftFoundryModelDeploymentType
-    from .microsoft_foundry_model_publisher import MicrosoftFoundryModelPublisher
     from .microsoft_foundry_provider_account import MicrosoftFoundryProviderAccount
     from .microsoft_foundry_provider_account_auth_data import MicrosoftFoundryProviderAccountAuthData
     from .mime_type import MimeType
@@ -790,6 +865,7 @@ if typing.TYPE_CHECKING:
     from .notebook_config import NotebookConfig
     from .notification_target import NotificationTarget
     from .notification_target_for_alert_rule import NotificationTargetForAlertRule
+    from .notification_target_for_budget import NotificationTargetForBudget
     from .nvidia_gpu import NvidiaGpu
     from .nvidia_miggpu import NvidiaMiggpu
     from .nvidia_miggpu_profile import NvidiaMiggpuProfile
@@ -798,6 +874,14 @@ if typing.TYPE_CHECKING:
     from .oci_repo import OciRepo
     from .ocr_cost_metric import OcrCostMetric
     from .ocr_cost_metric_value import OcrCostMetricValue
+    from .oidc_auth import OidcAuth
+    from .oidc_client_manifest import OidcClientManifest
+    from .oidc_client_manifest_allowed_grant_types_item import OidcClientManifestAllowedGrantTypesItem
+    from .oidc_client_manifest_application_type import OidcClientManifestApplicationType
+    from .oidc_client_manifest_client_type import OidcClientManifestClientType
+    from .oidc_client_manifest_pkce import OidcClientManifestPkce
+    from .oidc_client_manifest_token_endpoint_auth_method import OidcClientManifestTokenEndpointAuthMethod
+    from .okta_cross_app_access_settings import OktaCrossAppAccessSettings
     from .ollama_integrations import OllamaIntegrations
     from .ollama_key_auth import OllamaKeyAuth
     from .ollama_model import OllamaModel
@@ -822,10 +906,13 @@ if typing.TYPE_CHECKING:
     from .open_router_provider_account import OpenRouterProviderAccount
     from .openai_api_key_auth import OpenaiApiKeyAuth
     from .openai_provider_account import OpenaiProviderAccount
+    from .openai_provider_account_auth_data import OpenaiProviderAccountAuthData
+    from .openai_wif_auth import OpenaiWifAuth
     from .operation import Operation
     from .otel_exporter_grpc_config_base import OtelExporterGrpcConfigBase
     from .otel_exporter_http_config_base import OtelExporterHttpConfigBase
     from .otel_exporter_http_config_base_encoding import OtelExporterHttpConfigBaseEncoding
+    from .otel_metric_config import OtelMetricConfig
     from .otel_metrics_exporter_common_config import OtelMetricsExporterCommonConfig
     from .otel_metrics_exporter_grpc_config import OtelMetricsExporterGrpcConfig
     from .otel_metrics_exporter_http_config import OtelMetricsExporterHttpConfig
@@ -875,6 +962,7 @@ if typing.TYPE_CHECKING:
     from .per_million_characters_cost_metric_value import PerMillionCharactersCostMetricValue
     from .per_minute_of_audio_cost_metric import PerMinuteOfAudioCostMetric
     from .per_minute_of_audio_cost_metric_value import PerMinuteOfAudioCostMetricValue
+    from .per_second_of_video_cost_metric import PerSecondOfVideoCostMetric
     from .per_thousand_embedding_tokens_cost_metric import PerThousandEmbeddingTokensCostMetric
     from .per_thousand_tokens_cost_metric import PerThousandTokensCostMetric
     from .period_usage import PeriodUsage
@@ -915,10 +1003,15 @@ if typing.TYPE_CHECKING:
     from .prompt_source import PromptSource
     from .prompt_version import PromptVersion
     from .provider_account import ProviderAccount
+    from .provider_account_category import ProviderAccountCategory
     from .provider_account_provider import ProviderAccountProvider
     from .provider_accounts import ProviderAccounts
     from .provider_integration import ProviderIntegration
     from .provider_integration_type import ProviderIntegrationType
+    from .provisioning_settings import ProvisioningSettings
+    from .provisioning_settings_jit import ProvisioningSettingsJit
+    from .provisioning_settings_manual import ProvisioningSettingsManual
+    from .provisioning_settings_scim import ProvisioningSettingsScim
     from .public_cost_metric import PublicCostMetric
     from .py_spark_task_config import PySparkTaskConfig
     from .py_spark_task_config_image import PySparkTaskConfigImage
@@ -938,6 +1031,34 @@ if typing.TYPE_CHECKING:
     from .rate_limit_config import RateLimitConfig
     from .rate_limit_rule import RateLimitRule
     from .rate_limit_unit import RateLimitUnit
+    from .rate_limit_v2in_not_in_filter import RateLimitV2InNotInFilter
+    from .rate_limit_v2mcp_applies_to import RateLimitV2McpAppliesTo
+    from .rate_limit_v2mcp_applies_to_aggregate import RateLimitV2McpAppliesToAggregate
+    from .rate_limit_v2mcp_applies_to_metadata import RateLimitV2McpAppliesToMetadata
+    from .rate_limit_v2mcp_applies_to_per_mcp import RateLimitV2McpAppliesToPerMcp
+    from .rate_limit_v2mcp_applies_to_per_user import RateLimitV2McpAppliesToPerUser
+    from .rate_limit_v2mcp_applies_to_per_virtual_account import RateLimitV2McpAppliesToPerVirtualAccount
+    from .rate_limit_v2mcp_limits import RateLimitV2McpLimits
+    from .rate_limit_v2mcp_override_limits import RateLimitV2McpOverrideLimits
+    from .rate_limit_v2mcp_per_mcp_override import RateLimitV2McpPerMcpOverride
+    from .rate_limit_v2mcp_per_metadata_override import RateLimitV2McpPerMetadataOverride
+    from .rate_limit_v2mcp_per_user_override import RateLimitV2McpPerUserOverride
+    from .rate_limit_v2mcp_per_virtual_account_override import RateLimitV2McpPerVirtualAccountOverride
+    from .rate_limit_v2mcp_when import RateLimitV2McpWhen
+    from .rate_limit_v2model_applies_to import RateLimitV2ModelAppliesTo
+    from .rate_limit_v2model_applies_to_aggregate import RateLimitV2ModelAppliesToAggregate
+    from .rate_limit_v2model_applies_to_metadata import RateLimitV2ModelAppliesToMetadata
+    from .rate_limit_v2model_applies_to_per_model import RateLimitV2ModelAppliesToPerModel
+    from .rate_limit_v2model_applies_to_per_user import RateLimitV2ModelAppliesToPerUser
+    from .rate_limit_v2model_applies_to_per_virtual_account import RateLimitV2ModelAppliesToPerVirtualAccount
+    from .rate_limit_v2model_limits import RateLimitV2ModelLimits
+    from .rate_limit_v2model_override_limits import RateLimitV2ModelOverrideLimits
+    from .rate_limit_v2model_per_metadata_override import RateLimitV2ModelPerMetadataOverride
+    from .rate_limit_v2model_per_model_override import RateLimitV2ModelPerModelOverride
+    from .rate_limit_v2model_per_user_override import RateLimitV2ModelPerUserOverride
+    from .rate_limit_v2model_per_virtual_account_override import RateLimitV2ModelPerVirtualAccountOverride
+    from .rate_limit_v2model_when import RateLimitV2ModelWhen
+    from .rate_limit_v2subjects import RateLimitV2Subjects
     from .rate_limit_when import RateLimitWhen
     from .recommendation import Recommendation
     from .redaction import Redaction
@@ -948,15 +1069,33 @@ if typing.TYPE_CHECKING:
     from .regex_guardrail_config_operation import RegexGuardrailConfigOperation
     from .register_users_response import RegisterUsersResponse
     from .remote_agent import RemoteAgent
+    from .remote_agent_o_auth2 import RemoteAgentOAuth2
+    from .remote_agent_o_auth2client_authentication import RemoteAgentOAuth2ClientAuthentication
+    from .remote_agent_o_auth2grant_type import RemoteAgentOAuth2GrantType
+    from .remote_agent_o_auth2provider import RemoteAgentOAuth2Provider
+    from .remote_agent_proxy_auth import RemoteAgentProxyAuth
+    from .remote_agent_proxy_via_gateway_config import RemoteAgentProxyViaGatewayConfig
+    from .remote_agent_source import RemoteAgentSource
+    from .remote_agent_source_type import RemoteAgentSourceType
+    from .remote_agent_v2 import RemoteAgentV2
+    from .remote_agent_v2agent_identity import RemoteAgentV2AgentIdentity
+    from .remote_agent_v2owned_by import RemoteAgentV2OwnedBy
     from .remote_mcp_server_manifest import RemoteMcpServerManifest
     from .remote_source import RemoteSource
     from .remote_spec_source import RemoteSpecSource
+    from .remove_team_managers_response import RemoveTeamManagersResponse
+    from .remove_team_members_response import RemoveTeamMembersResponse
+    from .resolve_to_agent import ResolveToAgent
+    from .resolve_to_user import ResolveToUser
+    from .resolve_to_virtual_account import ResolveToVirtualAccount
     from .response_format_json_object import ResponseFormatJsonObject
     from .response_format_json_schema import ResponseFormatJsonSchema
     from .response_format_json_schema_json_schema import ResponseFormatJsonSchemaJsonSchema
     from .response_format_text import ResponseFormatText
     from .retry_config import RetryConfig
+    from .review_agent_skill_version_request import ReviewAgentSkillVersionRequest
     from .revoke_all_personal_access_token_response import RevokeAllPersonalAccessTokenResponse
+    from .revoke_user_sessions_response import RevokeUserSessionsResponse
     from .role import Role
     from .role_binding import RoleBinding
     from .role_binding_manifest import RoleBindingManifest
@@ -965,6 +1104,7 @@ if typing.TYPE_CHECKING:
     from .role_binding_subject_type import RoleBindingSubjectType
     from .role_manifest import RoleManifest
     from .role_resource_type import RoleResourceType
+    from .role_role_type import RoleRoleType
     from .role_with_resource import RoleWithResource
     from .role_with_resource_resource_type import RoleWithResourceResourceType
     from .rolling import Rolling
@@ -981,6 +1121,7 @@ if typing.TYPE_CHECKING:
     from .samba_nova_key_auth import SambaNovaKeyAuth
     from .samba_nova_model import SambaNovaModel
     from .samba_nova_provider_account import SambaNovaProviderAccount
+    from .saml_auth import SamlAuth
     from .sample_agent_input import SampleAgentInput
     from .schedule import Schedule
     from .schedule_concurrency_policy import ScheduleConcurrencyPolicy
@@ -996,12 +1137,17 @@ if typing.TYPE_CHECKING:
     from .secret_store_config import SecretStoreConfig
     from .secret_store_integration_config import SecretStoreIntegrationConfig
     from .secret_version import SecretVersion
+    from .security_access_restrictions import SecurityAccessRestrictions
+    from .security_settings import SecuritySettings
+    from .security_settings_pat_team_assignment_mode import SecuritySettingsPatTeamAssignmentMode
     from .self_hosted_agent import SelfHostedAgent
     from .self_hosted_model import SelfHostedModel
     from .self_hosted_model_auth_data import SelfHostedModelAuthData
+    from .self_hosted_model_cost_metric import SelfHostedModelCostMetric
     from .self_hosted_model_integrations import SelfHostedModelIntegrations
     from .self_hosted_model_model_server import SelfHostedModelModelServer
     from .self_hosted_model_provider_account import SelfHostedModelProviderAccount
+    from .self_hosted_model_reasoning_effort import SelfHostedModelReasoningEffort
     from .semantic_cache_config import SemanticCacheConfig
     from .semantic_cache_settings import SemanticCacheSettings
     from .service import Service
@@ -1015,6 +1161,12 @@ if typing.TYPE_CHECKING:
     from .session_team import SessionTeam
     from .settings import Settings
     from .signed_url import SignedUrl
+    from .skill_scan_result_status import SkillScanResultStatus
+    from .skill_scan_severity import SkillScanSeverity
+    from .skill_version_reason import SkillVersionReason
+    from .skill_version_state_value import SkillVersionStateValue
+    from .skill_version_status_type import SkillVersionStatusType
+    from .skill_version_transition import SkillVersionTransition
     from .sklearn_framework import SklearnFramework
     from .sklearn_model_schema import SklearnModelSchema
     from .sklearn_serialization_format import SklearnSerializationFormat
@@ -1022,6 +1174,7 @@ if typing.TYPE_CHECKING:
     from .slack_bot import SlackBot
     from .slack_bot_auth import SlackBotAuth
     from .slack_bot_integration import SlackBotIntegration
+    from .slack_bot_with_users import SlackBotWithUsers
     from .slack_integrations import SlackIntegrations
     from .slack_provider_account import SlackProviderAccount
     from .slack_webhook import SlackWebhook
@@ -1032,10 +1185,14 @@ if typing.TYPE_CHECKING:
     from .smallest_ai_provider_account import SmallestAiProviderAccount
     from .smtp_credentials import SmtpCredentials
     from .snowflake_config import SnowflakeConfig
+    from .snowflake_cortex_agent_registry import SnowflakeCortexAgentRegistry
     from .snowflake_cortex_integrations import SnowflakeCortexIntegrations
     from .snowflake_cortex_model import SnowflakeCortexModel
     from .snowflake_cortex_pat_token_auth import SnowflakeCortexPatTokenAuth
     from .snowflake_cortex_provider_account import SnowflakeCortexProviderAccount
+    from .snowflake_integrations import SnowflakeIntegrations
+    from .snowflake_pat_token_auth import SnowflakePatTokenAuth
+    from .snowflake_provider_account import SnowflakeProviderAccount
     from .snowflake_sql import SnowflakeSql
     from .snowflake_task_config import SnowflakeTaskConfig
     from .sort_direction import SortDirection
@@ -1078,6 +1235,9 @@ if typing.TYPE_CHECKING:
     from .sqs_queue_metric_config_auth import SqsQueueMetricConfigAuth
     from .ssh_server import SshServer
     from .ssh_server_config import SshServerConfig
+    from .sso_settings import SsoSettings
+    from .sso_settings_auth_data import SsoSettingsAuthData
+    from .sso_settings_provider import SsoSettingsProvider
     from .stage_artifact_response import StageArtifactResponse
     from .static_fallback_strategy import StaticFallbackStrategy
     from .static_fallback_strategy_default_tier import StaticFallbackStrategyDefaultTier
@@ -1117,12 +1277,25 @@ if typing.TYPE_CHECKING:
     from .team_virtual_account_data_access_rule import TeamVirtualAccountDataAccessRule
     from .tenant_budget_config import TenantBudgetConfig
     from .tenant_budget_config_mode import TenantBudgetConfigMode
+    from .tenant_mcp_rate_limit_config import TenantMcpRateLimitConfig
+    from .tenant_mcp_rate_limit_config_mode import TenantMcpRateLimitConfigMode
+    from .tenant_model_rate_limit_config import TenantModelRateLimitConfig
+    from .tenant_model_rate_limit_config_mode import TenantModelRateLimitConfigMode
     from .tensor_flow_framework import TensorFlowFramework
     from .terminate_job_response import TerminateJobResponse
     from .text_content_part import TextContentPart
     from .text_content_part_text import TextContentPartText
+    from .tfy_content_moderation_category import TfyContentModerationCategory
     from .tfy_content_moderation_guardrail_config import TfyContentModerationGuardrailConfig
     from .tfy_content_moderation_guardrail_config_config import TfyContentModerationGuardrailConfigConfig
+    from .tfy_content_moderation_guardrail_config_config_category_thresholds import (
+        TfyContentModerationGuardrailConfigConfigCategoryThresholds,
+    )
+    from .tfy_content_moderation_paid_guardrail_config import TfyContentModerationPaidGuardrailConfig
+    from .tfy_content_moderation_paid_guardrail_config_config import TfyContentModerationPaidGuardrailConfigConfig
+    from .tfy_content_moderation_paid_guardrail_config_config_category_thresholds import (
+        TfyContentModerationPaidGuardrailConfigConfigCategoryThresholds,
+    )
     from .tfy_managed_mcp_server_manifest import TfyManagedMcpServerManifest
     from .tfy_managed_mcp_server_o_auth import TfyManagedMcpServerOAuth
     from .tfy_metadata_guardrail_config import TfyMetadataGuardrailConfig
@@ -1130,7 +1303,11 @@ if typing.TYPE_CHECKING:
     from .tfy_pii_guardrail_config import TfyPiiGuardrailConfig
     from .tfy_pii_guardrail_config_config import TfyPiiGuardrailConfigConfig
     from .tfy_pii_guardrail_config_operation import TfyPiiGuardrailConfigOperation
+    from .tfy_pii_paid_guardrail_config import TfyPiiPaidGuardrailConfig
+    from .tfy_pii_paid_guardrail_config_config import TfyPiiPaidGuardrailConfigConfig
+    from .tfy_pii_paid_guardrail_config_operation import TfyPiiPaidGuardrailConfigOperation
     from .tfy_prompt_injection_guardrail_config import TfyPromptInjectionGuardrailConfig
+    from .tfy_prompt_injection_paid_guardrail_config import TfyPromptInjectionPaidGuardrailConfig
     from .tfy_secrets_config import TfySecretsConfig
     from .together_ai_integrations import TogetherAiIntegrations
     from .together_ai_key_auth import TogetherAiKeyAuth
@@ -1185,18 +1362,26 @@ if typing.TYPE_CHECKING:
     from .true_foundry_apply_response_data import TrueFoundryApplyResponseData
     from .true_foundry_apply_response_existing_manifest import TrueFoundryApplyResponseExistingManifest
     from .true_foundry_artifact_source import TrueFoundryArtifactSource
+    from .true_foundry_backed_agent_identity import TrueFoundryBackedAgentIdentity
     from .true_foundry_dbssm import TrueFoundryDbssm
     from .true_foundry_delete_request_manifest import TrueFoundryDeleteRequestManifest
     from .true_foundry_delete_response import TrueFoundryDeleteResponse
     from .true_foundry_integrations import TrueFoundryIntegrations
     from .true_foundry_interactive_login import TrueFoundryInteractiveLogin
+    from .true_foundry_managed_api_key_auth import TrueFoundryManagedApiKeyAuth
+    from .true_foundry_managed_integrations import TrueFoundryManagedIntegrations
+    from .true_foundry_managed_model import TrueFoundryManagedModel
+    from .true_foundry_managed_provider_account import TrueFoundryManagedProviderAccount
     from .true_foundry_managed_source import TrueFoundryManagedSource
     from .true_foundry_provider_account import TrueFoundryProviderAccount
-    from .truefoundry_backed_identity import TruefoundryBackedIdentity
     from .truefoundry_flyte_task_template import TruefoundryFlyteTaskTemplate
     from .ttl_integrations import TtlIntegrations
     from .ttl_provider_account import TtlProviderAccount
     from .ttl_registry import TtlRegistry
+    from .type_safe_api_key_auth import TypeSafeApiKeyAuth
+    from .type_safe_integrations import TypeSafeIntegrations
+    from .type_safe_model import TypeSafeModel
+    from .type_safe_provider_account import TypeSafeProviderAccount
     from .update_run_response import UpdateRunResponse
     from .update_secret_input import UpdateSecretInput
     from .update_user_roles_response import UpdateUserRolesResponse
@@ -1204,6 +1389,8 @@ if typing.TYPE_CHECKING:
     from .upload_spec_source import UploadSpecSource
     from .usage_code_snippet import UsageCodeSnippet
     from .user import User
+    from .user_budget_config import UserBudgetConfig
+    from .user_budget_config_mode import UserBudgetConfigMode
     from .user_message import UserMessage
     from .user_message_content import UserMessageContent
     from .user_message_content_one_item import UserMessageContentOneItem
@@ -1219,15 +1406,30 @@ if typing.TYPE_CHECKING:
     from .vertex_key_file_auth_key_file_content import VertexKeyFileAuthKeyFileContent
     from .vertex_model import VertexModel
     from .vertex_region import VertexRegion
+    from .vertex_wif_auth import VertexWifAuth
     from .vertex_wif_file_auth import VertexWifFileAuth
     from .vertex_wif_file_auth_key_file_content import VertexWifFileAuthKeyFileContent
+    from .video_cost_value import VideoCostValue
+    from .video_resolution_rate import VideoResolutionRate
     from .virtual_account import VirtualAccount
     from .virtual_account_manifest import VirtualAccountManifest
     from .virtual_account_manifest_token_type import VirtualAccountManifestTokenType
     from .virtual_account_owned_by import VirtualAccountOwnedBy
+    from .virtual_account_permission_previews import VirtualAccountPermissionPreviews
+    from .virtual_account_permission_previews_permissions_summary_value import (
+        VirtualAccountPermissionPreviewsPermissionsSummaryValue,
+    )
     from .virtual_mcp_server_integration import VirtualMcpServerIntegration
     from .virtual_mcp_server_manifest import VirtualMcpServerManifest
     from .virtual_mcp_server_source import VirtualMcpServerSource
+    from .virtual_mcp_subject_clause import VirtualMcpSubjectClause
+    from .virtual_mcp_subject_condition_group import VirtualMcpSubjectConditionGroup
+    from .virtual_mcp_subject_condition_group_operator import VirtualMcpSubjectConditionGroupOperator
+    from .virtual_mcp_tool_access_policy import VirtualMcpToolAccessPolicy
+    from .virtual_mcp_tool_access_policy_default_action import VirtualMcpToolAccessPolicyDefaultAction
+    from .virtual_mcp_tool_access_rule import VirtualMcpToolAccessRule
+    from .virtual_mcp_tool_access_when import VirtualMcpToolAccessWhen
+    from .virtual_mcp_tool_selector import VirtualMcpToolSelector
     from .virtual_model import VirtualModel
     from .virtual_model_model_type import VirtualModelModelType
     from .virtual_model_provider_account import VirtualModelProviderAccount
@@ -1239,11 +1441,14 @@ if typing.TYPE_CHECKING:
     from .wafer_integrations import WaferIntegrations
     from .wafer_model import WaferModel
     from .wafer_provider_account import WaferProviderAccount
+    from .webhook import Webhook
     from .webhook_basic_auth import WebhookBasicAuth
     from .webhook_bearer_auth import WebhookBearerAuth
     from .webhook_integration import WebhookIntegration
     from .webhook_integration_auth_data import WebhookIntegrationAuthData
     from .webhook_integrations import WebhookIntegrations
+    from .webhook_notification_channel import WebhookNotificationChannel
+    from .webhook_notification_channel_auth_data import WebhookNotificationChannelAuthData
     from .webhook_provider_account import WebhookProviderAccount
     from .weight_based_load_balancing import WeightBasedLoadBalancing
     from .weight_based_load_balancing_rule import WeightBasedLoadBalancingRule
@@ -1264,6 +1469,10 @@ if typing.TYPE_CHECKING:
     from .xg_boost_framework import XgBoostFramework
     from .xg_boost_model_schema import XgBoostModelSchema
     from .xg_boost_serialization_format import XgBoostSerializationFormat
+    from .zscaler_ai_guard_api_key_auth import ZscalerAiGuardApiKeyAuth
+    from .zscaler_ai_guard_guardrail_config import ZscalerAiGuardGuardrailConfig
+    from .zscaler_ai_guard_guardrail_config_config import ZscalerAiGuardGuardrailConfigConfig
+    from .zscaler_ai_guard_guardrail_config_operation import ZscalerAiGuardGuardrailConfigOperation
 _dynamic_imports: typing.Dict[str, str] = {
     "A2AAgentSkill": ".a2a_agent_skill",
     "A2AFramework": ".a2a_framework",
@@ -1271,6 +1480,8 @@ _dynamic_imports: typing.Dict[str, str] = {
     "AccountInfo": ".account_info",
     "ActivateUserResponse": ".activate_user_response",
     "AddOnComponentSource": ".add_on_component_source",
+    "AddTeamManagersResponse": ".add_team_managers_response",
+    "AddTeamMembersResponse": ".add_team_members_response",
     "AddonComponent": ".addon_component",
     "AddonComponentName": ".addon_component_name",
     "AddonComponentStatus": ".addon_component_status",
@@ -1282,30 +1493,34 @@ _dynamic_imports: typing.Dict[str, str] = {
     "AgentChannelSlackAuth": ".agent_channel_slack_auth",
     "AgentChannelSlackBotTokenAuth": ".agent_channel_slack_bot_token_auth",
     "AgentChannelSlackConfig": ".agent_channel_slack_config",
+    "AgentControlMode": ".agent_control_mode",
     "AgentFramework": ".agent_framework",
-    "AgentIdentity": ".agent_identity",
-    "AgentIdentityAutoRotate": ".agent_identity_auto_rotate",
-    "AgentIdentityConfig": ".agent_identity_config",
-    "AgentIdentityManifest": ".agent_identity_manifest",
-    "AgentIdentityOwnedBy": ".agent_identity_owned_by",
-    "AgentIdentityProviderMapping": ".agent_identity_provider_mapping",
-    "AgentIdentitySecretStoreConfig": ".agent_identity_secret_store_config",
     "AgentManifest": ".agent_manifest",
+    "AgentManifestV2": ".agent_manifest_v2",
     "AgentSkill": ".agent_skill",
     "AgentSkillManifest": ".agent_skill_manifest",
     "AgentSkillManifestSource": ".agent_skill_manifest_source",
     "AgentSkillSourceBlobStorage": ".agent_skill_source_blob_storage",
     "AgentSkillSourceInline": ".agent_skill_source_inline",
     "AgentSkillSourceLocal": ".agent_skill_source_local",
+    "AgentSkillStatusFilterOption": ".agent_skill_status_filter_option",
+    "AgentSkillStatusPair": ".agent_skill_status_pair",
     "AgentSkillVersion": ".agent_skill_version",
+    "AgentSkillVersionScanResult": ".agent_skill_version_scan_result",
+    "AgentSkillVersionStatus": ".agent_skill_version_status",
     "AgentSource": ".agent_source",
+    "AgentState": ".agent_state",
     "AgentVersion": ".agent_version",
     "AgentVersionMetadata": ".agent_version_metadata",
     "Ai21Integrations": ".ai21integrations",
     "Ai21KeyAuth": ".ai21key_auth",
     "Ai21Model": ".ai21model",
     "Ai21ProviderAccount": ".ai21provider_account",
+    "AiFeaturesBringYourOwnModelsProvider": ".ai_features_bring_your_own_models_provider",
+    "AiFeaturesModels": ".ai_features_models",
     "AiFeaturesSettings": ".ai_features_settings",
+    "AiFeaturesSettingsAiProvider": ".ai_features_settings_ai_provider",
+    "AiFeaturesTrueFoundryProvider": ".ai_features_true_foundry_provider",
     "AktoGuardrailConfig": ".akto_guardrail_config",
     "AktoGuardrailConfigConfig": ".akto_guardrail_config_config",
     "AktoTokenAuth": ".akto_token_auth",
@@ -1316,6 +1531,10 @@ _dynamic_imports: typing.Dict[str, str] = {
     "AlertConfigResourceType": ".alert_config_resource_type",
     "AlertSeverity": ".alert_severity",
     "AlertStatus": ".alert_status",
+    "AlibabaCloudApiKeyAuth": ".alibaba_cloud_api_key_auth",
+    "AlibabaCloudIntegrations": ".alibaba_cloud_integrations",
+    "AlibabaCloudModel": ".alibaba_cloud_model",
+    "AlibabaCloudProviderAccount": ".alibaba_cloud_provider_account",
     "AllDataAccessRule": ".all_data_access_rule",
     "AllDataAccessRuleFiltersItem": ".all_data_access_rule_filters_item",
     "AllowedValuesConstraint": ".allowed_values_constraint",
@@ -1326,6 +1545,8 @@ _dynamic_imports: typing.Dict[str, str] = {
     "AnthropicKeyAuth": ".anthropic_key_auth",
     "AnthropicModel": ".anthropic_model",
     "AnthropicProviderAccount": ".anthropic_provider_account",
+    "AnthropicProviderAccountAuthData": ".anthropic_provider_account_auth_data",
+    "AnthropicWifAuth": ".anthropic_wif_auth",
     "Application": ".application",
     "ApplicationDebugInfo": ".application_debug_info",
     "ApplicationLifecycleStage": ".application_lifecycle_stage",
@@ -1356,6 +1577,8 @@ _dynamic_imports: typing.Dict[str, str] = {
     "Autoshutdown": ".autoshutdown",
     "AwsAccessKeyAuth": ".aws_access_key_auth",
     "AwsAccessKeyBasedAuth": ".aws_access_key_based_auth",
+    "AwsAgentCore": ".aws_agent_core",
+    "AwsAgentCoreAuthData": ".aws_agent_core_auth_data",
     "AwsAssumedRoleBasedAuth": ".aws_assumed_role_based_auth",
     "AwsBedrockApiKeyAuth": ".aws_bedrock_api_key_auth",
     "AwsBedrockAssumedRoleBasedAuth": ".aws_bedrock_assumed_role_based_auth",
@@ -1393,6 +1616,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "AwsSecretsManagerAuthData": ".aws_secrets_manager_auth_data",
     "AwsSqsAccessKeyBasedAuth": ".aws_sqs_access_key_based_auth",
     "AwsSqsAssumedRoleBasedAuth": ".aws_sqs_assumed_role_based_auth",
+    "AwsmcpRegion": ".awsmcp_region",
     "AzureAksIntegration": ".azure_aks_integration",
     "AzureBasicAuth": ".azure_basic_auth",
     "AzureBlobStorage": ".azure_blob_storage",
@@ -1409,6 +1633,8 @@ _dynamic_imports: typing.Dict[str, str] = {
     "AzureFoundryProviderAccount": ".azure_foundry_provider_account",
     "AzureIntegrations": ".azure_integrations",
     "AzureKeyAuth": ".azure_key_auth",
+    "AzureModelWorkloadIdentityAuth": ".azure_model_workload_identity_auth",
+    "AzureModelWorkloadIdentityAuthTokenIssuer": ".azure_model_workload_identity_auth_token_issuer",
     "AzureOAuth": ".azure_o_auth",
     "AzureOpenAiModel": ".azure_open_ai_model",
     "AzureOpenAiModelDeploymentType": ".azure_open_ai_model_deployment_type",
@@ -1427,6 +1653,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "AzureReposIntegration": ".azure_repos_integration",
     "AzureReposIntegrationAuthData": ".azure_repos_integration_auth_data",
     "AzureVault": ".azure_vault",
+    "AzureVaultAuthData": ".azure_vault_auth_data",
     "AzureWorkloadIdentityAuth": ".azure_workload_identity_auth",
     "BaseArtifactVersion": ".base_artifact_version",
     "BaseAutoscaling": ".base_autoscaling",
@@ -1465,20 +1692,26 @@ _dynamic_imports: typing.Dict[str, str] = {
     "BudgetV2AppliesTo": ".budget_v2applies_to",
     "BudgetV2AppliesToAggregate": ".budget_v2applies_to_aggregate",
     "BudgetV2AppliesToMetadata": ".budget_v2applies_to_metadata",
+    "BudgetV2AppliesToPerAgent": ".budget_v2applies_to_per_agent",
     "BudgetV2AppliesToPerModel": ".budget_v2applies_to_per_model",
     "BudgetV2AppliesToPerUser": ".budget_v2applies_to_per_user",
     "BudgetV2AppliesToPerVirtualAccount": ".budget_v2applies_to_per_virtual_account",
+    "BudgetV2AppliesToUserScoped": ".budget_v2applies_to_user_scoped",
     "BudgetV2InNotInFilter": ".budget_v2in_not_in_filter",
     "BudgetV2Limits": ".budget_v2limits",
     "BudgetV2OverrideLimits": ".budget_v2override_limits",
+    "BudgetV2PerAgentOverride": ".budget_v2per_agent_override",
     "BudgetV2PerMetadataOverride": ".budget_v2per_metadata_override",
     "BudgetV2PerModelOverride": ".budget_v2per_model_override",
     "BudgetV2PerUserOverride": ".budget_v2per_user_override",
     "BudgetV2PerVirtualAccountOverride": ".budget_v2per_virtual_account_override",
     "BudgetV2SubjectsTeamScoped": ".budget_v2subjects_team_scoped",
     "BudgetV2SubjectsTenantScoped": ".budget_v2subjects_tenant_scoped",
+    "BudgetV2UserOwner": ".budget_v2user_owner",
+    "BudgetV2UserOwnerSubjectType": ".budget_v2user_owner_subject_type",
     "BudgetV2WhenTeamScoped": ".budget_v2when_team_scoped",
     "BudgetV2WhenTenantScoped": ".budget_v2when_tenant_scoped",
+    "BudgetV2WhenUserScoped": ".budget_v2when_user_scoped",
     "BudgetWhen": ".budget_when",
     "Build": ".build",
     "BuildBuildSource": ".build_build_source",
@@ -1495,6 +1728,10 @@ _dynamic_imports: typing.Dict[str, str] = {
     "CartesiaModel": ".cartesia_model",
     "CartesiaProviderAccount": ".cartesia_provider_account",
     "CartesiaProviderAccountCartesiaVersion": ".cartesia_provider_account_cartesia_version",
+    "CatoNetworksApiKeyAuth": ".cato_networks_api_key_auth",
+    "CatoNetworksGuardrailConfig": ".cato_networks_guardrail_config",
+    "CatoNetworksGuardrailConfigConfig": ".cato_networks_guardrail_config_config",
+    "CatoNetworksGuardrailConfigOperation": ".cato_networks_guardrail_config_operation",
     "CedarGuardrailConfig": ".cedar_guardrail_config",
     "CedarGuardrailConfigConfig": ".cedar_guardrail_config_config",
     "CerebrasIntegrations": ".cerebras_integrations",
@@ -1505,7 +1742,6 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ChatMessageTurn": ".chat_message_turn",
     "ChatPromptManifest": ".chat_prompt_manifest",
     "ChatPromptManifestCacheConfig": ".chat_prompt_manifest_cache_config",
-    "ChatPromptManifestMcpServersItem": ".chat_prompt_manifest_mcp_servers_item",
     "ChatPromptManifestResponseFormat": ".chat_prompt_manifest_response_format",
     "ChatPromptManifestRoutingConfig": ".chat_prompt_manifest_routing_config",
     "CiscoAiDefenseGuardrailConfig": ".cisco_ai_defense_guardrail_config",
@@ -1520,6 +1756,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ClouderaWorkloadAuthToken": ".cloudera_workload_auth_token",
     "Cluster": ".cluster",
     "ClusterGateway": ".cluster_gateway",
+    "ClusterIdentityProviderMapping": ".cluster_identity_provider_mapping",
     "ClusterManifest": ".cluster_manifest",
     "ClusterManifestClusterType": ".cluster_manifest_cluster_type",
     "ClusterManifestMonitoring": ".cluster_manifest_monitoring",
@@ -1549,6 +1786,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "CreatePersonalAccessTokenResponse": ".create_personal_access_token_response",
     "CreateRunResponse": ".create_run_response",
     "CronMetric": ".cron_metric",
+    "CronSyncSchedule": ".cron_sync_schedule",
     "CrowdStrikeAidrGuardrailConfig": ".crowd_strike_aidr_guardrail_config",
     "CrowdStrikeAidrGuardrailConfigConfig": ".crowd_strike_aidr_guardrail_config_config",
     "CrowdStrikeAidrGuardrailConfigOperation": ".crowd_strike_aidr_guardrail_config_operation",
@@ -1557,6 +1795,10 @@ _dynamic_imports: typing.Dict[str, str] = {
     "CustomBasicAuth": ".custom_basic_auth",
     "CustomBearerAuth": ".custom_bearer_auth",
     "CustomBlobStorage": ".custom_blob_storage",
+    "CustomClassificationStrategy": ".custom_classification_strategy",
+    "CustomClassificationStrategyAuthData": ".custom_classification_strategy_auth_data",
+    "CustomClassificationStrategyFallbackStrategy": ".custom_classification_strategy_fallback_strategy",
+    "CustomClientAuthorizationPassthrough": ".custom_client_authorization_passthrough",
     "CustomEndpoint": ".custom_endpoint",
     "CustomEndpointIntegrations": ".custom_endpoint_integrations",
     "CustomEndpointProviderAccount": ".custom_endpoint_provider_account",
@@ -1599,6 +1841,8 @@ _dynamic_imports: typing.Dict[str, str] = {
     "DatabricksProviderAccountAuthData": ".databricks_provider_account_auth_data",
     "DatabricksServicePrincipalAuth": ".databricks_service_principal_auth",
     "DeactivateUserResponse": ".deactivate_user_response",
+    "DecisionClassificationStrategy": ".decision_classification_strategy",
+    "DecisionClassificationStrategyFallbackStrategy": ".decision_classification_strategy_fallback_strategy",
     "DeepgramApiKeyAuth": ".deepgram_api_key_auth",
     "DeepgramModel": ".deepgram_model",
     "DeepgramProviderAccount": ".deepgram_provider_account",
@@ -1608,6 +1852,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "DeepinfraProviderAccount": ".deepinfra_provider_account",
     "DeleteApplicationResponse": ".delete_application_response",
     "DeleteClusterResponse": ".delete_cluster_response",
+    "DeleteIdentityProviderResponse": ".delete_identity_provider_response",
     "DeleteJobRunResponse": ".delete_job_run_response",
     "DeletePersonalAccessTokenResponse": ".delete_personal_access_token_response",
     "DeleteSecretGroupResponse": ".delete_secret_group_response",
@@ -1660,6 +1905,14 @@ _dynamic_imports: typing.Dict[str, str] = {
     "FiddlerGuardrailConfigConfig": ".fiddler_guardrail_config_config",
     "FiddlerKeyAuth": ".fiddler_key_auth",
     "FileInfo": ".file_info",
+    "FireworksAiIntegrations": ".fireworks_ai_integrations",
+    "FireworksAiModel": ".fireworks_ai_model",
+    "FireworksAiProviderAccount": ".fireworks_ai_provider_account",
+    "FireworksAiapiKeyAuth": ".fireworks_aiapi_key_auth",
+    "FireworksApiKeyAuth": ".fireworks_api_key_auth",
+    "FireworksGuardrailConfig": ".fireworks_guardrail_config",
+    "FireworksGuardrailConfigConfig": ".fireworks_guardrail_config_config",
+    "FireworksGuardrailConfigConfigModelType": ".fireworks_guardrail_config_config_model_type",
     "FlyteLaunchPlan": ".flyte_launch_plan",
     "FlyteLaunchPlanId": ".flyte_launch_plan_id",
     "FlyteLaunchPlanSpec": ".flyte_launch_plan_spec",
@@ -1674,6 +1927,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ForwardAction": ".forward_action",
     "Function": ".function",
     "FunctionSchema": ".function_schema",
+    "GatewayApiConfig": ".gateway_api_config",
     "GatewayBudget": ".gateway_budget",
     "GatewayBudgetManifest": ".gateway_budget_manifest",
     "GatewayConfig": ".gateway_config",
@@ -1694,7 +1948,9 @@ _dynamic_imports: typing.Dict[str, str] = {
     "GatewayDataRoutingConfigDestinationStorage": ".gateway_data_routing_config_destination_storage",
     "GatewayDataRoutingConfigDestinationStorageStorage": ".gateway_data_routing_config_destination_storage_storage",
     "GatewayDataType": ".gateway_data_type",
+    "GatewayIdentityProviderMapping": ".gateway_identity_provider_mapping",
     "GatewayInstallation": ".gateway_installation",
+    "GatewayInstallationManifest": ".gateway_installation_manifest",
     "GatewayLoggingConfig": ".gateway_logging_config",
     "GatewayMetadataConfig": ".gateway_metadata_config",
     "GatewayMetadataRule": ".gateway_metadata_rule",
@@ -1718,11 +1974,14 @@ _dynamic_imports: typing.Dict[str, str] = {
     "GcpRegion": ".gcp_region",
     "GcpTpu": ".gcp_tpu",
     "GeminiModel": ".gemini_model",
+    "GenerateTeamManifestResponse": ".generate_team_manifest_response",
     "GenericSecretStoreIntegration": ".generic_secret_store_integration",
+    "GetAgentEntityResponse": ".get_agent_entity_response",
     "GetAgentIdentityTokenResponse": ".get_agent_identity_token_response",
     "GetAgentResponse": ".get_agent_response",
     "GetAgentSkillResponse": ".get_agent_skill_response",
     "GetAgentSkillVersionResponse": ".get_agent_skill_version_response",
+    "GetAgentSkillVersionScanReportResponse": ".get_agent_skill_version_scan_report_response",
     "GetAgentVersionResponse": ".get_agent_version_response",
     "GetAlertsResponse": ".get_alerts_response",
     "GetApplicationDeploymentResponse": ".get_application_deployment_response",
@@ -1737,6 +1996,8 @@ _dynamic_imports: typing.Dict[str, str] = {
     "GetDockerRegistryCredentialsResponse": ".get_docker_registry_credentials_response",
     "GetEnvironmentResponse": ".get_environment_response",
     "GetEventsResponse": ".get_events_response",
+    "GetGatewayInstallationResponse": ".get_gateway_installation_response",
+    "GetIdentityProviderResponse": ".get_identity_provider_response",
     "GetJobRunResponse": ".get_job_run_response",
     "GetLogsResponse": ".get_logs_response",
     "GetMetricHistoryResponse": ".get_metric_history_response",
@@ -1753,6 +2014,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "GetSuggestedDeploymentEndpointResponse": ".get_suggested_deployment_endpoint_response",
     "GetTeamPermissionsResponse": ".get_team_permissions_response",
     "GetTeamResponse": ".get_team_response",
+    "GetTokenForPersonalAccessTokenResponse": ".get_token_for_personal_access_token_response",
     "GetTokenForVirtualAccountResponse": ".get_token_for_virtual_account_response",
     "GetUserPermissionsResponse": ".get_user_permissions_response",
     "GetUserResourcesResponse": ".get_user_resources_response",
@@ -1796,7 +2058,6 @@ _dynamic_imports: typing.Dict[str, str] = {
     "GuardrailSettings": ".guardrail_settings",
     "Guardrails": ".guardrails",
     "GuardrailsConfig": ".guardrails_config",
-    "GuardrailsRule": ".guardrails_rule",
     "GuardrailsWhen": ".guardrails_when",
     "H2OFramework": ".h2o_framework",
     "HashicorpAppRoleAuth": ".hashicorp_app_role_auth",
@@ -1814,6 +2075,11 @@ _dynamic_imports: typing.Dict[str, str] = {
     "HelmSource": ".helm_source",
     "HeuristicClassificationStrategy": ".heuristic_classification_strategy",
     "HeuristicFallbackStrategy": ".heuristic_fallback_strategy",
+    "HiddenLayerGuardrailConfig": ".hidden_layer_guardrail_config",
+    "HiddenLayerGuardrailConfigConfig": ".hidden_layer_guardrail_config_config",
+    "HiddenLayerGuardrailConfigConfigRegion": ".hidden_layer_guardrail_config_config_region",
+    "HiddenLayerGuardrailConfigOperation": ".hidden_layer_guardrail_config_operation",
+    "HiddenLayerOAuth2ClientCredentialsAuth": ".hidden_layer_o_auth2client_credentials_auth",
     "HostedA2AAgent": ".hosted_a2a_agent",
     "HttpError": ".http_error",
     "HttpErrorCode": ".http_error_code",
@@ -1821,8 +2087,12 @@ _dynamic_imports: typing.Dict[str, str] = {
     "HuggingfaceArtifactSource": ".huggingface_artifact_source",
     "IChange": ".i_change",
     "IChangeType": ".i_change_type",
-    "IdentityProviderBackedIdentity": ".identity_provider_backed_identity",
+    "IdentityProviderBackedAgentIdentity": ".identity_provider_backed_agent_identity",
+    "IdentityProviderManifest": ".identity_provider_manifest",
+    "IdentityProviderManifestResolveTokenTo": ".identity_provider_manifest_resolve_token_to",
     "IdentityProviderMapping": ".identity_provider_mapping",
+    "IdentityProviders": ".identity_providers",
+    "IdentityV2": ".identity_v2",
     "Image": ".image",
     "ImageCommand": ".image_command",
     "ImageContentPart": ".image_content_part",
@@ -1866,6 +2136,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "Jwt": ".jwt",
     "JwtAuthConfig": ".jwt_auth_config",
     "JwtAuthConfigClaimsItem": ".jwt_auth_config_claims_item",
+    "JwtBasedValidationConfig": ".jwt_based_validation_config",
     "JwtTokenType": ".jwt_token_type",
     "KafkaInputConfig": ".kafka_input_config",
     "KafkaMetricConfig": ".kafka_metric_config",
@@ -1880,8 +2151,10 @@ _dynamic_imports: typing.Dict[str, str] = {
     "LatencyBasedLoadBalancing": ".latency_based_load_balancing",
     "LatencyBasedLoadBalancingRule": ".latency_based_load_balancing_rule",
     "LegacyAgentManifest": ".legacy_agent_manifest",
+    "LegacyAgentSource": ".legacy_agent_source",
     "LibraryName": ".library_name",
     "LightGbmFramework": ".light_gbm_framework",
+    "ListAgentSkillVersionStatusesResponse": ".list_agent_skill_version_statuses_response",
     "ListAgentSkillVersionsResponse": ".list_agent_skill_versions_response",
     "ListAgentSkillsResponse": ".list_agent_skills_response",
     "ListAgentVersionsResponse": ".list_agent_versions_response",
@@ -1897,6 +2170,8 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ListEnvironmentsResponse": ".list_environments_response",
     "ListFilesRequest": ".list_files_request",
     "ListFilesResponse": ".list_files_response",
+    "ListGatewayInstallationsResponse": ".list_gateway_installations_response",
+    "ListIdentityProvidersResponse": ".list_identity_providers_response",
     "ListJobRunResponse": ".list_job_run_response",
     "ListMetricHistoryResponse": ".list_metric_history_response",
     "ListMlReposResponse": ".list_ml_repos_response",
@@ -1934,11 +2209,16 @@ _dynamic_imports: typing.Dict[str, str] = {
     "LogsSearchOperatorType": ".logs_search_operator_type",
     "LogsSortingDirection": ".logs_sorting_direction",
     "Manual": ".manual",
-    "McpServer": ".mcp_server",
+    "McpGatewaySettings": ".mcp_gateway_settings",
     "McpServerAuth": ".mcp_server_auth",
-    "McpServerAuthStatusInfo": ".mcp_server_auth_status_info",
-    "McpServerAuthStatusInfoMethod": ".mcp_server_auth_status_info_method",
-    "McpServerAuthStatusInfoStatus": ".mcp_server_auth_status_info_status",
+    "McpServerAuthStatusAuthNotRequired": ".mcp_server_auth_status_auth_not_required",
+    "McpServerAuthStatusAuthNotRequiredStatus": ".mcp_server_auth_status_auth_not_required_status",
+    "McpServerAuthStatusAuthRequired": ".mcp_server_auth_status_auth_required",
+    "McpServerAuthStatusAuthRequiredMethod": ".mcp_server_auth_status_auth_required_method",
+    "McpServerAuthStatusAuthRequiredStatus": ".mcp_server_auth_status_auth_required_status",
+    "McpServerAuthStatusAuthenticated": ".mcp_server_auth_status_authenticated",
+    "McpServerAuthStatusAuthenticatedMethod": ".mcp_server_auth_status_authenticated_method",
+    "McpServerAuthStatusAuthenticatedStatus": ".mcp_server_auth_status_authenticated_status",
     "McpServerAwsAccessKeyAuth": ".mcp_server_aws_access_key_auth",
     "McpServerAwsAssumeRoleAuth": ".mcp_server_aws_assume_role_auth",
     "McpServerAwsSigV4Auth": ".mcp_server_aws_sig_v4auth",
@@ -1947,26 +2227,25 @@ _dynamic_imports: typing.Dict[str, str] = {
     "McpServerEnvAuthAuthLevel": ".mcp_server_env_auth_auth_level",
     "McpServerHeaderAuth": ".mcp_server_header_auth",
     "McpServerHeaderAuthAuthLevel": ".mcp_server_header_auth_auth_level",
-    "McpServerHeaderOverrideAuth": ".mcp_server_header_override_auth",
     "McpServerIntegration": ".mcp_server_integration",
     "McpServerIntegrationTransport": ".mcp_server_integration_transport",
     "McpServerIntegrations": ".mcp_server_integrations",
     "McpServerManifest": ".mcp_server_manifest",
     "McpServerOAuth2": ".mcp_server_o_auth2",
     "McpServerOAuth2ClientAuthentication": ".mcp_server_o_auth2client_authentication",
+    "McpServerOAuth2ClientRegistrationType": ".mcp_server_o_auth2client_registration_type",
     "McpServerOAuth2GrantType": ".mcp_server_o_auth2grant_type",
     "McpServerOAuth2JwtSource": ".mcp_server_o_auth2jwt_source",
     "McpServerOAuth2Provider": ".mcp_server_o_auth2provider",
     "McpServerOAuth2ProviderAuth0Settings": ".mcp_server_o_auth2provider_auth0settings",
+    "McpServerOAuth2ProviderCustomTokenExchangeSettings": ".mcp_server_o_auth2provider_custom_token_exchange_settings",
     "McpServerOAuth2ProviderOktaIdJagSettings": ".mcp_server_o_auth2provider_okta_id_jag_settings",
     "McpServerOAuth2ProviderOktaSettings": ".mcp_server_o_auth2provider_okta_settings",
     "McpServerPassthrough": ".mcp_server_passthrough",
     "McpServerProviderAccount": ".mcp_server_provider_account",
     "McpServerSource": ".mcp_server_source",
-    "McpServerToolDetails": ".mcp_server_tool_details",
-    "McpServerWithFqn": ".mcp_server_with_fqn",
-    "McpServerWithUrl": ".mcp_server_with_url",
-    "McpTool": ".mcp_tool",
+    "McpServerV2": ".mcp_server_v2",
+    "McpServerV2AuthStatus": ".mcp_server_v2auth_status",
     "McpToolAnnotations": ".mcp_tool_annotations",
     "McpToolMetadata": ".mcp_tool_metadata",
     "McpToolPolicy": ".mcp_tool_policy",
@@ -1977,9 +2256,12 @@ _dynamic_imports: typing.Dict[str, str] = {
     "Metadata": ".metadata",
     "Metric": ".metric",
     "MetricCollection": ".metric_collection",
+    "MicrosoftCopilotStudio": ".microsoft_copilot_studio",
+    "MicrosoftCopilotStudioAuthData": ".microsoft_copilot_studio_auth_data",
+    "MicrosoftFoundry": ".microsoft_foundry",
+    "MicrosoftFoundryAuthData": ".microsoft_foundry_auth_data",
     "MicrosoftFoundryModel": ".microsoft_foundry_model",
     "MicrosoftFoundryModelDeploymentType": ".microsoft_foundry_model_deployment_type",
-    "MicrosoftFoundryModelPublisher": ".microsoft_foundry_model_publisher",
     "MicrosoftFoundryProviderAccount": ".microsoft_foundry_provider_account",
     "MicrosoftFoundryProviderAccountAuthData": ".microsoft_foundry_provider_account_auth_data",
     "MimeType": ".mime_type",
@@ -2030,6 +2312,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "NotebookConfig": ".notebook_config",
     "NotificationTarget": ".notification_target",
     "NotificationTargetForAlertRule": ".notification_target_for_alert_rule",
+    "NotificationTargetForBudget": ".notification_target_for_budget",
     "NvidiaGpu": ".nvidia_gpu",
     "NvidiaMiggpu": ".nvidia_miggpu",
     "NvidiaMiggpuProfile": ".nvidia_miggpu_profile",
@@ -2038,6 +2321,14 @@ _dynamic_imports: typing.Dict[str, str] = {
     "OciRepo": ".oci_repo",
     "OcrCostMetric": ".ocr_cost_metric",
     "OcrCostMetricValue": ".ocr_cost_metric_value",
+    "OidcAuth": ".oidc_auth",
+    "OidcClientManifest": ".oidc_client_manifest",
+    "OidcClientManifestAllowedGrantTypesItem": ".oidc_client_manifest_allowed_grant_types_item",
+    "OidcClientManifestApplicationType": ".oidc_client_manifest_application_type",
+    "OidcClientManifestClientType": ".oidc_client_manifest_client_type",
+    "OidcClientManifestPkce": ".oidc_client_manifest_pkce",
+    "OidcClientManifestTokenEndpointAuthMethod": ".oidc_client_manifest_token_endpoint_auth_method",
+    "OktaCrossAppAccessSettings": ".okta_cross_app_access_settings",
     "OllamaIntegrations": ".ollama_integrations",
     "OllamaKeyAuth": ".ollama_key_auth",
     "OllamaModel": ".ollama_model",
@@ -2062,10 +2353,13 @@ _dynamic_imports: typing.Dict[str, str] = {
     "OpenRouterProviderAccount": ".open_router_provider_account",
     "OpenaiApiKeyAuth": ".openai_api_key_auth",
     "OpenaiProviderAccount": ".openai_provider_account",
+    "OpenaiProviderAccountAuthData": ".openai_provider_account_auth_data",
+    "OpenaiWifAuth": ".openai_wif_auth",
     "Operation": ".operation",
     "OtelExporterGrpcConfigBase": ".otel_exporter_grpc_config_base",
     "OtelExporterHttpConfigBase": ".otel_exporter_http_config_base",
     "OtelExporterHttpConfigBaseEncoding": ".otel_exporter_http_config_base_encoding",
+    "OtelMetricConfig": ".otel_metric_config",
     "OtelMetricsExporterCommonConfig": ".otel_metrics_exporter_common_config",
     "OtelMetricsExporterGrpcConfig": ".otel_metrics_exporter_grpc_config",
     "OtelMetricsExporterHttpConfig": ".otel_metrics_exporter_http_config",
@@ -2115,6 +2409,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "PerMillionCharactersCostMetricValue": ".per_million_characters_cost_metric_value",
     "PerMinuteOfAudioCostMetric": ".per_minute_of_audio_cost_metric",
     "PerMinuteOfAudioCostMetricValue": ".per_minute_of_audio_cost_metric_value",
+    "PerSecondOfVideoCostMetric": ".per_second_of_video_cost_metric",
     "PerThousandEmbeddingTokensCostMetric": ".per_thousand_embedding_tokens_cost_metric",
     "PerThousandTokensCostMetric": ".per_thousand_tokens_cost_metric",
     "PeriodUsage": ".period_usage",
@@ -2155,10 +2450,15 @@ _dynamic_imports: typing.Dict[str, str] = {
     "PromptSource": ".prompt_source",
     "PromptVersion": ".prompt_version",
     "ProviderAccount": ".provider_account",
+    "ProviderAccountCategory": ".provider_account_category",
     "ProviderAccountProvider": ".provider_account_provider",
     "ProviderAccounts": ".provider_accounts",
     "ProviderIntegration": ".provider_integration",
     "ProviderIntegrationType": ".provider_integration_type",
+    "ProvisioningSettings": ".provisioning_settings",
+    "ProvisioningSettingsJit": ".provisioning_settings_jit",
+    "ProvisioningSettingsManual": ".provisioning_settings_manual",
+    "ProvisioningSettingsScim": ".provisioning_settings_scim",
     "PublicCostMetric": ".public_cost_metric",
     "PySparkTaskConfig": ".py_spark_task_config",
     "PySparkTaskConfigImage": ".py_spark_task_config_image",
@@ -2178,6 +2478,34 @@ _dynamic_imports: typing.Dict[str, str] = {
     "RateLimitConfig": ".rate_limit_config",
     "RateLimitRule": ".rate_limit_rule",
     "RateLimitUnit": ".rate_limit_unit",
+    "RateLimitV2InNotInFilter": ".rate_limit_v2in_not_in_filter",
+    "RateLimitV2McpAppliesTo": ".rate_limit_v2mcp_applies_to",
+    "RateLimitV2McpAppliesToAggregate": ".rate_limit_v2mcp_applies_to_aggregate",
+    "RateLimitV2McpAppliesToMetadata": ".rate_limit_v2mcp_applies_to_metadata",
+    "RateLimitV2McpAppliesToPerMcp": ".rate_limit_v2mcp_applies_to_per_mcp",
+    "RateLimitV2McpAppliesToPerUser": ".rate_limit_v2mcp_applies_to_per_user",
+    "RateLimitV2McpAppliesToPerVirtualAccount": ".rate_limit_v2mcp_applies_to_per_virtual_account",
+    "RateLimitV2McpLimits": ".rate_limit_v2mcp_limits",
+    "RateLimitV2McpOverrideLimits": ".rate_limit_v2mcp_override_limits",
+    "RateLimitV2McpPerMcpOverride": ".rate_limit_v2mcp_per_mcp_override",
+    "RateLimitV2McpPerMetadataOverride": ".rate_limit_v2mcp_per_metadata_override",
+    "RateLimitV2McpPerUserOverride": ".rate_limit_v2mcp_per_user_override",
+    "RateLimitV2McpPerVirtualAccountOverride": ".rate_limit_v2mcp_per_virtual_account_override",
+    "RateLimitV2McpWhen": ".rate_limit_v2mcp_when",
+    "RateLimitV2ModelAppliesTo": ".rate_limit_v2model_applies_to",
+    "RateLimitV2ModelAppliesToAggregate": ".rate_limit_v2model_applies_to_aggregate",
+    "RateLimitV2ModelAppliesToMetadata": ".rate_limit_v2model_applies_to_metadata",
+    "RateLimitV2ModelAppliesToPerModel": ".rate_limit_v2model_applies_to_per_model",
+    "RateLimitV2ModelAppliesToPerUser": ".rate_limit_v2model_applies_to_per_user",
+    "RateLimitV2ModelAppliesToPerVirtualAccount": ".rate_limit_v2model_applies_to_per_virtual_account",
+    "RateLimitV2ModelLimits": ".rate_limit_v2model_limits",
+    "RateLimitV2ModelOverrideLimits": ".rate_limit_v2model_override_limits",
+    "RateLimitV2ModelPerMetadataOverride": ".rate_limit_v2model_per_metadata_override",
+    "RateLimitV2ModelPerModelOverride": ".rate_limit_v2model_per_model_override",
+    "RateLimitV2ModelPerUserOverride": ".rate_limit_v2model_per_user_override",
+    "RateLimitV2ModelPerVirtualAccountOverride": ".rate_limit_v2model_per_virtual_account_override",
+    "RateLimitV2ModelWhen": ".rate_limit_v2model_when",
+    "RateLimitV2Subjects": ".rate_limit_v2subjects",
     "RateLimitWhen": ".rate_limit_when",
     "Recommendation": ".recommendation",
     "Redaction": ".redaction",
@@ -2188,9 +2516,25 @@ _dynamic_imports: typing.Dict[str, str] = {
     "RegexGuardrailConfigOperation": ".regex_guardrail_config_operation",
     "RegisterUsersResponse": ".register_users_response",
     "RemoteAgent": ".remote_agent",
+    "RemoteAgentOAuth2": ".remote_agent_o_auth2",
+    "RemoteAgentOAuth2ClientAuthentication": ".remote_agent_o_auth2client_authentication",
+    "RemoteAgentOAuth2GrantType": ".remote_agent_o_auth2grant_type",
+    "RemoteAgentOAuth2Provider": ".remote_agent_o_auth2provider",
+    "RemoteAgentProxyAuth": ".remote_agent_proxy_auth",
+    "RemoteAgentProxyViaGatewayConfig": ".remote_agent_proxy_via_gateway_config",
+    "RemoteAgentSource": ".remote_agent_source",
+    "RemoteAgentSourceType": ".remote_agent_source_type",
+    "RemoteAgentV2": ".remote_agent_v2",
+    "RemoteAgentV2AgentIdentity": ".remote_agent_v2agent_identity",
+    "RemoteAgentV2OwnedBy": ".remote_agent_v2owned_by",
     "RemoteMcpServerManifest": ".remote_mcp_server_manifest",
     "RemoteSource": ".remote_source",
     "RemoteSpecSource": ".remote_spec_source",
+    "RemoveTeamManagersResponse": ".remove_team_managers_response",
+    "RemoveTeamMembersResponse": ".remove_team_members_response",
+    "ResolveToAgent": ".resolve_to_agent",
+    "ResolveToUser": ".resolve_to_user",
+    "ResolveToVirtualAccount": ".resolve_to_virtual_account",
     "Resources": ".resources",
     "ResourcesDevicesItem": ".resources_devices_item",
     "ResourcesNode": ".resources_node",
@@ -2199,7 +2543,9 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ResponseFormatJsonSchemaJsonSchema": ".response_format_json_schema_json_schema",
     "ResponseFormatText": ".response_format_text",
     "RetryConfig": ".retry_config",
+    "ReviewAgentSkillVersionRequest": ".review_agent_skill_version_request",
     "RevokeAllPersonalAccessTokenResponse": ".revoke_all_personal_access_token_response",
+    "RevokeUserSessionsResponse": ".revoke_user_sessions_response",
     "Role": ".role",
     "RoleBinding": ".role_binding",
     "RoleBindingManifest": ".role_binding_manifest",
@@ -2208,6 +2554,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "RoleBindingSubjectType": ".role_binding_subject_type",
     "RoleManifest": ".role_manifest",
     "RoleResourceType": ".role_resource_type",
+    "RoleRoleType": ".role_role_type",
     "RoleWithResource": ".role_with_resource",
     "RoleWithResourceResourceType": ".role_with_resource_resource_type",
     "Rolling": ".rolling",
@@ -2224,6 +2571,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "SambaNovaKeyAuth": ".samba_nova_key_auth",
     "SambaNovaModel": ".samba_nova_model",
     "SambaNovaProviderAccount": ".samba_nova_provider_account",
+    "SamlAuth": ".saml_auth",
     "SampleAgentInput": ".sample_agent_input",
     "Schedule": ".schedule",
     "ScheduleConcurrencyPolicy": ".schedule_concurrency_policy",
@@ -2239,12 +2587,17 @@ _dynamic_imports: typing.Dict[str, str] = {
     "SecretStoreConfig": ".secret_store_config",
     "SecretStoreIntegrationConfig": ".secret_store_integration_config",
     "SecretVersion": ".secret_version",
+    "SecurityAccessRestrictions": ".security_access_restrictions",
+    "SecuritySettings": ".security_settings",
+    "SecuritySettingsPatTeamAssignmentMode": ".security_settings_pat_team_assignment_mode",
     "SelfHostedAgent": ".self_hosted_agent",
     "SelfHostedModel": ".self_hosted_model",
     "SelfHostedModelAuthData": ".self_hosted_model_auth_data",
+    "SelfHostedModelCostMetric": ".self_hosted_model_cost_metric",
     "SelfHostedModelIntegrations": ".self_hosted_model_integrations",
     "SelfHostedModelModelServer": ".self_hosted_model_model_server",
     "SelfHostedModelProviderAccount": ".self_hosted_model_provider_account",
+    "SelfHostedModelReasoningEffort": ".self_hosted_model_reasoning_effort",
     "SemanticCacheConfig": ".semantic_cache_config",
     "SemanticCacheSettings": ".semantic_cache_settings",
     "Service": ".service",
@@ -2258,6 +2611,12 @@ _dynamic_imports: typing.Dict[str, str] = {
     "SessionTeam": ".session_team",
     "Settings": ".settings",
     "SignedUrl": ".signed_url",
+    "SkillScanResultStatus": ".skill_scan_result_status",
+    "SkillScanSeverity": ".skill_scan_severity",
+    "SkillVersionReason": ".skill_version_reason",
+    "SkillVersionStateValue": ".skill_version_state_value",
+    "SkillVersionStatusType": ".skill_version_status_type",
+    "SkillVersionTransition": ".skill_version_transition",
     "SklearnFramework": ".sklearn_framework",
     "SklearnModelSchema": ".sklearn_model_schema",
     "SklearnSerializationFormat": ".sklearn_serialization_format",
@@ -2265,6 +2624,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "SlackBot": ".slack_bot",
     "SlackBotAuth": ".slack_bot_auth",
     "SlackBotIntegration": ".slack_bot_integration",
+    "SlackBotWithUsers": ".slack_bot_with_users",
     "SlackIntegrations": ".slack_integrations",
     "SlackProviderAccount": ".slack_provider_account",
     "SlackWebhook": ".slack_webhook",
@@ -2275,10 +2635,14 @@ _dynamic_imports: typing.Dict[str, str] = {
     "SmallestAiProviderAccount": ".smallest_ai_provider_account",
     "SmtpCredentials": ".smtp_credentials",
     "SnowflakeConfig": ".snowflake_config",
+    "SnowflakeCortexAgentRegistry": ".snowflake_cortex_agent_registry",
     "SnowflakeCortexIntegrations": ".snowflake_cortex_integrations",
     "SnowflakeCortexModel": ".snowflake_cortex_model",
     "SnowflakeCortexPatTokenAuth": ".snowflake_cortex_pat_token_auth",
     "SnowflakeCortexProviderAccount": ".snowflake_cortex_provider_account",
+    "SnowflakeIntegrations": ".snowflake_integrations",
+    "SnowflakePatTokenAuth": ".snowflake_pat_token_auth",
+    "SnowflakeProviderAccount": ".snowflake_provider_account",
     "SnowflakeSql": ".snowflake_sql",
     "SnowflakeTaskConfig": ".snowflake_task_config",
     "SortDirection": ".sort_direction",
@@ -2321,6 +2685,9 @@ _dynamic_imports: typing.Dict[str, str] = {
     "SqsQueueMetricConfigAuth": ".sqs_queue_metric_config_auth",
     "SshServer": ".ssh_server",
     "SshServerConfig": ".ssh_server_config",
+    "SsoSettings": ".sso_settings",
+    "SsoSettingsAuthData": ".sso_settings_auth_data",
+    "SsoSettingsProvider": ".sso_settings_provider",
     "StageArtifactResponse": ".stage_artifact_response",
     "StaticFallbackStrategy": ".static_fallback_strategy",
     "StaticFallbackStrategyDefaultTier": ".static_fallback_strategy_default_tier",
@@ -2360,12 +2727,21 @@ _dynamic_imports: typing.Dict[str, str] = {
     "TeamVirtualAccountDataAccessRule": ".team_virtual_account_data_access_rule",
     "TenantBudgetConfig": ".tenant_budget_config",
     "TenantBudgetConfigMode": ".tenant_budget_config_mode",
+    "TenantMcpRateLimitConfig": ".tenant_mcp_rate_limit_config",
+    "TenantMcpRateLimitConfigMode": ".tenant_mcp_rate_limit_config_mode",
+    "TenantModelRateLimitConfig": ".tenant_model_rate_limit_config",
+    "TenantModelRateLimitConfigMode": ".tenant_model_rate_limit_config_mode",
     "TensorFlowFramework": ".tensor_flow_framework",
     "TerminateJobResponse": ".terminate_job_response",
     "TextContentPart": ".text_content_part",
     "TextContentPartText": ".text_content_part_text",
+    "TfyContentModerationCategory": ".tfy_content_moderation_category",
     "TfyContentModerationGuardrailConfig": ".tfy_content_moderation_guardrail_config",
     "TfyContentModerationGuardrailConfigConfig": ".tfy_content_moderation_guardrail_config_config",
+    "TfyContentModerationGuardrailConfigConfigCategoryThresholds": ".tfy_content_moderation_guardrail_config_config_category_thresholds",
+    "TfyContentModerationPaidGuardrailConfig": ".tfy_content_moderation_paid_guardrail_config",
+    "TfyContentModerationPaidGuardrailConfigConfig": ".tfy_content_moderation_paid_guardrail_config_config",
+    "TfyContentModerationPaidGuardrailConfigConfigCategoryThresholds": ".tfy_content_moderation_paid_guardrail_config_config_category_thresholds",
     "TfyManagedMcpServerManifest": ".tfy_managed_mcp_server_manifest",
     "TfyManagedMcpServerOAuth": ".tfy_managed_mcp_server_o_auth",
     "TfyMetadataGuardrailConfig": ".tfy_metadata_guardrail_config",
@@ -2373,7 +2749,11 @@ _dynamic_imports: typing.Dict[str, str] = {
     "TfyPiiGuardrailConfig": ".tfy_pii_guardrail_config",
     "TfyPiiGuardrailConfigConfig": ".tfy_pii_guardrail_config_config",
     "TfyPiiGuardrailConfigOperation": ".tfy_pii_guardrail_config_operation",
+    "TfyPiiPaidGuardrailConfig": ".tfy_pii_paid_guardrail_config",
+    "TfyPiiPaidGuardrailConfigConfig": ".tfy_pii_paid_guardrail_config_config",
+    "TfyPiiPaidGuardrailConfigOperation": ".tfy_pii_paid_guardrail_config_operation",
     "TfyPromptInjectionGuardrailConfig": ".tfy_prompt_injection_guardrail_config",
+    "TfyPromptInjectionPaidGuardrailConfig": ".tfy_prompt_injection_paid_guardrail_config",
     "TfySecretsConfig": ".tfy_secrets_config",
     "TogetherAiIntegrations": ".together_ai_integrations",
     "TogetherAiKeyAuth": ".together_ai_key_auth",
@@ -2428,18 +2808,26 @@ _dynamic_imports: typing.Dict[str, str] = {
     "TrueFoundryApplyResponseData": ".true_foundry_apply_response_data",
     "TrueFoundryApplyResponseExistingManifest": ".true_foundry_apply_response_existing_manifest",
     "TrueFoundryArtifactSource": ".true_foundry_artifact_source",
+    "TrueFoundryBackedAgentIdentity": ".true_foundry_backed_agent_identity",
     "TrueFoundryDbssm": ".true_foundry_dbssm",
     "TrueFoundryDeleteRequestManifest": ".true_foundry_delete_request_manifest",
     "TrueFoundryDeleteResponse": ".true_foundry_delete_response",
     "TrueFoundryIntegrations": ".true_foundry_integrations",
     "TrueFoundryInteractiveLogin": ".true_foundry_interactive_login",
+    "TrueFoundryManagedApiKeyAuth": ".true_foundry_managed_api_key_auth",
+    "TrueFoundryManagedIntegrations": ".true_foundry_managed_integrations",
+    "TrueFoundryManagedModel": ".true_foundry_managed_model",
+    "TrueFoundryManagedProviderAccount": ".true_foundry_managed_provider_account",
     "TrueFoundryManagedSource": ".true_foundry_managed_source",
     "TrueFoundryProviderAccount": ".true_foundry_provider_account",
-    "TruefoundryBackedIdentity": ".truefoundry_backed_identity",
     "TruefoundryFlyteTaskTemplate": ".truefoundry_flyte_task_template",
     "TtlIntegrations": ".ttl_integrations",
     "TtlProviderAccount": ".ttl_provider_account",
     "TtlRegistry": ".ttl_registry",
+    "TypeSafeApiKeyAuth": ".type_safe_api_key_auth",
+    "TypeSafeIntegrations": ".type_safe_integrations",
+    "TypeSafeModel": ".type_safe_model",
+    "TypeSafeProviderAccount": ".type_safe_provider_account",
     "UpdateRunResponse": ".update_run_response",
     "UpdateSecretInput": ".update_secret_input",
     "UpdateUserRolesResponse": ".update_user_roles_response",
@@ -2447,6 +2835,8 @@ _dynamic_imports: typing.Dict[str, str] = {
     "UploadSpecSource": ".upload_spec_source",
     "UsageCodeSnippet": ".usage_code_snippet",
     "User": ".user",
+    "UserBudgetConfig": ".user_budget_config",
+    "UserBudgetConfigMode": ".user_budget_config_mode",
     "UserMessage": ".user_message",
     "UserMessageContent": ".user_message_content",
     "UserMessageContentOneItem": ".user_message_content_one_item",
@@ -2462,15 +2852,28 @@ _dynamic_imports: typing.Dict[str, str] = {
     "VertexKeyFileAuthKeyFileContent": ".vertex_key_file_auth_key_file_content",
     "VertexModel": ".vertex_model",
     "VertexRegion": ".vertex_region",
+    "VertexWifAuth": ".vertex_wif_auth",
     "VertexWifFileAuth": ".vertex_wif_file_auth",
     "VertexWifFileAuthKeyFileContent": ".vertex_wif_file_auth_key_file_content",
+    "VideoCostValue": ".video_cost_value",
+    "VideoResolutionRate": ".video_resolution_rate",
     "VirtualAccount": ".virtual_account",
     "VirtualAccountManifest": ".virtual_account_manifest",
     "VirtualAccountManifestTokenType": ".virtual_account_manifest_token_type",
     "VirtualAccountOwnedBy": ".virtual_account_owned_by",
+    "VirtualAccountPermissionPreviews": ".virtual_account_permission_previews",
+    "VirtualAccountPermissionPreviewsPermissionsSummaryValue": ".virtual_account_permission_previews_permissions_summary_value",
     "VirtualMcpServerIntegration": ".virtual_mcp_server_integration",
     "VirtualMcpServerManifest": ".virtual_mcp_server_manifest",
     "VirtualMcpServerSource": ".virtual_mcp_server_source",
+    "VirtualMcpSubjectClause": ".virtual_mcp_subject_clause",
+    "VirtualMcpSubjectConditionGroup": ".virtual_mcp_subject_condition_group",
+    "VirtualMcpSubjectConditionGroupOperator": ".virtual_mcp_subject_condition_group_operator",
+    "VirtualMcpToolAccessPolicy": ".virtual_mcp_tool_access_policy",
+    "VirtualMcpToolAccessPolicyDefaultAction": ".virtual_mcp_tool_access_policy_default_action",
+    "VirtualMcpToolAccessRule": ".virtual_mcp_tool_access_rule",
+    "VirtualMcpToolAccessWhen": ".virtual_mcp_tool_access_when",
+    "VirtualMcpToolSelector": ".virtual_mcp_tool_selector",
     "VirtualModel": ".virtual_model",
     "VirtualModelModelType": ".virtual_model_model_type",
     "VirtualModelProviderAccount": ".virtual_model_provider_account",
@@ -2482,11 +2885,14 @@ _dynamic_imports: typing.Dict[str, str] = {
     "WaferIntegrations": ".wafer_integrations",
     "WaferModel": ".wafer_model",
     "WaferProviderAccount": ".wafer_provider_account",
+    "Webhook": ".webhook",
     "WebhookBasicAuth": ".webhook_basic_auth",
     "WebhookBearerAuth": ".webhook_bearer_auth",
     "WebhookIntegration": ".webhook_integration",
     "WebhookIntegrationAuthData": ".webhook_integration_auth_data",
     "WebhookIntegrations": ".webhook_integrations",
+    "WebhookNotificationChannel": ".webhook_notification_channel",
+    "WebhookNotificationChannelAuthData": ".webhook_notification_channel_auth_data",
     "WebhookProviderAccount": ".webhook_provider_account",
     "WeightBasedLoadBalancing": ".weight_based_load_balancing",
     "WeightBasedLoadBalancingRule": ".weight_based_load_balancing_rule",
@@ -2507,6 +2913,10 @@ _dynamic_imports: typing.Dict[str, str] = {
     "XgBoostFramework": ".xg_boost_framework",
     "XgBoostModelSchema": ".xg_boost_model_schema",
     "XgBoostSerializationFormat": ".xg_boost_serialization_format",
+    "ZscalerAiGuardApiKeyAuth": ".zscaler_ai_guard_api_key_auth",
+    "ZscalerAiGuardGuardrailConfig": ".zscaler_ai_guard_guardrail_config",
+    "ZscalerAiGuardGuardrailConfigConfig": ".zscaler_ai_guard_guardrail_config_config",
+    "ZscalerAiGuardGuardrailConfigOperation": ".zscaler_ai_guard_guardrail_config_operation",
 }
 
 
@@ -2538,6 +2948,8 @@ __all__ = [
     "AccountInfo",
     "ActivateUserResponse",
     "AddOnComponentSource",
+    "AddTeamManagersResponse",
+    "AddTeamMembersResponse",
     "AddonComponent",
     "AddonComponentName",
     "AddonComponentStatus",
@@ -2549,30 +2961,34 @@ __all__ = [
     "AgentChannelSlackAuth",
     "AgentChannelSlackBotTokenAuth",
     "AgentChannelSlackConfig",
+    "AgentControlMode",
     "AgentFramework",
-    "AgentIdentity",
-    "AgentIdentityAutoRotate",
-    "AgentIdentityConfig",
-    "AgentIdentityManifest",
-    "AgentIdentityOwnedBy",
-    "AgentIdentityProviderMapping",
-    "AgentIdentitySecretStoreConfig",
     "AgentManifest",
+    "AgentManifestV2",
     "AgentSkill",
     "AgentSkillManifest",
     "AgentSkillManifestSource",
     "AgentSkillSourceBlobStorage",
     "AgentSkillSourceInline",
     "AgentSkillSourceLocal",
+    "AgentSkillStatusFilterOption",
+    "AgentSkillStatusPair",
     "AgentSkillVersion",
+    "AgentSkillVersionScanResult",
+    "AgentSkillVersionStatus",
     "AgentSource",
+    "AgentState",
     "AgentVersion",
     "AgentVersionMetadata",
     "Ai21Integrations",
     "Ai21KeyAuth",
     "Ai21Model",
     "Ai21ProviderAccount",
+    "AiFeaturesBringYourOwnModelsProvider",
+    "AiFeaturesModels",
     "AiFeaturesSettings",
+    "AiFeaturesSettingsAiProvider",
+    "AiFeaturesTrueFoundryProvider",
     "AktoGuardrailConfig",
     "AktoGuardrailConfigConfig",
     "AktoTokenAuth",
@@ -2583,6 +2999,10 @@ __all__ = [
     "AlertConfigResourceType",
     "AlertSeverity",
     "AlertStatus",
+    "AlibabaCloudApiKeyAuth",
+    "AlibabaCloudIntegrations",
+    "AlibabaCloudModel",
+    "AlibabaCloudProviderAccount",
     "AllDataAccessRule",
     "AllDataAccessRuleFiltersItem",
     "AllowedValuesConstraint",
@@ -2593,6 +3013,8 @@ __all__ = [
     "AnthropicKeyAuth",
     "AnthropicModel",
     "AnthropicProviderAccount",
+    "AnthropicProviderAccountAuthData",
+    "AnthropicWifAuth",
     "Application",
     "ApplicationDebugInfo",
     "ApplicationLifecycleStage",
@@ -2623,6 +3045,8 @@ __all__ = [
     "Autoshutdown",
     "AwsAccessKeyAuth",
     "AwsAccessKeyBasedAuth",
+    "AwsAgentCore",
+    "AwsAgentCoreAuthData",
     "AwsAssumedRoleBasedAuth",
     "AwsBedrockApiKeyAuth",
     "AwsBedrockAssumedRoleBasedAuth",
@@ -2660,6 +3084,7 @@ __all__ = [
     "AwsSecretsManagerAuthData",
     "AwsSqsAccessKeyBasedAuth",
     "AwsSqsAssumedRoleBasedAuth",
+    "AwsmcpRegion",
     "AzureAksIntegration",
     "AzureBasicAuth",
     "AzureBlobStorage",
@@ -2676,6 +3101,8 @@ __all__ = [
     "AzureFoundryProviderAccount",
     "AzureIntegrations",
     "AzureKeyAuth",
+    "AzureModelWorkloadIdentityAuth",
+    "AzureModelWorkloadIdentityAuthTokenIssuer",
     "AzureOAuth",
     "AzureOpenAiModel",
     "AzureOpenAiModelDeploymentType",
@@ -2694,6 +3121,7 @@ __all__ = [
     "AzureReposIntegration",
     "AzureReposIntegrationAuthData",
     "AzureVault",
+    "AzureVaultAuthData",
     "AzureWorkloadIdentityAuth",
     "BaseArtifactVersion",
     "BaseAutoscaling",
@@ -2732,20 +3160,26 @@ __all__ = [
     "BudgetV2AppliesTo",
     "BudgetV2AppliesToAggregate",
     "BudgetV2AppliesToMetadata",
+    "BudgetV2AppliesToPerAgent",
     "BudgetV2AppliesToPerModel",
     "BudgetV2AppliesToPerUser",
     "BudgetV2AppliesToPerVirtualAccount",
+    "BudgetV2AppliesToUserScoped",
     "BudgetV2InNotInFilter",
     "BudgetV2Limits",
     "BudgetV2OverrideLimits",
+    "BudgetV2PerAgentOverride",
     "BudgetV2PerMetadataOverride",
     "BudgetV2PerModelOverride",
     "BudgetV2PerUserOverride",
     "BudgetV2PerVirtualAccountOverride",
     "BudgetV2SubjectsTeamScoped",
     "BudgetV2SubjectsTenantScoped",
+    "BudgetV2UserOwner",
+    "BudgetV2UserOwnerSubjectType",
     "BudgetV2WhenTeamScoped",
     "BudgetV2WhenTenantScoped",
+    "BudgetV2WhenUserScoped",
     "BudgetWhen",
     "Build",
     "BuildBuildSource",
@@ -2762,6 +3196,10 @@ __all__ = [
     "CartesiaModel",
     "CartesiaProviderAccount",
     "CartesiaProviderAccountCartesiaVersion",
+    "CatoNetworksApiKeyAuth",
+    "CatoNetworksGuardrailConfig",
+    "CatoNetworksGuardrailConfigConfig",
+    "CatoNetworksGuardrailConfigOperation",
     "CedarGuardrailConfig",
     "CedarGuardrailConfigConfig",
     "CerebrasIntegrations",
@@ -2772,7 +3210,6 @@ __all__ = [
     "ChatMessageTurn",
     "ChatPromptManifest",
     "ChatPromptManifestCacheConfig",
-    "ChatPromptManifestMcpServersItem",
     "ChatPromptManifestResponseFormat",
     "ChatPromptManifestRoutingConfig",
     "CiscoAiDefenseGuardrailConfig",
@@ -2787,6 +3224,7 @@ __all__ = [
     "ClouderaWorkloadAuthToken",
     "Cluster",
     "ClusterGateway",
+    "ClusterIdentityProviderMapping",
     "ClusterManifest",
     "ClusterManifestClusterType",
     "ClusterManifestMonitoring",
@@ -2816,6 +3254,7 @@ __all__ = [
     "CreatePersonalAccessTokenResponse",
     "CreateRunResponse",
     "CronMetric",
+    "CronSyncSchedule",
     "CrowdStrikeAidrGuardrailConfig",
     "CrowdStrikeAidrGuardrailConfigConfig",
     "CrowdStrikeAidrGuardrailConfigOperation",
@@ -2824,6 +3263,10 @@ __all__ = [
     "CustomBasicAuth",
     "CustomBearerAuth",
     "CustomBlobStorage",
+    "CustomClassificationStrategy",
+    "CustomClassificationStrategyAuthData",
+    "CustomClassificationStrategyFallbackStrategy",
+    "CustomClientAuthorizationPassthrough",
     "CustomEndpoint",
     "CustomEndpointIntegrations",
     "CustomEndpointProviderAccount",
@@ -2866,6 +3309,8 @@ __all__ = [
     "DatabricksProviderAccountAuthData",
     "DatabricksServicePrincipalAuth",
     "DeactivateUserResponse",
+    "DecisionClassificationStrategy",
+    "DecisionClassificationStrategyFallbackStrategy",
     "DeepgramApiKeyAuth",
     "DeepgramModel",
     "DeepgramProviderAccount",
@@ -2875,6 +3320,7 @@ __all__ = [
     "DeepinfraProviderAccount",
     "DeleteApplicationResponse",
     "DeleteClusterResponse",
+    "DeleteIdentityProviderResponse",
     "DeleteJobRunResponse",
     "DeletePersonalAccessTokenResponse",
     "DeleteSecretGroupResponse",
@@ -2927,6 +3373,14 @@ __all__ = [
     "FiddlerGuardrailConfigConfig",
     "FiddlerKeyAuth",
     "FileInfo",
+    "FireworksAiIntegrations",
+    "FireworksAiModel",
+    "FireworksAiProviderAccount",
+    "FireworksAiapiKeyAuth",
+    "FireworksApiKeyAuth",
+    "FireworksGuardrailConfig",
+    "FireworksGuardrailConfigConfig",
+    "FireworksGuardrailConfigConfigModelType",
     "FlyteLaunchPlan",
     "FlyteLaunchPlanId",
     "FlyteLaunchPlanSpec",
@@ -2941,6 +3395,7 @@ __all__ = [
     "ForwardAction",
     "Function",
     "FunctionSchema",
+    "GatewayApiConfig",
     "GatewayBudget",
     "GatewayBudgetManifest",
     "GatewayConfig",
@@ -2961,7 +3416,9 @@ __all__ = [
     "GatewayDataRoutingConfigDestinationStorage",
     "GatewayDataRoutingConfigDestinationStorageStorage",
     "GatewayDataType",
+    "GatewayIdentityProviderMapping",
     "GatewayInstallation",
+    "GatewayInstallationManifest",
     "GatewayLoggingConfig",
     "GatewayMetadataConfig",
     "GatewayMetadataRule",
@@ -2985,11 +3442,14 @@ __all__ = [
     "GcpRegion",
     "GcpTpu",
     "GeminiModel",
+    "GenerateTeamManifestResponse",
     "GenericSecretStoreIntegration",
+    "GetAgentEntityResponse",
     "GetAgentIdentityTokenResponse",
     "GetAgentResponse",
     "GetAgentSkillResponse",
     "GetAgentSkillVersionResponse",
+    "GetAgentSkillVersionScanReportResponse",
     "GetAgentVersionResponse",
     "GetAlertsResponse",
     "GetApplicationDeploymentResponse",
@@ -3004,6 +3464,8 @@ __all__ = [
     "GetDockerRegistryCredentialsResponse",
     "GetEnvironmentResponse",
     "GetEventsResponse",
+    "GetGatewayInstallationResponse",
+    "GetIdentityProviderResponse",
     "GetJobRunResponse",
     "GetLogsResponse",
     "GetMetricHistoryResponse",
@@ -3020,6 +3482,7 @@ __all__ = [
     "GetSuggestedDeploymentEndpointResponse",
     "GetTeamPermissionsResponse",
     "GetTeamResponse",
+    "GetTokenForPersonalAccessTokenResponse",
     "GetTokenForVirtualAccountResponse",
     "GetUserPermissionsResponse",
     "GetUserResourcesResponse",
@@ -3063,7 +3526,6 @@ __all__ = [
     "GuardrailSettings",
     "Guardrails",
     "GuardrailsConfig",
-    "GuardrailsRule",
     "GuardrailsWhen",
     "H2OFramework",
     "HashicorpAppRoleAuth",
@@ -3081,6 +3543,11 @@ __all__ = [
     "HelmSource",
     "HeuristicClassificationStrategy",
     "HeuristicFallbackStrategy",
+    "HiddenLayerGuardrailConfig",
+    "HiddenLayerGuardrailConfigConfig",
+    "HiddenLayerGuardrailConfigConfigRegion",
+    "HiddenLayerGuardrailConfigOperation",
+    "HiddenLayerOAuth2ClientCredentialsAuth",
     "HostedA2AAgent",
     "HttpError",
     "HttpErrorCode",
@@ -3088,8 +3555,12 @@ __all__ = [
     "HuggingfaceArtifactSource",
     "IChange",
     "IChangeType",
-    "IdentityProviderBackedIdentity",
+    "IdentityProviderBackedAgentIdentity",
+    "IdentityProviderManifest",
+    "IdentityProviderManifestResolveTokenTo",
     "IdentityProviderMapping",
+    "IdentityProviders",
+    "IdentityV2",
     "Image",
     "ImageCommand",
     "ImageContentPart",
@@ -3133,6 +3604,7 @@ __all__ = [
     "Jwt",
     "JwtAuthConfig",
     "JwtAuthConfigClaimsItem",
+    "JwtBasedValidationConfig",
     "JwtTokenType",
     "KafkaInputConfig",
     "KafkaMetricConfig",
@@ -3147,8 +3619,10 @@ __all__ = [
     "LatencyBasedLoadBalancing",
     "LatencyBasedLoadBalancingRule",
     "LegacyAgentManifest",
+    "LegacyAgentSource",
     "LibraryName",
     "LightGbmFramework",
+    "ListAgentSkillVersionStatusesResponse",
     "ListAgentSkillVersionsResponse",
     "ListAgentSkillsResponse",
     "ListAgentVersionsResponse",
@@ -3164,6 +3638,8 @@ __all__ = [
     "ListEnvironmentsResponse",
     "ListFilesRequest",
     "ListFilesResponse",
+    "ListGatewayInstallationsResponse",
+    "ListIdentityProvidersResponse",
     "ListJobRunResponse",
     "ListMetricHistoryResponse",
     "ListMlReposResponse",
@@ -3201,11 +3677,16 @@ __all__ = [
     "LogsSearchOperatorType",
     "LogsSortingDirection",
     "Manual",
-    "McpServer",
+    "McpGatewaySettings",
     "McpServerAuth",
-    "McpServerAuthStatusInfo",
-    "McpServerAuthStatusInfoMethod",
-    "McpServerAuthStatusInfoStatus",
+    "McpServerAuthStatusAuthNotRequired",
+    "McpServerAuthStatusAuthNotRequiredStatus",
+    "McpServerAuthStatusAuthRequired",
+    "McpServerAuthStatusAuthRequiredMethod",
+    "McpServerAuthStatusAuthRequiredStatus",
+    "McpServerAuthStatusAuthenticated",
+    "McpServerAuthStatusAuthenticatedMethod",
+    "McpServerAuthStatusAuthenticatedStatus",
     "McpServerAwsAccessKeyAuth",
     "McpServerAwsAssumeRoleAuth",
     "McpServerAwsSigV4Auth",
@@ -3214,26 +3695,25 @@ __all__ = [
     "McpServerEnvAuthAuthLevel",
     "McpServerHeaderAuth",
     "McpServerHeaderAuthAuthLevel",
-    "McpServerHeaderOverrideAuth",
     "McpServerIntegration",
     "McpServerIntegrationTransport",
     "McpServerIntegrations",
     "McpServerManifest",
     "McpServerOAuth2",
     "McpServerOAuth2ClientAuthentication",
+    "McpServerOAuth2ClientRegistrationType",
     "McpServerOAuth2GrantType",
     "McpServerOAuth2JwtSource",
     "McpServerOAuth2Provider",
     "McpServerOAuth2ProviderAuth0Settings",
+    "McpServerOAuth2ProviderCustomTokenExchangeSettings",
     "McpServerOAuth2ProviderOktaIdJagSettings",
     "McpServerOAuth2ProviderOktaSettings",
     "McpServerPassthrough",
     "McpServerProviderAccount",
     "McpServerSource",
-    "McpServerToolDetails",
-    "McpServerWithFqn",
-    "McpServerWithUrl",
-    "McpTool",
+    "McpServerV2",
+    "McpServerV2AuthStatus",
     "McpToolAnnotations",
     "McpToolMetadata",
     "McpToolPolicy",
@@ -3244,9 +3724,12 @@ __all__ = [
     "Metadata",
     "Metric",
     "MetricCollection",
+    "MicrosoftCopilotStudio",
+    "MicrosoftCopilotStudioAuthData",
+    "MicrosoftFoundry",
+    "MicrosoftFoundryAuthData",
     "MicrosoftFoundryModel",
     "MicrosoftFoundryModelDeploymentType",
-    "MicrosoftFoundryModelPublisher",
     "MicrosoftFoundryProviderAccount",
     "MicrosoftFoundryProviderAccountAuthData",
     "MimeType",
@@ -3297,6 +3780,7 @@ __all__ = [
     "NotebookConfig",
     "NotificationTarget",
     "NotificationTargetForAlertRule",
+    "NotificationTargetForBudget",
     "NvidiaGpu",
     "NvidiaMiggpu",
     "NvidiaMiggpuProfile",
@@ -3305,6 +3789,14 @@ __all__ = [
     "OciRepo",
     "OcrCostMetric",
     "OcrCostMetricValue",
+    "OidcAuth",
+    "OidcClientManifest",
+    "OidcClientManifestAllowedGrantTypesItem",
+    "OidcClientManifestApplicationType",
+    "OidcClientManifestClientType",
+    "OidcClientManifestPkce",
+    "OidcClientManifestTokenEndpointAuthMethod",
+    "OktaCrossAppAccessSettings",
     "OllamaIntegrations",
     "OllamaKeyAuth",
     "OllamaModel",
@@ -3329,10 +3821,13 @@ __all__ = [
     "OpenRouterProviderAccount",
     "OpenaiApiKeyAuth",
     "OpenaiProviderAccount",
+    "OpenaiProviderAccountAuthData",
+    "OpenaiWifAuth",
     "Operation",
     "OtelExporterGrpcConfigBase",
     "OtelExporterHttpConfigBase",
     "OtelExporterHttpConfigBaseEncoding",
+    "OtelMetricConfig",
     "OtelMetricsExporterCommonConfig",
     "OtelMetricsExporterGrpcConfig",
     "OtelMetricsExporterHttpConfig",
@@ -3382,6 +3877,7 @@ __all__ = [
     "PerMillionCharactersCostMetricValue",
     "PerMinuteOfAudioCostMetric",
     "PerMinuteOfAudioCostMetricValue",
+    "PerSecondOfVideoCostMetric",
     "PerThousandEmbeddingTokensCostMetric",
     "PerThousandTokensCostMetric",
     "PeriodUsage",
@@ -3422,10 +3918,15 @@ __all__ = [
     "PromptSource",
     "PromptVersion",
     "ProviderAccount",
+    "ProviderAccountCategory",
     "ProviderAccountProvider",
     "ProviderAccounts",
     "ProviderIntegration",
     "ProviderIntegrationType",
+    "ProvisioningSettings",
+    "ProvisioningSettingsJit",
+    "ProvisioningSettingsManual",
+    "ProvisioningSettingsScim",
     "PublicCostMetric",
     "PySparkTaskConfig",
     "PySparkTaskConfigImage",
@@ -3445,6 +3946,34 @@ __all__ = [
     "RateLimitConfig",
     "RateLimitRule",
     "RateLimitUnit",
+    "RateLimitV2InNotInFilter",
+    "RateLimitV2McpAppliesTo",
+    "RateLimitV2McpAppliesToAggregate",
+    "RateLimitV2McpAppliesToMetadata",
+    "RateLimitV2McpAppliesToPerMcp",
+    "RateLimitV2McpAppliesToPerUser",
+    "RateLimitV2McpAppliesToPerVirtualAccount",
+    "RateLimitV2McpLimits",
+    "RateLimitV2McpOverrideLimits",
+    "RateLimitV2McpPerMcpOverride",
+    "RateLimitV2McpPerMetadataOverride",
+    "RateLimitV2McpPerUserOverride",
+    "RateLimitV2McpPerVirtualAccountOverride",
+    "RateLimitV2McpWhen",
+    "RateLimitV2ModelAppliesTo",
+    "RateLimitV2ModelAppliesToAggregate",
+    "RateLimitV2ModelAppliesToMetadata",
+    "RateLimitV2ModelAppliesToPerModel",
+    "RateLimitV2ModelAppliesToPerUser",
+    "RateLimitV2ModelAppliesToPerVirtualAccount",
+    "RateLimitV2ModelLimits",
+    "RateLimitV2ModelOverrideLimits",
+    "RateLimitV2ModelPerMetadataOverride",
+    "RateLimitV2ModelPerModelOverride",
+    "RateLimitV2ModelPerUserOverride",
+    "RateLimitV2ModelPerVirtualAccountOverride",
+    "RateLimitV2ModelWhen",
+    "RateLimitV2Subjects",
     "RateLimitWhen",
     "Recommendation",
     "Redaction",
@@ -3455,9 +3984,25 @@ __all__ = [
     "RegexGuardrailConfigOperation",
     "RegisterUsersResponse",
     "RemoteAgent",
+    "RemoteAgentOAuth2",
+    "RemoteAgentOAuth2ClientAuthentication",
+    "RemoteAgentOAuth2GrantType",
+    "RemoteAgentOAuth2Provider",
+    "RemoteAgentProxyAuth",
+    "RemoteAgentProxyViaGatewayConfig",
+    "RemoteAgentSource",
+    "RemoteAgentSourceType",
+    "RemoteAgentV2",
+    "RemoteAgentV2AgentIdentity",
+    "RemoteAgentV2OwnedBy",
     "RemoteMcpServerManifest",
     "RemoteSource",
     "RemoteSpecSource",
+    "RemoveTeamManagersResponse",
+    "RemoveTeamMembersResponse",
+    "ResolveToAgent",
+    "ResolveToUser",
+    "ResolveToVirtualAccount",
     "Resources",
     "ResourcesDevicesItem",
     "ResourcesNode",
@@ -3466,7 +4011,9 @@ __all__ = [
     "ResponseFormatJsonSchemaJsonSchema",
     "ResponseFormatText",
     "RetryConfig",
+    "ReviewAgentSkillVersionRequest",
     "RevokeAllPersonalAccessTokenResponse",
+    "RevokeUserSessionsResponse",
     "Role",
     "RoleBinding",
     "RoleBindingManifest",
@@ -3475,6 +4022,7 @@ __all__ = [
     "RoleBindingSubjectType",
     "RoleManifest",
     "RoleResourceType",
+    "RoleRoleType",
     "RoleWithResource",
     "RoleWithResourceResourceType",
     "Rolling",
@@ -3491,6 +4039,7 @@ __all__ = [
     "SambaNovaKeyAuth",
     "SambaNovaModel",
     "SambaNovaProviderAccount",
+    "SamlAuth",
     "SampleAgentInput",
     "Schedule",
     "ScheduleConcurrencyPolicy",
@@ -3506,12 +4055,17 @@ __all__ = [
     "SecretStoreConfig",
     "SecretStoreIntegrationConfig",
     "SecretVersion",
+    "SecurityAccessRestrictions",
+    "SecuritySettings",
+    "SecuritySettingsPatTeamAssignmentMode",
     "SelfHostedAgent",
     "SelfHostedModel",
     "SelfHostedModelAuthData",
+    "SelfHostedModelCostMetric",
     "SelfHostedModelIntegrations",
     "SelfHostedModelModelServer",
     "SelfHostedModelProviderAccount",
+    "SelfHostedModelReasoningEffort",
     "SemanticCacheConfig",
     "SemanticCacheSettings",
     "Service",
@@ -3525,6 +4079,12 @@ __all__ = [
     "SessionTeam",
     "Settings",
     "SignedUrl",
+    "SkillScanResultStatus",
+    "SkillScanSeverity",
+    "SkillVersionReason",
+    "SkillVersionStateValue",
+    "SkillVersionStatusType",
+    "SkillVersionTransition",
     "SklearnFramework",
     "SklearnModelSchema",
     "SklearnSerializationFormat",
@@ -3532,6 +4092,7 @@ __all__ = [
     "SlackBot",
     "SlackBotAuth",
     "SlackBotIntegration",
+    "SlackBotWithUsers",
     "SlackIntegrations",
     "SlackProviderAccount",
     "SlackWebhook",
@@ -3542,10 +4103,14 @@ __all__ = [
     "SmallestAiProviderAccount",
     "SmtpCredentials",
     "SnowflakeConfig",
+    "SnowflakeCortexAgentRegistry",
     "SnowflakeCortexIntegrations",
     "SnowflakeCortexModel",
     "SnowflakeCortexPatTokenAuth",
     "SnowflakeCortexProviderAccount",
+    "SnowflakeIntegrations",
+    "SnowflakePatTokenAuth",
+    "SnowflakeProviderAccount",
     "SnowflakeSql",
     "SnowflakeTaskConfig",
     "SortDirection",
@@ -3588,6 +4153,9 @@ __all__ = [
     "SqsQueueMetricConfigAuth",
     "SshServer",
     "SshServerConfig",
+    "SsoSettings",
+    "SsoSettingsAuthData",
+    "SsoSettingsProvider",
     "StageArtifactResponse",
     "StaticFallbackStrategy",
     "StaticFallbackStrategyDefaultTier",
@@ -3627,12 +4195,21 @@ __all__ = [
     "TeamVirtualAccountDataAccessRule",
     "TenantBudgetConfig",
     "TenantBudgetConfigMode",
+    "TenantMcpRateLimitConfig",
+    "TenantMcpRateLimitConfigMode",
+    "TenantModelRateLimitConfig",
+    "TenantModelRateLimitConfigMode",
     "TensorFlowFramework",
     "TerminateJobResponse",
     "TextContentPart",
     "TextContentPartText",
+    "TfyContentModerationCategory",
     "TfyContentModerationGuardrailConfig",
     "TfyContentModerationGuardrailConfigConfig",
+    "TfyContentModerationGuardrailConfigConfigCategoryThresholds",
+    "TfyContentModerationPaidGuardrailConfig",
+    "TfyContentModerationPaidGuardrailConfigConfig",
+    "TfyContentModerationPaidGuardrailConfigConfigCategoryThresholds",
     "TfyManagedMcpServerManifest",
     "TfyManagedMcpServerOAuth",
     "TfyMetadataGuardrailConfig",
@@ -3640,7 +4217,11 @@ __all__ = [
     "TfyPiiGuardrailConfig",
     "TfyPiiGuardrailConfigConfig",
     "TfyPiiGuardrailConfigOperation",
+    "TfyPiiPaidGuardrailConfig",
+    "TfyPiiPaidGuardrailConfigConfig",
+    "TfyPiiPaidGuardrailConfigOperation",
     "TfyPromptInjectionGuardrailConfig",
+    "TfyPromptInjectionPaidGuardrailConfig",
     "TfySecretsConfig",
     "TogetherAiIntegrations",
     "TogetherAiKeyAuth",
@@ -3695,18 +4276,26 @@ __all__ = [
     "TrueFoundryApplyResponseData",
     "TrueFoundryApplyResponseExistingManifest",
     "TrueFoundryArtifactSource",
+    "TrueFoundryBackedAgentIdentity",
     "TrueFoundryDbssm",
     "TrueFoundryDeleteRequestManifest",
     "TrueFoundryDeleteResponse",
     "TrueFoundryIntegrations",
     "TrueFoundryInteractiveLogin",
+    "TrueFoundryManagedApiKeyAuth",
+    "TrueFoundryManagedIntegrations",
+    "TrueFoundryManagedModel",
+    "TrueFoundryManagedProviderAccount",
     "TrueFoundryManagedSource",
     "TrueFoundryProviderAccount",
-    "TruefoundryBackedIdentity",
     "TruefoundryFlyteTaskTemplate",
     "TtlIntegrations",
     "TtlProviderAccount",
     "TtlRegistry",
+    "TypeSafeApiKeyAuth",
+    "TypeSafeIntegrations",
+    "TypeSafeModel",
+    "TypeSafeProviderAccount",
     "UpdateRunResponse",
     "UpdateSecretInput",
     "UpdateUserRolesResponse",
@@ -3714,6 +4303,8 @@ __all__ = [
     "UploadSpecSource",
     "UsageCodeSnippet",
     "User",
+    "UserBudgetConfig",
+    "UserBudgetConfigMode",
     "UserMessage",
     "UserMessageContent",
     "UserMessageContentOneItem",
@@ -3729,15 +4320,28 @@ __all__ = [
     "VertexKeyFileAuthKeyFileContent",
     "VertexModel",
     "VertexRegion",
+    "VertexWifAuth",
     "VertexWifFileAuth",
     "VertexWifFileAuthKeyFileContent",
+    "VideoCostValue",
+    "VideoResolutionRate",
     "VirtualAccount",
     "VirtualAccountManifest",
     "VirtualAccountManifestTokenType",
     "VirtualAccountOwnedBy",
+    "VirtualAccountPermissionPreviews",
+    "VirtualAccountPermissionPreviewsPermissionsSummaryValue",
     "VirtualMcpServerIntegration",
     "VirtualMcpServerManifest",
     "VirtualMcpServerSource",
+    "VirtualMcpSubjectClause",
+    "VirtualMcpSubjectConditionGroup",
+    "VirtualMcpSubjectConditionGroupOperator",
+    "VirtualMcpToolAccessPolicy",
+    "VirtualMcpToolAccessPolicyDefaultAction",
+    "VirtualMcpToolAccessRule",
+    "VirtualMcpToolAccessWhen",
+    "VirtualMcpToolSelector",
     "VirtualModel",
     "VirtualModelModelType",
     "VirtualModelProviderAccount",
@@ -3749,11 +4353,14 @@ __all__ = [
     "WaferIntegrations",
     "WaferModel",
     "WaferProviderAccount",
+    "Webhook",
     "WebhookBasicAuth",
     "WebhookBearerAuth",
     "WebhookIntegration",
     "WebhookIntegrationAuthData",
     "WebhookIntegrations",
+    "WebhookNotificationChannel",
+    "WebhookNotificationChannelAuthData",
     "WebhookProviderAccount",
     "WeightBasedLoadBalancing",
     "WeightBasedLoadBalancingRule",
@@ -3774,4 +4381,8 @@ __all__ = [
     "XgBoostFramework",
     "XgBoostModelSchema",
     "XgBoostSerializationFormat",
+    "ZscalerAiGuardApiKeyAuth",
+    "ZscalerAiGuardGuardrailConfig",
+    "ZscalerAiGuardGuardrailConfigConfig",
+    "ZscalerAiGuardGuardrailConfigOperation",
 ]

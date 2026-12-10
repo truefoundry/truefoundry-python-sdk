@@ -22,6 +22,10 @@ class SpanFieldFilterSpanFieldName(enum.StrEnum):
     SCOPE_NAME = "scopeName"
     ENVIRONMENT = "environment"
     FEEDBACKS = "feedbacks"
+    TFY_ACTOR_SLUG = "tfyActorSlug"
+    TFY_ACTOR_TYPE = "tfyActorType"
+    CLIENT_APP = "clientApp"
+    CLIENT_APP_VERSION = "clientAppVersion"
     _UNKNOWN = "__SPANFIELDFILTERSPANFIELDNAME_UNKNOWN__"
     """
     This member is used for forward compatibility. If the value is not recognized by the enum, it will be stored here, and the raw value is accessible through `.value`.
@@ -49,6 +53,10 @@ class SpanFieldFilterSpanFieldName(enum.StrEnum):
         scope_name: typing.Callable[[], T_Result],
         environment: typing.Callable[[], T_Result],
         feedbacks: typing.Callable[[], T_Result],
+        tfy_actor_slug: typing.Callable[[], T_Result],
+        tfy_actor_type: typing.Callable[[], T_Result],
+        client_app: typing.Callable[[], T_Result],
+        client_app_version: typing.Callable[[], T_Result],
         _unknown_member: typing.Callable[[str], T_Result],
     ) -> T_Result:
         if self is SpanFieldFilterSpanFieldName.SPAN_NAME:
@@ -79,4 +87,12 @@ class SpanFieldFilterSpanFieldName(enum.StrEnum):
             return environment()
         if self is SpanFieldFilterSpanFieldName.FEEDBACKS:
             return feedbacks()
+        if self is SpanFieldFilterSpanFieldName.TFY_ACTOR_SLUG:
+            return tfy_actor_slug()
+        if self is SpanFieldFilterSpanFieldName.TFY_ACTOR_TYPE:
+            return tfy_actor_type()
+        if self is SpanFieldFilterSpanFieldName.CLIENT_APP:
+            return client_app()
+        if self is SpanFieldFilterSpanFieldName.CLIENT_APP_VERSION:
+            return client_app_version()
         return _unknown_member(self._value_)

@@ -8,10 +8,12 @@ from .custom_jwt_auth_integration import CustomJwtAuthIntegration
 from .custom_username_password_artifacts_registry import CustomUsernamePasswordArtifactsRegistry
 from .email_notification_channel import EmailNotificationChannel
 from .generic_secret_store_integration import GenericSecretStoreIntegration
+from .webhook_notification_channel import WebhookNotificationChannel
 
 CustomIntegrations = typing.Union[
     CustomUsernamePasswordArtifactsRegistry,
     EmailNotificationChannel,
+    WebhookNotificationChannel,
     CustomHelmRepo,
     CustomBlobStorage,
     CustomJwtAuthIntegration,

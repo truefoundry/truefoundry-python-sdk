@@ -91,10 +91,10 @@ class WorkspacesClient:
             cluster_id="jqfwg345gi25n5ju2yz5iz6m",
         )
         for item in response:
-            yield item
+            print(item)
         # alternatively, you can paginate page-by-page
         for page in response.iter_pages():
-            yield page
+            print(page)
         """
         return self._raw_client.list(
             limit=limit,
@@ -201,10 +201,10 @@ class WorkspacesClient:
             filter='[{"type":"name","operator":"STRING_CONTAINS","value":"prod"}]',
         )
         for item in response:
-            yield item
+            print(item)
         # alternatively, you can paginate page-by-page
         for page in response.iter_pages():
-            yield page
+            print(page)
         """
         return self._raw_client.search(
             limit=limit, offset=offset, filter=filter, include_cluster=include_cluster, request_options=request_options
@@ -355,11 +355,10 @@ class AsyncWorkspacesClient:
                 cluster_id="jqfwg345gi25n5ju2yz5iz6m",
             )
             async for item in response:
-                yield item
-
+                print(item)
             # alternatively, you can paginate page-by-page
             async for page in response.iter_pages():
-                yield page
+                print(page)
 
 
         asyncio.run(main())
@@ -482,11 +481,10 @@ class AsyncWorkspacesClient:
                 filter='[{"type":"name","operator":"STRING_CONTAINS","value":"prod"}]',
             )
             async for item in response:
-                yield item
-
+                print(item)
             # alternatively, you can paginate page-by-page
             async for page in response.iter_pages():
-                yield page
+                print(page)
 
 
         asyncio.run(main())

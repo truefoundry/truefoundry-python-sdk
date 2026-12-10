@@ -5,6 +5,7 @@ import typing
 import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from .gcp_key_file_auth import GcpKeyFileAuth
+from .gcp_region import GcpRegion
 
 
 class GcpGsm(UniversalBaseModel):
@@ -25,6 +26,7 @@ class GcpGsm(UniversalBaseModel):
     """
 
     auth_data: typing.Optional[GcpKeyFileAuth] = None
+    replication_location: typing.Optional[GcpRegion] = None
     authorized_subjects: typing.Optional[typing.List[str]] = pydantic.Field(default=None)
     """
     List of subjects that are authorized to access this integration. List of user fqn in format <user_type>:<username>.

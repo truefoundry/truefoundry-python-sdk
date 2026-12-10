@@ -37,6 +37,17 @@ class TraceSpan(UniversalBaseModel):
     Identifier of the parent span in the trace hierarchy.
     """
 
+    tfy_parent_span_id: typing_extensions.Annotated[
+        str,
+        FieldMetadata(alias="tfyParentSpanId"),
+        pydantic.Field(
+            alias="tfyParentSpanId", description="Identifier of the effective parent span in the trace hierarchy."
+        ),
+    ]
+    """
+    Identifier of the effective parent span in the trace hierarchy.
+    """
+
     service_name: typing_extensions.Annotated[
         str,
         FieldMetadata(alias="serviceName"),

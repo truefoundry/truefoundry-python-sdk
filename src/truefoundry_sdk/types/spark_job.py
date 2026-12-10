@@ -4,6 +4,7 @@ import typing
 
 import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from .job_alert import JobAlert
 from .spark_job_driver_config import SparkJobDriverConfig
 from .spark_job_entrypoint import SparkJobEntrypoint
 from .spark_job_executor_config import SparkJobExecutorConfig
@@ -64,6 +65,11 @@ class SparkJob(UniversalBaseModel):
     service_account: typing.Optional[str] = pydantic.Field(default=None)
     """
     Service Account
+    """
+
+    alerts: typing.Optional[typing.List[JobAlert]] = pydantic.Field(default=None)
+    """
+    Configure alerts to be sent when the spark job starts/fails/completes
     """
 
     workspace_fqn: typing.Optional[str] = pydantic.Field(default=None)

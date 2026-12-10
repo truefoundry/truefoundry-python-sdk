@@ -5,6 +5,7 @@ import typing
 import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from .agent_skill import AgentSkill
+from .agent_skill_status_filter_option import AgentSkillStatusFilterOption
 from .pagination import Pagination
 
 
@@ -17,6 +18,11 @@ class ListAgentSkillsResponse(UniversalBaseModel):
     pagination: Pagination = pydantic.Field()
     """
     Pagination information for the response.
+    """
+
+    status_filter_options: typing.List[AgentSkillStatusFilterOption] = pydantic.Field()
+    """
+    Status options for filtering agent skills, in lifecycle order.
     """
 
     if IS_PYDANTIC_V2:

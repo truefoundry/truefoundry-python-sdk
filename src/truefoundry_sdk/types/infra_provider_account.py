@@ -16,12 +16,14 @@ from .ms_teams_provider_account import MsTeamsProviderAccount
 from .pager_duty_provider_account import PagerDutyProviderAccount
 from .quay_provider_account import QuayProviderAccount
 from .slack_provider_account import SlackProviderAccount
+from .snowflake_provider_account import SnowflakeProviderAccount
 from .true_foundry_provider_account import TrueFoundryProviderAccount
 from .ttl_provider_account import TtlProviderAccount
 from .webhook_provider_account import WebhookProviderAccount
 
 InfraProviderAccount = typing.Union[
     AwsProviderAccount,
+    SnowflakeProviderAccount,
     AzureProviderAccount,
     GcpProviderAccount,
     DockerhubProviderAccount,

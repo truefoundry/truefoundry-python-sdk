@@ -32,6 +32,11 @@ class PeriodUsage(UniversalBaseModel):
     Current window end, Unix epoch seconds (UTC, inclusive).
     """
 
+    is_blocked: bool = pydantic.Field()
+    """
+    Whether enforcement currently marks this period as blocked.
+    """
+
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow")  # type: ignore # Pydantic v2
     else:

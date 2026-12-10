@@ -33,7 +33,7 @@ class GatewayBudget(UniversalBaseModel):
 
     type: str = pydantic.Field()
     """
-    Budget type (tenant-budget-config | team-budget-config).
+    Budget type (tenant-budget-config | team-budget-config | user-budget-config).
     """
 
     manifest: GatewayBudgetManifest = pydantic.Field()

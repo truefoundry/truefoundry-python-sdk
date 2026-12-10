@@ -10,9 +10,18 @@ from ..core.serialization import FieldMetadata
 
 class SubjectClause(UniversalBaseModel):
     in_: typing_extensions.Annotated[
-        typing.Optional[typing.List[str]], FieldMetadata(alias="in"), pydantic.Field(alias="in")
+        typing.Optional[typing.List[str]],
+        FieldMetadata(alias="in"),
+        pydantic.Field(alias="in", description="+uiType=TagsInput"),
     ] = None
-    not_in: typing.Optional[typing.List[str]] = None
+    """
+    +uiType=TagsInput
+    """
+
+    not_in: typing.Optional[typing.List[str]] = pydantic.Field(default=None)
+    """
+    +uiType=TagsInput
+    """
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow")  # type: ignore # Pydantic v2

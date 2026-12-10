@@ -3,6 +3,7 @@
 import typing
 
 from .vertex_key_file_auth import VertexKeyFileAuth
+from .vertex_wif_auth import VertexWifAuth
 from .vertex_wif_file_auth import VertexWifFileAuth
 
-GoogleVertexProviderAccountAuthData = typing.Union[VertexKeyFileAuth, VertexWifFileAuth]
+GoogleVertexProviderAccountAuthData = typing.Union[VertexKeyFileAuth, VertexWifFileAuth, VertexWifAuth]
